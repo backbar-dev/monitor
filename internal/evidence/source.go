@@ -298,6 +298,12 @@ func decodeRecord(data []byte, id string) (*Record, error) {
 	if r.ID != id {
 		return nil, errors.New("the record's id differs from its file name")
 	}
+	// A cost line must be in one of the two ledgers and carry a known
+	// status, or a page could total it with the wrong ledger.
+	if r.Schema == CostSchema && ((r.Ledger != "ordinary" && r.Ledger != "demonstration") ||
+		(r.Status != "recorded" && r.Status != "not recorded")) {
+		return nil, errors.New("a cost line names an unknown ledger or status")
+	}
 	return &r, nil
 }
 

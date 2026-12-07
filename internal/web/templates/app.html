@@ -9,7 +9,7 @@
   <dl class="facts">
     <div class="fact"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
     <div class="fact{{if not $a.StartedAt}} fact--missing{{end}}"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{if $a.StartedAt}}{{when (deref $a.StartedAt)}}{{else}}Not recorded{{end}}</span></dd></div>
-    {{if $a.Limits}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
+    {{if and $a.Limits $a.Limits.MemoryMiB.OK}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
     {{template "fact" (fact "Restarts" "load" $a.Restarts "")}}
     {{template "fact" (fact "Stopped for lack of memory" "alert" $a.OOMKills "")}}
     <div class="fact{{if not $a.Version.Revision}} fact--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Version</dt><dd><span class="fact-value">{{if $a.Version.Revision}}<code>{{deref $a.Version.Revision}}</code>{{else if eq $a.Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</span>{{if $a.Version.Image}}<span class="fact-of"> image <code>{{deref $a.Version.Image}}</code></span>{{end}}</dd></div>
@@ -53,9 +53,9 @@
   <dl class="facts">
     {{template "fact" (fact "Memory limit" "memory" .MemoryMiB "")}}
     {{template "fact" (fact "Process limit" "cpu" .Pids "")}}
-    <div class="fact{{if not .ReadOnlyRoot}} fact--missing{{end}}"><dt>{{template "lucide-shield-check"}}Read-only file system</dt><dd><span class="fact-value">{{yesNo .ReadOnlyRoot}}</span></dd></div>
-    <div class="fact{{if not .NoNewPrivileges}} fact--missing{{end}}"><dt>{{template "lucide-shield-check"}}Cannot gain privileges</dt><dd><span class="fact-value">{{yesNo .NoNewPrivileges}}</span></dd></div>
-    <div class="fact{{if not .AllCapabilitiesDropped}} fact--missing{{end}}"><dt>{{template "lucide-shield-check"}}Every capability dropped</dt><dd><span class="fact-value">{{yesNo .AllCapabilitiesDropped}}</span></dd></div>
+    <div class="fact{{if not .ReadOnlyRoot}} fact--missing{{else if not (deref2 .ReadOnlyRoot)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Read-only file system</dt><dd><span class="fact-value">{{yesNo .ReadOnlyRoot}}</span></dd></div>
+    <div class="fact{{if not .NoNewPrivileges}} fact--missing{{else if not (deref2 .NoNewPrivileges)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Cannot gain privileges</dt><dd><span class="fact-value">{{yesNo .NoNewPrivileges}}</span></dd></div>
+    <div class="fact{{if not .AllCapabilitiesDropped}} fact--missing{{else if not (deref2 .AllCapabilitiesDropped)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Every capability dropped</dt><dd><span class="fact-value">{{yesNo .AllCapabilitiesDropped}}</span></dd></div>
   </dl>
   {{else}}
   <div class="message" role="status">{{template "icon-info"}}<p>The collector that published these figures does not record limits.</p></div>

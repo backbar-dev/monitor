@@ -9,7 +9,7 @@
   {{range .Records}}
   <div class="card">
     <p><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a> {{template "record-state" .}}</p>
-    <p class="hint">{{template "record-when" .}}. {{envLabel .Scope.Environment}}, {{trafficLabel .Scope.Traffic}}.</p>
+    <p class="hint">{{template "record-when" .}}. {{if .Scope}}{{envLabel .Scope.Environment}}, {{trafficLabel .Scope.Traffic}}{{else}}Where it ran is not recorded{{end}}.</p>
     <dl class="facts">{{range .Measures}}<div class="fact{{if not .OK}} fact--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value">{{measure .}}</span></dd></div>{{end}}</dl>
   </div>
   {{end}}

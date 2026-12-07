@@ -46,6 +46,21 @@ func securityCategories(st state) []categoryView {
 		}
 		out = append(out, v)
 	}
+	// A claim without one of the eight categories is still listed, apart.
+	known := map[string]bool{}
+	for _, c := range categories {
+		known[c.ID] = true
+	}
+	other := categoryView{ID: "uncategorised", Title: "Claims without a category", State: "checked",
+		Scope: "These claims name none of the eight categories.", Records: []evidence.RecordView{}}
+	for _, r := range recs {
+		if r.Topic == "security" && !known[r.Category] {
+			other.Records = append(other.Records, r)
+		}
+	}
+	if len(other.Records) > 0 {
+		out = append(out, other)
+	}
 	return out
 }
 
@@ -135,6 +150,8 @@ type costLedger struct {
 	Status     string   `json:"status"`
 	Missing    int      `json:"missing"`
 	Currencies []string `json:"currencies,omitempty"`
+	// Repeated names lines that appear more than once in the month.
+	Repeated []string `json:"repeated,omitempty"`
 }
 
 // costMonth is one month's two ledgers, never added together.
@@ -187,6 +204,13 @@ func totalLedger(l *costLedger) {
 	sort.SliceStable(l.Lines, func(i, j int) bool { return l.Lines[i].Line < l.Lines[j].Line })
 	cents := 0.0
 	cur := map[string]bool{}
+	seen := map[string]bool{}
+	for _, x := range l.Lines {
+		if seen[x.Line] {
+			l.Repeated = append(l.Repeated, x.Line)
+		}
+		seen[x.Line] = true
+	}
 	for _, x := range l.Lines {
 		if x.Status != "recorded" || x.Amount == nil || x.Currency == nil {
 			l.Missing++
@@ -200,7 +224,7 @@ func totalLedger(l *costLedger) {
 	}
 	sort.Strings(l.Currencies)
 	l.Status = "not totalled"
-	if l.Missing == 0 && len(cur) == 1 {
+	if l.Missing == 0 && len(cur) == 1 && len(l.Repeated) == 0 {
 		t := cents / 100
 		c := l.Currencies[0]
 		l.Total, l.Currency, l.Status, l.Currencies = &t, &c, "totalled", nil

@@ -9,7 +9,7 @@
   <tbody>
   {{range .Records}}
   <tr{{if not .Good}} class="row--edge"{{end}}>
-    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a><br><span class="hint-inline">{{envLabel .Scope.Environment}}</span></th>
+    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a><br><span class="hint-inline">{{if .Scope}}{{envLabel .Scope.Environment}}{{else}}Where it ran is not recorded{{end}}</span></th>
     <td>{{template "record-state" .}}</td>
     <td>{{template "record-when" .}}</td>
     <td>{{if .Measures}}<ul class="links">{{range .Measures}}<li>{{.Label}}: {{measure .}}</li>{{end}}</ul>{{else}}Not measured{{end}}</td>

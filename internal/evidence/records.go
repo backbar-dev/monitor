@@ -171,11 +171,17 @@ func Judge(r *Record, now time.Time) RecordView {
 		return v
 	}
 	v.Historical = r.Freshness.Historical != nil && *r.Freshness.Historical
+	// A record is current only with a positive freshness limit, a time no
+	// more than five minutes ahead, and an age within the limit. Anything
+	// else is treated as out of date, never as a current pass.
 	if r.ObservedAt != nil {
 		if t, err := time.Parse(time.RFC3339, *r.ObservedAt); err == nil {
 			age := int64(now.Sub(t).Seconds())
 			v.AgeSeconds = &age
-			if !v.Historical && r.Freshness.LimitSeconds != nil && age > int64(*r.Freshness.LimitSeconds) {
+			if t.After(now.Add(5 * time.Minute)) {
+				v.Stale = true
+			}
+			if !v.Historical && (r.Freshness.LimitSeconds == nil || *r.Freshness.LimitSeconds <= 0 || age > int64(*r.Freshness.LimitSeconds)) {
 				v.Stale = true
 			}
 		} else {
@@ -253,7 +259,7 @@ func RecordsFor(s *Snapshot, now time.Time, keep func(*Record) bool) []RecordVie
 		out = append(out, v)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
-		return deref(out[i].ObservedAt) > deref(out[j].ObservedAt)
+		return timeOf(out[i].ObservedAt).After(timeOf(out[j].ObservedAt))
 	})
 	return out
 }
@@ -264,9 +270,10 @@ func sameCommit(a, b string) bool {
 	return n >= 7 && a[:n] == b[:n]
 }
 
-func deref(s *string) string {
+func timeOf(s *string) time.Time {
 	if s == nil {
-		return ""
+		return time.Time{}
 	}
-	return *s
+	t, _ := time.Parse(time.RFC3339, *s)
+	return t
 }

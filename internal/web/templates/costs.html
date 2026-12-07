@@ -32,7 +32,7 @@
   </tbody>
   <tfoot><tr><th scope="row">Total</th>
     <td class="num">{{if eq .Status "totalled"}}{{money .Total}} {{deref .Currency}}{{else}}Not totalled{{end}}</td>
-    <td>{{if eq .Status "totalled"}}Every line is recorded.{{else if .Missing}}{{if eq .Missing 1}}One line is{{else}}{{.Missing}} lines are{{end}} not recorded yet.{{else}}The lines are in different currencies: {{join .Currencies ", "}}.{{end}}</td></tr></tfoot>
+    <td>{{if eq .Status "totalled"}}Every line is recorded.{{else if .Repeated}}A line appears more than once this month: {{join .Repeated ", "}}.{{else if .Missing}}{{if eq .Missing 1}}One line is{{else}}{{.Missing}} lines are{{end}} not recorded yet.{{else}}The lines are in different currencies: {{join .Currencies ", "}}.{{end}}</td></tr></tfoot>
 </table>
 </div>
 {{end}}
