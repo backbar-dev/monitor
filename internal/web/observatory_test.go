@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -80,5 +81,21 @@ func TestStoppedAppWithStartTimeIsNotRunning(t *testing.T) {
 	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/services/monitor/")))
 	if strings.Contains(text, "Running since") || !strings.Contains(text, "Last seen running") {
 		t.Errorf("a stopped app: %q", text)
+	}
+}
+
+// An app that is not running has its State cell marked as failing with the
+// edge strip, and a running app does not.
+func TestStateCellOfAStoppedApp(t *testing.T) {
+	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
+	cell := regexp.MustCompile(`<div class="(fact[^"]*)"><dt>[^<]*<svg[^>]*>.*?</svg>State</dt>`)
+	for app, want := range map[string]bool{"gateway": true, "monitor": false} {
+		m := cell.FindStringSubmatch(get(h, "/monitor/services/"+app+"/").Body.String())
+		if m == nil {
+			t.Fatalf("%s: no State cell", app)
+		}
+		if strings.Contains(m[1], "fact--edge") != want {
+			t.Errorf("%s: State cell class %q", app, m[1])
+		}
 	}
 }
