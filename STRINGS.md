@@ -535,7 +535,7 @@ These pages read the evidence records, the operational timeline and the traffic 
 - How a cost was taken: The month's invoice; Metered billing for the month; A yearly charge, divided by twelve; Free, open-source software.
 - Timeline sources: Deploys; Scheduled jobs; Interventions; App versions.
 
-### Added with the demonstration fixture (2026-12-07, awaiting approval)
+### Added with the demonstration fixture (approved by the owner, 2026-12-07)
 
 - The app's main container is not running, so its declaration is not shown. The container stopped at ….
 - Last seen running
