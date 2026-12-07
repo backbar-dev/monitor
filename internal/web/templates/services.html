@@ -1,0 +1,36 @@
+{{define "content"}}{{with .Data}}
+<h1>Apps</h1>
+<p class="lede">This page shows each app on the server, by its catalogue name, with the memory its containers use and how often they have restarted.</p>
+{{template "freshness" .}}
+{{with .Snap}}{{$v := .Services}}
+{{if eq $v.Status "measured"}}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">App</th><th scope="col">State</th><th scope="col" class="num">Containers running</th><th scope="col" class="num">Memory</th><th scope="col" class="num">Restarts</th><th scope="col" class="num">Stopped for lack of memory</th></tr></thead>
+  <tbody>
+  {{range $v.Apps}}
+  <tr>
+    <th scope="row">{{.Title}}</th>
+    <td>{{if eq .Status "running"}}<span class="badge badge--success">Running</span>{{else if eq .Status "not running"}}<span class="badge badge--danger">Not running</span>{{else}}<span class="badge">Not on this server</span>{{end}}</td>
+    <td class="num">{{.ContainersRunning}} of {{.ContainersTotal}}</td>
+    <td class="num">{{metric .MemoryMiB}}</td>
+    <td class="num">{{metric .Restarts}}</td>
+    <td class="num">{{metric .OOMKills}}</td>
+  </tr>
+  {{end}}
+  <tr>
+    <th scope="row">Other containers</th>
+    <td></td>
+    <td class="num">{{$v.Other.ContainersRunning}}</td>
+    <td class="num">{{metric $v.Other.MemoryMiB}}</td>
+    <td class="num">–</td><td class="num">–</td>
+  </tr>
+  </tbody>
+</table>
+</div>
+<p class="hint">{{$v.MemoryAccounting}} Containers that are not in the catalogue are counted together as other containers, by number and total memory only.</p>
+{{else}}
+<div class="message message--danger" role="status">{{template "icon-alert"}}<p>The collector could not read the containers on its last run, so no app figures are shown.</p></div>
+{{end}}
+{{end}}
+{{end}}{{end}}

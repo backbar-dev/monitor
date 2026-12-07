@@ -1,0 +1,35 @@
+{{define "content"}}{{with .Data}}
+<h1>Assurance</h1>
+<p class="lede">Each check below ran against a named target, at a recorded time. The checks are kept apart, each with its own results, and are never added into a single score.</p>
+{{template "freshness" .}}
+{{range .Suites}}
+<section class="card suite" aria-labelledby="suite-{{.Suite}}">
+  <div class="suite-head">
+    <h2 id="suite-{{.Suite}}">{{.Title}}</h2>
+    {{template "suite-state" .}}
+  </div>
+  {{if .LastSuccess}}
+  <dl class="provenance">
+    <div><dt>Checked:</dt><dd>{{targetText .TargetClass}}</dd></div>
+    <div><dt>Last completed:</dt><dd>{{whenp .LastSuccess.Completed}} ({{ago .AgeSeconds}})</dd></div>
+    {{with .LastAttempt}}<div><dt>Last collected:</dt><dd>{{when .At}}</dd></div>{{end}}
+  </dl>
+  {{template "counts" (countsOf .LastSuccess.Counts)}}
+  {{if .Mismatch}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
+  {{if eq .State "stale"}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>This check is expected at least every {{.ExpectedEvery}} seconds, and its last completed run is older than that.</p></div>{{end}}
+  {{if .AttemptRefused}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>The newest results for this check were refused when they were collected. {{.LastAttempt.Reason}} The last run that was accepted is shown instead.</p></div>{{end}}
+  <p><a class="button" href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">See every result in this run{{template "icon-arrow"}}</a></p>
+  {{if gt (len .Runs) 1}}
+  <details class="runs">
+    <summary>Earlier runs ({{len .Runs}} in all)</summary>
+    <ul>
+    {{$suite := .Suite}}{{range .Runs}}<li><a href="/monitor/assurance/{{$suite}}/{{.RunID}}/">{{whenp .Completed}}</a>{{if .Superseded}} <span class="badge">Superseded</span>{{end}}</li>{{end}}
+    </ul>
+  </details>
+  {{end}}
+  {{else}}
+  <p>{{if .LastAttempt}}The collector has looked for results for this check, and has found none it could accept. {{.LastAttempt.Reason}}{{else}}This check has not run against this server yet. When it does, its results will appear here with the date it ran.{{end}}</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}{{end}}

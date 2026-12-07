@@ -1,0 +1,108 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "live assurance run",
+ "run_id": "live-state-2026-12-06T20-56-09Z-4fc1fc",
+ "suite": "live-state",
+ "tool": {
+  "name": "live-state",
+  "version": null
+ },
+ "benchmark": null,
+ "target_class": "fresh test VM",
+ "component": {
+  "name": "machine",
+  "commit": null,
+  "image_digest": null
+ },
+ "config_revision": null,
+ "started": null,
+ "completed": "2026-12-06T20:56:09Z",
+ "collected": "2026-12-06T21:45:39Z",
+ "outcome": "completed",
+ "counts": {
+  "pass": 11,
+  "fail": 1,
+  "error": 0,
+  "not_checked": 0,
+  "not_applicable": 0,
+  "accepted_exception": 0
+ },
+ "score": null,
+ "results": [
+  {
+   "id": "audit",
+   "title": "The loaded audit rules match the rules on disk, and are locked",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "audit-merge",
+   "title": "The audit rules on disk match their sources",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "sysctl",
+   "title": "Every kernel setting on disk is the running value",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "sshd",
+   "title": "The running SSH server enforces the scaffold's policy",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "pam-stack",
+   "title": "The sign-in stack locks out repeated failures",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "pam-cron",
+   "title": "Scheduled jobs run with no credential failures",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "pam-probe",
+   "title": "A test account is locked after repeated wrong passwords",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "pam-session",
+   "title": "A console session opens and closes",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "motd",
+   "title": "The sign-in banner names no operating system",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "firewall",
+   "title": "The firewall denies by default and accepts no discovery traffic",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "apparmor",
+   "title": "Every AppArmor profile is enforced",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "ssh-root",
+   "title": "SSH refuses root sign-in",
+   "result": "fail",
+   "exception": null
+  }
+ ],
+ "deployed_match": null,
+ "source_sha256": "4fc1fc49090f01d424d5b06dfd10a54e8bb07d175714d8945fcddd1cf9cec8d5",
+ "withheld": "Each check's detail is kept on the host for operators. The completion time is when the results were written. 1 checks with unrecognised names were left out."
+}

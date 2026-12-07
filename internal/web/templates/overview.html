@@ -1,0 +1,77 @@
+{{define "content"}}{{with .Data}}
+<div class="page-head">
+  <div>
+    <h1>The server, as measured</h1>
+    <p class="lede">Every figure on these pages was measured on the shared server itself, and each one shows when it was measured. A figure that nothing measures yet is shown as not yet measured, never as an estimate.</p>
+  </div>
+</div>
+{{template "freshness" .}}
+{{with .Snap}}{{$s := .Summary}}
+<section aria-labelledby="now">
+  <h2 id="now">Now</h2>
+  <dl class="facts">
+    {{template "fact" (fact "Memory available" "memory" $s.MemoryAvailableMiB (metric $s.MemoryTotalMiB))}}
+    {{template "fact" (fact "CPU busy, all cores" "cpu" $s.CPUBusyShare "")}}
+    {{template "fact" (fact "Load per core" "load" $s.Load1PerCore "")}}
+    {{template "fact" (fact "Containers running" "box" $s.ContainersRunning "")}}
+    {{range $s.Disks}}{{template "fact" (fact (print "Disk in use, " .Label) "disk" .UsedShare (metric .TotalGiB))}}{{end}}
+    {{template "fact" (fact "Requests per second" "traffic" $s.RequestRate "")}}
+    {{template "fact" (fact "Response time, 95th percentile" "clock" $s.LatencyP95 "")}}
+    {{template "fact" (fact "Requests that failed" "traffic" $s.ErrorShare "")}}
+  </dl>
+  <p class="hint">The server has {{metric $s.CPUCores}}. CPU is the busy share of all cores together, so 100% means every core was busy. <a href="/monitor/resources/">The resources page shows the last hour, day and week.</a></p>
+  {{with $s.Collector.Cost}}<p class="hint">On its previous run, the collector that gathers these figures used {{.CPUMillis}} ms of CPU time and at most {{.MaxRSSMiB}} MiB of memory.</p>{{else}}<p class="hint">The collector's own cost is published from its second run onwards.</p>{{end}}
+</section>
+{{end}}
+{{with .Snap}}{{$s := .Summary}}
+<section aria-labelledby="backups">
+  <h2 id="backups">Backups</h2>
+  {{if eq $s.BackupsStatus "measured"}}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Service</th><th scope="col">Last successful backup</th><th scope="col">Within its limit</th></tr></thead>
+    <tbody>
+    {{range $s.Backups}}
+    <tr>
+      <th scope="row">{{.Service}}</th>
+      <td>{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{.AgeHours.Reason}}{{end}}</td>
+      <td>{{if and .Fresh (deref2 .Fresh)}}<span class="badge badge--success">Yes, within {{.LimitHours}} h</span>{{else}}<span class="badge badge--danger">No, the limit is {{.LimitHours}} h</span>{{end}}</td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else if eq $s.BackupsStatus "not published"}}
+  <p>This server does not publish its backup times.</p>
+  {{else}}
+  <p>The collector could not read the backup records on its last run.</p>
+  {{end}}
+</section>
+{{end}}
+{{if .Suites}}
+<section aria-labelledby="checks">
+  <h2 id="checks">Checks run against the server</h2>
+  <p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score.</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Check</th><th scope="col">State</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
+    <tbody>
+    {{range .Suites}}
+    <tr>
+      <th scope="row">{{if .LastSuccess}}<a href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{else}}{{.Title}}{{end}}</th>
+      <td>{{template "suite-state" .}}</td>
+      {{if .LastSuccess}}{{$c := .LastSuccess.Counts}}
+      <td>{{ago .AgeSeconds}}</td>
+      <td class="num">{{$c.Pass}}</td><td class="num">{{$c.Fail}}</td><td class="num">{{$c.Error}}</td><td class="num">{{$c.NotChecked}}</td><td class="num">{{$c.NotApplicable}}</td><td class="num">{{$c.AcceptedException}}</td>
+      {{else}}
+      <td>No run yet</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td>
+      {{end}}
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  <p><a class="button" href="/monitor/assurance/">See each check's provenance and history{{template "icon-arrow"}}</a></p>
+</section>
+{{end}}
+{{end}}{{end}}

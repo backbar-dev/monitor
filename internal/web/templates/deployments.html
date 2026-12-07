@@ -1,0 +1,34 @@
+{{define "content"}}{{with .Data}}
+<h1>Deployments</h1>
+<p class="lede">This page lists each time a new release went live on the server, with the outcome its deploy recorded.</p>
+{{template "freshness" .}}
+{{with .Snap}}{{$d := .Deployments}}
+{{if eq $d.Status "measured"}}
+{{if $d.Deployments}}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Went live</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th><th scope="col">Interruption</th></tr></thead>
+  <tbody>
+  {{range $d.Deployments}}
+  <tr>
+    <td>{{when .At}}</td>
+    <td>{{if eq .Outcome "live, probes passed"}}<span class="badge badge--success">Live, and every site answered</span>{{else if eq .Outcome "rolled back"}}<span class="badge badge--warning">Rolled back to the previous release</span>{{else if eq .Outcome "live, probes failed"}}<span class="badge badge--danger">Live, but a site did not answer</span>{{else if eq .Outcome "containers did not start"}}<span class="badge badge--danger">The containers did not start</span>{{else if eq .Outcome "recreated"}}<span class="badge">Containers recreated</span>{{else}}<span class="badge">No outcome recorded</span>{{end}}</td>
+    <td class="num">{{if .SitesAnswered}}{{derefInt .SitesAnswered}}{{else}}–{{end}}</td>
+    <td>{{if .Release}}<code>{{deref .Release}}</code>{{else}}Withheld{{end}}</td>
+    <td>{{metric .Interruption}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+<p class="hint">Interruption is shown only where a load probe measured it during the deploy. No deploy is described as uninterrupted without that measurement.{{if eq $d.ReleaseIDs "withheld"}} This server does not publish its release identifiers.{{end}}</p>
+{{else}}
+<div class="empty">{{template "shapes" ""}}<p class="empty-title">No deployment is recorded yet.</p></div>
+{{end}}
+{{else if eq $d.Status "not measured"}}
+<div class="message" role="status">{{template "icon-info"}}<p>This server does not yet record its deployments for Monitor.</p></div>
+{{else}}
+<div class="message message--danger" role="status">{{template "icon-alert"}}<p>The collector could not read the deployment record on its last run.</p></div>
+{{end}}
+{{end}}
+{{end}}{{end}}

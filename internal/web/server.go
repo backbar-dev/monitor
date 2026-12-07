@@ -1,0 +1,178 @@
+// Package web holds the app's pages. Routes are registered in one place,
+// Routes below, each with its access level; the Caddy snippet in deploy/ is
+// generated from the same list (make generate).
+package web
+
+import (
+	"embed"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"time"
+
+	"github.com/uppertoe/vps-app-kit/access"
+	"github.com/uppertoe/vps-app-kit/assets"
+	"github.com/uppertoe/vps-app-kit/gateway"
+	"github.com/uppertoe/vps-app-kit/jobs"
+	"github.com/uppertoe/vps-app-kit/mail"
+	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/uppertoe/vps-app-kit/router"
+
+	"github.com/backbar-dev/monitor/brand"
+	"github.com/backbar-dev/monitor/internal/config"
+	"github.com/backbar-dev/monitor/internal/evidence"
+	"github.com/backbar-dev/monitor/internal/store"
+)
+
+//go:embed static all:templates
+var embedded embed.FS
+
+// AdminRole is empty: Monitor has no roles. Every page is public, and no
+// page shows or changes anything about a person.
+const AdminRole = ""
+
+// Deps are what the server is built from. main.go fills every field.
+type Deps struct {
+	Config config.Config
+	Store  *store.Store
+	Log    *slog.Logger
+	// HTTP is the only client for outside services. It reaches only the
+	// hosts listed under outbound in app.yaml (see docs/RECIPES.md).
+	HTTP *http.Client
+	// Mail sends email: through SES, to the log, or nowhere, as
+	// EMAIL_BACKEND says.
+	Mail mail.Sender
+	// Members reads a group's members from the gateway, for work done when
+	// nobody is signed in. It answers ErrMembersNotConfigured until the
+	// platform owner has enabled it for the app (see docs/RECIPES.md).
+	Members *gateway.MembersClient
+	// Jobs is the queue for work done outside a request. Register each
+	// kind's handler in New, before the app starts (see docs/RECIPES.md).
+	Jobs *jobs.Queue
+	Site Site
+	// Evidence reads the collector's snapshots. New makes one from
+	// Config.EvidenceDir when it is nil.
+	Evidence *evidence.Source
+}
+
+// Server holds what the handlers share.
+type Server struct {
+	cfg   config.Config
+	store *store.Store
+	// own checks which records a person may reach within a page, under
+	// records in app.yaml (see docs/RECIPES.md).
+	own      *ownership.Policy
+	log      *slog.Logger
+	http     *http.Client
+	mail     mail.Sender
+	members  *gateway.MembersClient
+	static   *assets.Set
+	brand    *assets.Set
+	pages    *pages
+	site     Site
+	evidence *evidence.Source
+	now      func() time.Time
+}
+
+// Site is what every page shows about the app.
+type Site struct {
+	// Name is app.yaml's name, which the gateway signs each identity for.
+	Name             string
+	Title            string
+	Organisation     string
+	ContactEmail     string
+	HealthUnattested bool
+	AuthURL          string
+	// SignOutURL is the gateway's sign-out page, carrying this app's home
+	// page as rd, so that signing in again returns here rather than to the
+	// gateway's welcome page. New sets it from AuthURL and PUBLIC_URL.
+	SignOutURL string
+	AdminRole  string
+	// DataClass is app.yaml's data_class: none, personal or health.
+	DataClass string
+	// Pack is brand.yaml's pack, the organisation's shared brand, or empty
+	// when the app uses its own palette.
+	Pack string
+	// HeadingFont is the heading font's path under the brand files, for the
+	// layout's preload; empty when the headings use the body font.
+	HeadingFont string
+}
+
+// New builds the server. Store may be nil when only the route list is
+// needed (make generate), since no handler runs then.
+func New(d Deps) (*Server, error) {
+	staticFS, _ := fs.Sub(embedded, "static")
+	static, err := assets.New(staticFS, "/static/")
+	if err != nil {
+		return nil, err
+	}
+	brandSet, err := assets.New(brand.Files(), "/brand/")
+	if err != nil {
+		return nil, err
+	}
+	if d.Log == nil {
+		d.Log = slog.Default()
+	}
+	d.Site.AdminRole = AdminRole
+	if d.Site.AuthURL != "" && d.Config.PublicURL != "" {
+		d.Site.SignOutURL = d.Site.AuthURL + "/logout?rd=" + url.QueryEscape(d.Config.PublicURL+"/")
+	} else if d.Site.AuthURL != "" {
+		d.Site.SignOutURL = d.Site.AuthURL + "/logout"
+	}
+	if d.Evidence == nil {
+		d.Evidence = &evidence.Source{Dir: d.Config.EvidenceDir, Log: d.Log}
+	}
+	s := &Server{cfg: d.Config, store: d.Store, log: d.Log, http: d.HTTP, mail: d.Mail, members: d.Members,
+		static: static, brand: brandSet, site: d.Site, evidence: d.Evidence, now: time.Now}
+	if d.Evidence.Now != nil {
+		s.now = d.Evidence.Now
+	}
+	if d.Store != nil {
+		s.own = d.Store.Records()
+	}
+	s.pages, err = parsePages(s)
+	if err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+// Routes registers every route. Read it as the app's access policy: each
+// line says who may reach a path. Add a route here and run make generate.
+func (s *Server) Routes() *router.Router {
+	rt := router.New(router.Options{PublicOrigin: s.cfg.PublicURL, App: s.site.Name, Log: s.log, Deny: s.deny,
+		AppName: s.site.Title, Busy: s.busy})
+
+	rt.Handle("GET /static/", access.Public("stylesheets, scripts and fonts"), s.static.Handler())
+	rt.Handle("GET /brand/", access.Public("logo and icons"), s.brand.Handler())
+	rt.HandleFunc("GET /{$}", access.Public("the landing page, which leads to the overview"), s.home)
+	rt.HandleFunc("GET /privacy", access.Public("the privacy policy"), s.privacy)
+
+	// Monitor is public, read-only evidence about the shared server: every
+	// page and API answer is built from the collector's sanitised snapshot,
+	// and nothing here starts a check or names a person.
+	pub := access.Public("public evidence from the collector's sanitised snapshot")
+	rt.HandleFunc("GET /monitor/{$}", pub, s.overviewPage)
+	rt.HandleFunc("GET /monitor/resources/{$}", pub, s.resourcesPage)
+	rt.HandleFunc("GET /monitor/services/{$}", pub, s.servicesPage)
+	rt.HandleFunc("GET /monitor/deployments/{$}", pub, s.deploymentsPage)
+	rt.HandleFunc("GET /monitor/assurance/{$}", pub, s.assurancePage)
+	rt.HandleFunc("GET /monitor/assurance/{suite}/{run}/{$}", pub, s.runPage)
+	rt.HandleFunc("GET /monitor/method/{$}", pub, s.methodPage)
+
+	api := access.Public("the public evidence API, versioned JSON from the same snapshot")
+	rt.HandleFunc("GET /api/monitor/v1/summary", api, s.apiSummary)
+	rt.HandleFunc("GET /api/monitor/v1/history", api, s.apiHistory)
+	rt.HandleFunc("GET /api/monitor/v1/services", api, s.apiServices)
+	rt.HandleFunc("GET /api/monitor/v1/deployments", api, s.apiDeployments)
+	rt.HandleFunc("GET /api/monitor/v1/assurance", api, s.apiAssurance)
+	rt.HandleFunc("GET /api/monitor/v1/assurance/{suite}/{run}", api, s.apiRun)
+
+	s.devRoutes(rt)
+
+	return rt
+}
+
+// Handler is Routes as an http.Handler.
+func (s *Server) Handler() http.Handler { return s.Routes() }

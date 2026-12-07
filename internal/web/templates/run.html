@@ -1,0 +1,55 @@
+{{define "content"}}{{with .Data}}
+{{if .Run}}{{$r := .Run}}
+<p><a href="/monitor/assurance/">Back to every check</a></p>
+<h1>{{$.Title}}</h1>
+<p class="lede">This run's results are published exactly as the collector recorded them. The run never changes once published, and its address stays the same.</p>
+{{template "freshness" .}}
+{{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
+{{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
+<section aria-labelledby="provenance">
+<h2 id="provenance">Where the results come from</h2>
+<dl class="provenance">
+  <div><dt>Run:</dt><dd><code>{{$r.RunID}}</code></dd></div>
+  <div><dt>Checked:</dt><dd>{{targetText $r.TargetClass}}</dd></div>
+  <div><dt>Tool:</dt><dd>{{$r.Tool.Name}}{{if $r.Tool.Version}} {{deref $r.Tool.Version}}{{end}}</dd></div>
+  {{with $r.Benchmark}}<div><dt>Benchmark:</dt><dd>{{.Name}}{{if .Content}}, content {{deref .Content}}{{end}}</dd></div>
+  <div><dt>Tailoring:</dt><dd>{{if .TailoringSHA256}}SHA-256 <code>{{short (deref .TailoringSHA256) 16}}</code>{{else}}Not recorded{{end}}</dd></div>{{end}}
+  <div><dt>Component:</dt><dd>{{$r.Component.Name}}{{if $r.Component.Commit}}, commit <code>{{short (deref $r.Component.Commit) 12}}</code>{{end}}</dd></div>
+  <div><dt>Started:</dt><dd>{{if $r.Started}}{{whenp $r.Started}}{{else}}Not recorded{{end}}</dd></div>
+  <div><dt>Completed:</dt><dd>{{whenp $r.Completed}}</dd></div>
+  <div><dt>Collected:</dt><dd>{{when $r.Collected}}</dd></div>
+  <div><dt>Source:</dt><dd>SHA-256 <code>{{short $r.SourceSHA256 16}}</code></dd></div>
+</dl>
+<p class="hint">{{$r.Withheld}} The hash lets an operator match this run to the original kept on the server. It is not a certification, and it does not prove the results were not changed.</p>
+</section>
+<section aria-labelledby="results">
+<h2 id="results">Results</h2>
+{{template "counts" (countsOf $r.Counts)}}
+{{with $r.Score}}<p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>{{end}}
+<ul class="tabs" aria-label="Show results">
+  <li><a href="?"{{if eq $.Data.Filter ""}} aria-current="page"{{end}}>Every result</a></li>
+  {{range resultsOf}}{{if gt (count $r.Counts .) 0}}<li><a href="?result={{.}}"{{if eq $.Data.Filter .}} aria-current="page"{{end}}>{{result .}} ({{count $r.Counts .}})</a></li>{{end}}{{end}}
+</ul>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Rule or check</th><th scope="col">Result</th><th scope="col">Why it is accepted</th></tr></thead>
+  <tbody>
+  {{range .Rows}}
+  <tr>
+    <td>{{.Title}}<br><code class="rule-id">{{.ID}}</code></td>
+    <td><span class="result result--{{.Result}}">{{result .Result}}</span>{{if .Underlying}}<br><span class="hint">Found: {{result .Underlying}}</span>{{end}}</td>
+    <td>{{with .Exception}}{{if .Title}}{{.Title}}{{else}}Recorded in the scaffold's register{{end}}{{end}}</td>
+  </tr>
+  {{else}}
+  <tr><td colspan="3">No result in this run has that category.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+<p class="hint"><a href="/api/monitor/v1/assurance/{{$r.Suite}}/{{$r.RunID}}">This run as JSON</a></p>
+</section>
+{{else}}
+<h1>{{$.Title}}</h1>
+{{template "freshness" .}}
+{{end}}
+{{end}}{{end}}

@@ -1,0 +1,37 @@
+{{define "content"}}{{with .Data}}
+<h1>Resources</h1>
+<p class="lede">These charts show the server's memory, CPU, load, swap, disk and containers over time, from the collector's own samples.</p>
+{{template "freshness" .}}
+<ul class="tabs" aria-label="Time window">
+  <li><a href="?window=1h"{{if eq .Window "1h"}} aria-current="page"{{end}}>Last hour</a></li>
+  <li><a href="?window=24h"{{if eq .Window "24h"}} aria-current="page"{{end}}>Last day</a></li>
+  <li><a href="?window=7d"{{if eq .Window "7d"}} aria-current="page"{{end}}>Last week</a></li>
+</ul>
+{{if .Snap}}
+{{if .Charts}}
+<div class="charts">
+{{range .Charts}}
+<figure class="card chart">
+  <figcaption>
+    <h2 class="chart-title">{{.Label}}</h2>
+    {{if .Lines}}
+    <p class="chart-figures">Latest {{.Latest}}. Lowest {{.Min}}, highest {{.Max}}.</p>
+    {{else}}
+    <p class="chart-figures">No sample in this window has a value.</p>
+    {{end}}
+  </figcaption>
+  {{if .Lines}}
+  <svg class="chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="{{.Label}}: latest {{.Latest}}, lowest {{.Min}}, highest {{.Max}}">
+    <line class="chart-axis" x1="0" y1="120" x2="600" y2="120"/>
+    {{range .Lines}}<polyline class="chart-line" points="{{.}}"/>{{end}}
+  </svg>
+  <p class="hint">{{.From}} to {{.To}}. {{if eq .Aggregation "mean"}}Each point is the mean of the samples taken {{.StepText}}.{{else}}Each point is one sample, taken {{.StepText}}.{{end}}{{if .Missing}} {{.Missing}} of {{.Points}} points have no sample, and are left as gaps.{{end}}</p>
+  {{end}}
+</figure>
+{{end}}
+</div>
+{{else}}
+<div class="empty">{{template "shapes" ""}}<p class="empty-title">The collector has not kept enough samples for this window yet.</p></div>
+{{end}}
+{{end}}
+{{end}}{{end}}

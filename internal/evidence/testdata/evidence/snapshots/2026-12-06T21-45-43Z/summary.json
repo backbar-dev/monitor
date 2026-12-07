@@ -1,0 +1,185 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "live measurement",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "target_class": "live demo host",
+ "sample_interval_seconds": 30,
+ "collector": {
+  "name": "monitor-collector",
+  "version": "0.1.0",
+  "cost": {
+   "run": "previous",
+   "cpu_ms": 30.7,
+   "max_rss_mib": 7.3,
+   "wall_ms": 1086.5,
+   "measured_at": "2026-12-06T21:45:41Z"
+  }
+ },
+ "memory_total_mib": {
+  "value": 1967.1,
+  "unit": "MiB",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel meminfo"
+ },
+ "memory_available_mib": {
+  "value": 884,
+  "unit": "MiB",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel meminfo"
+ },
+ "swap_total_mib": {
+  "value": 2048,
+  "unit": "MiB",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel meminfo"
+ },
+ "swap_used_mib": {
+  "value": 256,
+  "unit": "MiB",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel meminfo"
+ },
+ "cpu_cores": {
+  "value": 2,
+  "unit": "cores",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel stat"
+ },
+ "cpu_busy_share": {
+  "value": null,
+  "unit": "share of all cores",
+  "status": "unavailable",
+  "source": "kernel stat",
+  "reason": "The CPU counters did not advance between two readings, so no share could be worked out."
+ },
+ "load_1m": {
+  "value": 0.42,
+  "unit": "load",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel loadavg"
+ },
+ "load_5m": {
+  "value": 0.31,
+  "unit": "load",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel loadavg"
+ },
+ "load_15m": {
+  "value": 0.27,
+  "unit": "load",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel loadavg"
+ },
+ "load_1m_per_core": {
+  "value": 0.21,
+  "unit": "load per core",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "kernel loadavg"
+ },
+ "containers_running": {
+  "value": 4,
+  "unit": "containers",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "container metadata"
+ },
+ "apps_running": {
+  "value": 2,
+  "unit": "apps",
+  "status": "measured",
+  "measured_at": "2026-12-06T21:45:43Z",
+  "source": "container metadata"
+ },
+ "request_rate": {
+  "value": null,
+  "unit": "requests per second",
+  "status": "not measured",
+  "source": "proxy access log",
+  "reason": "Request aggregates from the proxy's log are not collected yet."
+ },
+ "latency_p95_ms": {
+  "value": null,
+  "unit": "ms",
+  "status": "not measured",
+  "source": "proxy access log",
+  "reason": "Request aggregates from the proxy's log are not collected yet."
+ },
+ "error_share": {
+  "value": null,
+  "unit": "share",
+  "status": "not measured",
+  "source": "proxy access log",
+  "reason": "Request aggregates from the proxy's log are not collected yet."
+ },
+ "disks": [
+  {
+   "label": "data volume",
+   "used_share": {
+    "value": 0.895,
+    "unit": "share",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "statfs"
+   },
+   "used_gib": {
+    "value": 411.98,
+    "unit": "GiB",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "statfs"
+   },
+   "total_gib": {
+    "value": 460.43,
+    "unit": "GiB",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "statfs"
+   },
+   "inodes_used_share": {
+    "value": 0.001,
+    "unit": "share",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "statfs"
+   }
+  }
+ ],
+ "backups_status": "measured",
+ "backups": [
+  {
+   "service": "monitor",
+   "age_hours": {
+    "value": 15,
+    "unit": "hours, rounded down",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "backup success stamps"
+   },
+   "fresh": true,
+   "limit_hours": 26
+  },
+  {
+   "service": "website",
+   "age_hours": {
+    "value": 50,
+    "unit": "hours, rounded down",
+    "status": "measured",
+    "measured_at": "2026-12-06T21:45:43Z",
+    "source": "backup success stamps"
+   },
+   "fresh": false,
+   "limit_hours": 26
+  }
+ ],
+ "memory_accounting": "Available memory is the kernel's MemAvailable estimate, which counts reclaimable cache as available. App memory is each container's cgroup usage less its inactive file cache, as docker stats reports.",
+ "cpu_accounting": "CPU is the busy share of all cores together over the interval between two readings, so 1 means every core was busy."
+}

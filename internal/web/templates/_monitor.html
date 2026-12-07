@@ -1,0 +1,40 @@
+{{/* Partials shared by Monitor's pages. */}}
+
+{{/* The freshness of the whole snapshot. Every page shows it first, so a
+     reader never takes old figures for current ones. */}}
+{{define "freshness"}}
+{{if eq .Freshness.State "fresh"}}
+<p class="freshness freshness--fresh">{{template "icon-check"}}<span>These figures were collected {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}.</span></p>
+{{else if eq .Freshness.State "stale"}}
+<div class="message message--warning" role="status">{{template "icon-alert"}}<p>These figures are out of date. The collector last published them {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}, and new figures are expected every {{.Snap.Summary.SampleInterval}} seconds. Monitor shows the last figures it has rather than estimates.</p></div>
+{{else}}
+<div class="message message--danger" role="status">{{template "icon-alert"}}<p>Monitor has no evidence to show at the moment. {{.Problem}}</p></div>
+{{end}}
+{{if and .Snap .Problem}}<div class="message" role="status">{{template "icon-info"}}<p>{{.Problem}}</p></div>{{end}}
+{{end}}
+
+{{/* One fact in the fixed grid: an icon, a label and a value, with the
+     value marked when it is missing. */}}
+{{define "fact"}}
+<div class="fact{{if not .M.OK}} fact--missing{{end}}">
+  <dt>{{template "fact-icon" .Icon}}{{.Label}}</dt>
+  <dd><span class="fact-value">{{metric .M}}</span>{{if .Of}}<span class="fact-of"> of {{.Of}}</span>{{end}}</dd>
+</div>
+{{end}}
+
+{{define "fact-icon"}}{{if eq . "memory"}}{{template "icon-memory"}}{{else if eq . "cpu"}}{{template "icon-cpu"}}{{else if eq . "load"}}{{template "icon-load"}}{{else if eq . "box"}}{{template "icon-box"}}{{else if eq . "disk"}}{{template "icon-disk"}}{{else if eq . "traffic"}}{{template "icon-traffic"}}{{else if eq . "clock"}}{{template "icon-clock"}}{{else}}{{template "icon-alert"}}{{end}}{{end}}
+
+{{/* The six result categories, always in the same cells and order. */}}
+{{define "counts"}}
+<dl class="counts">
+{{range resultsOf}}
+  <div class="count count--{{.}}{{if eq (count $.C .) 0}} count--zero{{end}}"><dt>{{result .}}</dt><dd>{{count $.C .}}</dd></div>
+{{end}}
+</dl>
+{{end}}
+
+{{define "suite-state"}}
+{{if eq .State "current"}}<span class="badge badge--success">Current</span>
+{{else if eq .State "stale"}}<span class="badge badge--warning">Out of date</span>
+{{else}}<span class="badge">Not yet checked</span>{{end}}
+{{end}}

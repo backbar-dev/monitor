@@ -1,0 +1,22 @@
+{{define "content"}}
+<h1>How the figures are measured</h1>
+<p class="lede">Monitor reads one folder that a small collector on the server writes. Monitor cannot reach the server's own files, start a check or run a command.</p>
+<h2>Collection</h2>
+<p>The collector runs every 30 seconds at the lowest priority. It reads the kernel's memory, CPU and load figures, measures each disk, and reads each container's memory from the kernel's control groups. It never uses the Docker socket. It then reads the results that the server's own scheduled checks have already written. It writes a new snapshot of the figures, and Monitor checks every file in the snapshot against its recorded hash before using it.</p>
+<p>A snapshot counts as current for three collection intervals. After that, every page says the figures are out of date and shows the last ones it has. If the newest snapshot fails its check, Monitor keeps showing the previous one and says so.</p>
+<h2>Units</h2>
+<p>Memory is in mebibytes. Available memory is the kernel's estimate, which counts reclaimable cache as available. An app's memory is what its containers use, less the file cache the kernel would reclaim first, as <code>docker stats</code> reports it.</p>
+<p>CPU is the busy share of all cores together over the interval between two readings, so 100% means every core was busy. Load is divided by the number of cores, so 1 per core means as much work was waiting as the cores could run.</p>
+<p>The history keeps each sample for an hour, the mean of each five minutes for a day, and the mean of each hour for a week. A period with no sample is drawn as a gap.</p>
+<h2>Traffic</h2>
+<p>Requests, response times and failed requests will come from the proxy's access log. The collector does not read that log yet, so these figures are shown as not yet measured.</p>
+<h2>Checks</h2>
+<p>Each result is one of six categories: pass, fail, error, not checked, not applicable or accepted exception. An accepted exception keeps the result the check found, and names the section of the scaffold's register that accepts it. A count is never moved from one category to another, and checks of different kinds are never added together.</p>
+<p>Scanner messages, the server's name and addresses, file paths and the settings a check found stay on the server for its operators.</p>
+<h2>What is kept private</h2>
+<p>No page or API answer holds an IP address, a visitor's activity, a server name or address, an account name, a file path or a secret. An app outside the catalogue is counted with the other containers, by number and memory only.</p>
+<h2>The collector's own cost</h2>
+<p>Each snapshot records the CPU time and peak memory of the collector's previous run, and the overview shows them, so the cost of measuring is published beside the measurements.</p>
+<h2>The API</h2>
+<p>The same figures are available as versioned JSON, with units, times and freshness, at <a href="/api/monitor/v1/summary"><code>/api/monitor/v1/summary</code></a>, <a href="/api/monitor/v1/history"><code>/history</code></a>, <a href="/api/monitor/v1/services"><code>/services</code></a>, <a href="/api/monitor/v1/deployments"><code>/deployments</code></a> and <a href="/api/monitor/v1/assurance"><code>/assurance</code></a>. A run's results are at <code>/api/monitor/v1/assurance/</code> followed by the check and the run.</p>
+{{end}}

@@ -1,0 +1,49 @@
+{
+ "schema": "backbar.monitor.manifest/1",
+ "kind": "manifest",
+ "run_schema": "backbar.monitor.run/1",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "collector": "monitor-collector 0.1.0",
+ "files": [
+  {
+   "path": "assurance/cis-host/cis-host-2026-12-06T10-31-05Z-0e26e1.json",
+   "sha256": "770f401948091ff2181a76ef3bd4d48f9a786c8468af2918aff445bdb6269683",
+   "size": 12649
+  },
+  {
+   "path": "assurance/conformance/conformance-2026-12-06T08-00-00Z-5116eb.json",
+   "sha256": "b07ba85760b9d05bda2717478527ec88b65f5be179b94f61360394d59ba2ef4d",
+   "size": 1499
+  },
+  {
+   "path": "assurance/index.json",
+   "sha256": "f3aa5e556cf612fd1e10bcf75f0a552048a423afe024860ee557507e506f8d84",
+   "size": 4316
+  },
+  {
+   "path": "assurance/live-state/live-state-2026-12-06T20-56-09Z-4fc1fc.json",
+   "sha256": "52a79cd1ba25ad4f17114487b6023e07a31b75fcf89b4e2797e67cb9090d1eec",
+   "size": 2532
+  },
+  {
+   "path": "deployments.json",
+   "sha256": "9fe1eca1966213008b28d714f732307d8eb4d809be16612373c0a2019db9ca2c",
+   "size": 1179
+  },
+  {
+   "path": "history.json",
+   "sha256": "faf4b1c57163d40502484c2d98df3d9f914da802986826f5acef0f22ed1464da",
+   "size": 3097
+  },
+  {
+   "path": "services.json",
+   "sha256": "0bfe7230efa75f1dd1d1f5d35d87c5b149c9e371cfa32ec0e7b17bd72d5cef1a",
+   "size": 3191
+  },
+  {
+   "path": "summary.json",
+   "sha256": "9d8597d9f60f78bef08be6f75e914d176f2099213aa8479d2dd68757c69e9c73",
+   "size": 4518
+  }
+ ]
+}
