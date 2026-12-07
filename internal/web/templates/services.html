@@ -6,16 +6,17 @@
 {{if eq $v.Status "measured"}}
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th scope="col">App</th><th scope="col">State</th><th scope="col" class="num">Containers running</th><th scope="col" class="num">Memory</th><th scope="col" class="num">Restarts</th><th scope="col" class="num">Stopped for lack of memory</th></tr></thead>
+  <thead><tr><th scope="col">App</th><th scope="col">State</th><th scope="col" class="num">Containers running</th><th scope="col" class="num">Memory</th><th scope="col" class="num">Restarts</th><th scope="col" class="num">Stopped for lack of memory</th><th scope="col">Signed identity check</th></tr></thead>
   <tbody>
   {{range $v.Apps}}
   <tr>
-    <th scope="row">{{.Title}}</th>
+    <th scope="row"><a href="/monitor/services/{{.Name}}/">{{.Title}}</a></th>
     <td>{{if eq .Status "running"}}<span class="badge badge--success">Running</span>{{else if eq .Status "not running"}}<span class="badge badge--danger">Not running</span>{{else}}<span class="badge">Not on this server</span>{{end}}</td>
     <td class="num">{{.ContainersRunning}} of {{.ContainersTotal}}</td>
     <td class="num">{{metric .MemoryMiB}}</td>
     <td class="num">{{metric .Restarts}}</td>
     <td class="num">{{metric .OOMKills}}</td>
+    <td>{{with .IdentityCheck}}{{if eq .Mode "enforce"}}Enforced{{else if eq .Mode "warn"}}Warns only{{else if eq .Mode "off"}}Off{{else}}Not reported{{end}}{{else}}Not reported{{end}}</td>
   </tr>
   {{end}}
   <tr>
@@ -23,7 +24,7 @@
     <td></td>
     <td class="num">{{$v.Other.ContainersRunning}}</td>
     <td class="num">{{metric $v.Other.MemoryMiB}}</td>
-    <td class="num">–</td><td class="num">–</td>
+    <td class="num">–</td><td class="num">–</td><td>–</td>
   </tr>
   </tbody>
 </table>

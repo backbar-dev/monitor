@@ -1,0 +1,53 @@
+{{define "content"}}{{with .Data}}
+<h1>Can one small server cope?</h1>
+<p class="lede">Two kinds of evidence answer this, and they are kept apart. Benchmark runs put a measured, synthetic load on an identical disposable server. Live traffic is the real use of the club's own server.</p>
+{{template "freshness" .}}
+<section aria-labelledby="bench">
+  <h2 id="bench">Benchmark runs on a disposable server</h2>
+  <p class="hint">Each run used synthetic members on a disposable server built like the club's, never the club's own server. Each run's record names its request mix, think time, duration and hardware.</p>
+  {{if .Records}}
+  {{range .Records}}
+  <div class="card">
+    <p><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a> {{template "record-state" .}}</p>
+    <p class="hint">{{template "record-when" .}}. {{if .Scope}}{{envLabel .Scope.Environment}}, {{trafficLabel .Scope.Traffic}}{{else}}Where it ran is not recorded{{end}}.</p>
+    <dl class="facts">{{range .Measures}}<div class="fact{{if not .OK}} fact--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value">{{measure .}}</span></dd></div>{{end}}</dl>
+  </div>
+  {{end}}
+  {{else}}
+  <div class="message" role="status">{{template "icon-info"}}<p>No benchmark run has been published yet.</p></div>
+  {{end}}
+</section>
+<section aria-labelledby="live">
+  <h2 id="live">Live traffic on the club's server</h2>
+  {{with .Snap}}{{with .Traffic}}
+  {{if eq .Status "measured"}}{{with $.Data.TrafficWindow}}
+  <p class="hint">Requests through the server's proxy over the last 24 hours, up to {{when .To}}. An app with fewer than {{$.Data.Snap.Traffic.LowVolumeThreshold}} requests in the window is counted with other requests, and a figure from fewer requests than that is not published.</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">App</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Per minute</th><th scope="col" class="num">Failed</th><th scope="col" class="num">p50</th><th scope="col" class="num">p95</th><th scope="col" class="num">p99</th></tr></thead>
+    <tbody>
+    {{range .Apps}}{{template "traffic-row" .}}{{end}}
+    {{template "traffic-row" .Other}}
+    {{template "traffic-row" .Total}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}<div class="message" role="status">{{template "icon-info"}}<p>No 24-hour window of traffic is published yet.</p></div>{{end}}
+  {{else if eq .Status "unavailable"}}
+  <div class="message message--danger" role="status">{{template "icon-alert"}}<p>The collector could not read the proxy's log on its last run, so live traffic is unavailable.</p></div>
+  {{else}}
+  <div class="message" role="status">{{template "icon-info"}}<p>Live traffic is not measured yet. {{.Reason}}</p></div>
+  {{end}}
+  {{else}}
+  <div class="message" role="status">{{template "icon-info"}}<p>Live traffic is not measured yet. The collector on this server does not read the proxy's log.</p></div>
+  {{end}}{{end}}
+</section>
+{{end}}{{end}}
+
+{{define "traffic-row"}}
+<tr>
+  <th scope="row">{{if eq .Name "other"}}Other requests{{else if eq .Name "total"}}All requests{{else}}{{.Name}}{{end}}</th>
+  <td class="num">{{metric .Requests}}</td><td class="num">{{metric .RatePerMinute}}</td><td class="num">{{metric .ErrorShare}}</td>
+  <td class="num">{{metric .P50}}</td><td class="num">{{metric .P95}}</td><td class="num">{{metric .P99}}</td>
+</tr>
+{{end}}

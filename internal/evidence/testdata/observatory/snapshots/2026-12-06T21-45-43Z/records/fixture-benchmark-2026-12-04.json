@@ -1,0 +1,65 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-benchmark-2026-12-04",
+ "subject": "Fixture: a benchmark run on a disposable server.",
+ "source": {
+  "kind": "drill",
+  "name": "k6",
+  "version": "v0.0.0"
+ },
+ "observed_at": "2026-12-04T09:00:00Z",
+ "scope": {
+  "kind": "server",
+  "name": "benchmark box",
+  "environment": "drill",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "backbar-run-server",
+  "version": null,
+  "commit": "abcdef1"
+ },
+ "outcome": "pass",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "historical": true
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "benchmark",
+ "measures": [
+  {
+   "name": "virtual_users",
+   "label": "Concurrent virtual users",
+   "unit": "",
+   "value": 50,
+   "status": "measured"
+  },
+  {
+   "name": "p95_ms",
+   "label": "Response time, 95th percentile",
+   "unit": "ms",
+   "value": 91,
+   "status": "measured"
+  },
+  {
+   "name": "error_share",
+   "label": "Requests that failed",
+   "unit": "share",
+   "value": 0.002,
+   "status": "measured"
+  },
+  {
+   "name": "memory_peak_mib",
+   "label": "Peak memory in use",
+   "unit": "MiB",
+   "value": null,
+   "status": "not measured",
+   "reason": "The fixture did not sample memory."
+  }
+ ]
+}

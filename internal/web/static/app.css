@@ -758,3 +758,14 @@ section + section { margin-top: 2.5rem; }
 
 /* Tabular numerals throughout, so figures line up in both themes. */
 .page { font-variant-numeric: tabular-nums; }
+
+/* The edge strip marks only a crossed limit or evidence past its freshness
+   limit (a stale record, a backup past its limit, a record for a different
+   release); nothing else carries it. */
+.fact--edge, .row--edge > :first-child { box-shadow: inset 4px 0 0 var(--brand-edge, var(--brand-warning-ink)); }
+.hint-inline { color: var(--brand-muted); font-size: 0.9rem; }
+.crumbs { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.links { margin: 0 0 1rem; padding-left: 1.25rem; }
+.links li + li { margin-top: 0.25rem; }
+.excerpt { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.75rem 1rem; border: 1px solid var(--brand-rule); border-radius: 6px; background: var(--brand-surface); }
+.fact code { font-size: 0.95em; overflow-wrap: anywhere; }

@@ -1,0 +1,40 @@
+package web
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// The Observatory demonstration snapshot (internal/evidence/testdata/
+// observatory) holds fixture records of every kind; every new page renders
+// from it, and the costs page totals only the complete ledger.
+func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
+	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
+	for _, p := range []string{"/monitor/", "/monitor/services/monitor/", "/monitor/services/website/", "/monitor/timeline/",
+		"/monitor/costs/", "/monitor/load/", "/monitor/drills/", "/monitor/security/", "/monitor/outside/",
+		"/monitor/records/fixture-drill-2026-12-03/", "/api/monitor/v1/costs", "/api/monitor/v1/records?topic=security"} {
+		if w := get(h, p); w.Code != 200 {
+			t.Errorf("%s answered %d", p, w.Code)
+		}
+	}
+	costs := rvTextOf(rvMainOf(get(h, "/monitor/costs/").Body.String()))
+	// November's ordinary ledger has a line not recorded, so it is not
+	// totalled; the demonstration ledger has one recorded line in EUR.
+	if !strings.Contains(costs, "Not totalled") || !strings.Contains(costs, "2.13 EUR") {
+		t.Errorf("costs page: %q", costs)
+	}
+	sec := rvTextOf(rvMainOf(get(h, "/monitor/security/").Body.String()))
+	for _, c := range categories {
+		if !strings.Contains(sec, c.Title) {
+			t.Errorf("the security page does not list %s", c.Title)
+		}
+	}
+	if !strings.Contains(sec, "Passed, but out of date") || !strings.Contains(sec, "A different release") {
+		t.Errorf("the stale and other-release claims are not marked: %q", sec)
+	}
+	drills := rvTextOf(rvMainOf(get(h, "/monitor/drills/").Body.String()))
+	if !strings.Contains(drills, "failed at the restore stage") || !strings.Contains(drills, "Time to recover: Not measured") {
+		t.Errorf("drills page: %q", drills)
+	}
+}

@@ -15,6 +15,17 @@ the server only, and nobody signs in.
 | Information | About whom | Who can see it |
 |---|---|---|
 | Measurements of the server, and the results of checks run against it | Nobody | Anyone |
+| Each app's version, limits and the allowlisted part of its declaration | Nobody | Anyone |
+| Evidence records the operator publishes: drills, benchmarks, costs, the availability checker's history and security claims | Nobody | Anyone |
+| The operational timeline: deploys, scheduled jobs and the kinds of action a person took, never who took it | Nobody | Anyone |
+| Request counts and response times per app, from the proxy's log | Nobody; no address, path, browser or name is read | Anyone |
+
+Request figures are counted on the host and published per app only. An app
+with fewer requests than the low-volume threshold in a window is counted
+with other requests, and a figure from fewer requests than the threshold is
+not published, so one visitor's activity cannot be picked out. The
+interventions ledger names the person who acted; the collector publishes
+only the kind of action and its time.
 
 ## Where it is kept
 

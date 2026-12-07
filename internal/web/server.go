@@ -160,6 +160,14 @@ func (s *Server) Routes() *router.Router {
 	rt.HandleFunc("GET /monitor/assurance/{$}", pub, s.assurancePage)
 	rt.HandleFunc("GET /monitor/assurance/{suite}/{run}/{$}", pub, s.runPage)
 	rt.HandleFunc("GET /monitor/method/{$}", pub, s.methodPage)
+	rt.HandleFunc("GET /monitor/services/{name}/{$}", pub, s.appPage)
+	rt.HandleFunc("GET /monitor/records/{id}/{$}", pub, s.recordPage)
+	rt.HandleFunc("GET /monitor/timeline/{$}", pub, s.timelinePage)
+	rt.HandleFunc("GET /monitor/costs/{$}", pub, s.costsPage)
+	rt.HandleFunc("GET /monitor/load/{$}", pub, s.loadPage)
+	rt.HandleFunc("GET /monitor/drills/{$}", pub, s.drillsPage)
+	rt.HandleFunc("GET /monitor/security/{$}", pub, s.securityPage)
+	rt.HandleFunc("GET /monitor/outside/{$}", pub, s.outsidePage)
 
 	api := access.Public("the public evidence API, versioned JSON from the same snapshot")
 	rt.HandleFunc("GET /api/monitor/v1/summary", api, s.apiSummary)
@@ -168,6 +176,12 @@ func (s *Server) Routes() *router.Router {
 	rt.HandleFunc("GET /api/monitor/v1/deployments", api, s.apiDeployments)
 	rt.HandleFunc("GET /api/monitor/v1/assurance", api, s.apiAssurance)
 	rt.HandleFunc("GET /api/monitor/v1/assurance/{suite}/{run}", api, s.apiRun)
+	rt.HandleFunc("GET /api/monitor/v1/services/{name}", api, s.apiApp)
+	rt.HandleFunc("GET /api/monitor/v1/records", api, s.apiRecords)
+	rt.HandleFunc("GET /api/monitor/v1/records/{id}", api, s.apiRecord)
+	rt.HandleFunc("GET /api/monitor/v1/timeline", api, s.apiTimeline)
+	rt.HandleFunc("GET /api/monitor/v1/costs", api, s.apiCosts)
+	rt.HandleFunc("GET /api/monitor/v1/traffic", api, s.apiTraffic)
 
 	s.devRoutes(rt)
 

@@ -1,0 +1,28 @@
+{{define "content"}}{{with .Data}}
+<h1>Evidence record</h1>
+{{template "freshness" .}}
+{{with .Record}}
+<p class="lede">{{.Subject}}</p>
+<dl class="facts">
+  <div class="fact"><dt>{{template "lucide-shield-check"}}Outcome</dt><dd>{{if .Schema | eq "backbar.cost/1"}}<span class="fact-value">{{if eq .Status "recorded"}}Recorded{{else}}Not recorded{{end}}</span>{{else}}{{template "record-state" .}}{{end}}</dd></div>
+  <div class="fact{{if not .ObservedAt}} fact--missing{{end}}{{if .Stale}} fact--edge{{end}}"><dt>{{template "icon-clock"}}Observed</dt><dd><span class="fact-value">{{template "record-when" .}}</span></dd></div>
+  <div class="fact"><dt>{{template "lucide-flask-conical"}}Source</dt><dd><span class="fact-value">{{.Source.Name}}</span>{{if .Source.Version}}<span class="fact-of"> {{deref .Source.Version}}</span>{{end}}</dd></div>
+  {{with .Scope}}<div class="fact"><dt>{{template "lucide-server"}}Where</dt><dd><span class="fact-value">{{envLabel .Environment}}</span><span class="fact-of"> {{.Name}}{{if .Traffic}}, {{trafficLabel .Traffic}}{{end}}</span></dd></div>{{end}}
+  {{with .Release}}<div class="fact{{if not .Commit}} fact--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Release</dt><dd><span class="fact-value">{{.Component}}</span><span class="fact-of"> {{if .Commit}}<code>{{short (deref .Commit) 12}}</code>{{else}}version not recorded{{end}}</span></dd></div>{{end}}
+  {{if .Category}}<div class="fact"><dt>{{template "lucide-shield-check"}}Category</dt><dd><span class="fact-value">{{categoryTitle .Category}}</span></dd></div>{{end}}
+</dl>
+{{if .Reason}}<p>{{.Reason}}</p>{{end}}
+{{if .OtherRelease}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>This record was made against a different release from the one the app runs now.</p></div>{{end}}
+{{if .ReleaseUnconfirmed}}<div class="message" role="status">{{template "icon-info"}}<p>The release this record was made against cannot be compared with the one running now, because the running release is not published.</p></div>{{end}}
+{{if .Superseded}}<div class="message" role="status">{{template "icon-info"}}<p>A newer record supersedes this one. Both are kept.</p></div>{{end}}
+<h2>Method</h2>
+<p>{{.Method}}</p>
+{{if .Counts}}<h2>Results</h2>{{template "counts" (countsOf (derefCounts .Counts))}}{{else if ne .Schema "backbar.cost/1"}}<p class="hint">Not counted. This check did not count results.</p>{{end}}
+{{if .Measures}}<h2>Figures</h2>
+<dl class="facts">{{range .Measures}}<div class="fact{{if not .OK}} fact--missing{{end}}"><dt>{{template "lucide-activity"}}{{.Label}}</dt><dd><span class="fact-value">{{measure .}}</span>{{if not .OK}}<span class="fact-of"> {{.Reason}}</span>{{end}}</dd></div>{{end}}</dl>{{end}}
+{{if .Excerpt}}<h2>From the output</h2><pre class="excerpt">{{.Excerpt}}</pre>{{end}}
+<h2>Evidence</h2>
+{{template "record-links" .Evidence}}
+{{if .Corrections}}<h2>Corrections</h2><ul>{{range .Corrections}}<li>{{.At}}: {{.Field}} was corrected, because {{.Because}}</li>{{end}}</ul>{{end}}
+{{end}}
+{{end}}{{end}}

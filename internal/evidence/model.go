@@ -139,6 +139,54 @@ type App struct {
 	MemoryMiB         Metric `json:"memory_mib"`
 	Restarts          Metric `json:"restarts"`
 	OOMKills          Metric `json:"oom_kills"`
+	// From collector 0.2: absent in older snapshots, which the pages then
+	// show as not recorded.
+	StartedAt   *string      `json:"started_at"`
+	Version     Version      `json:"version"`
+	Limits      *Limits      `json:"limits"`
+	Declaration *Declaration `json:"declaration"`
+	// IdentityCheck is whether the app verifies the sign-in service's signed
+	// identity (GATEWAY_ASSERTION). Nil until the app reports it.
+	IdentityCheck *IdentityCheck `json:"identity_check"`
+}
+
+// IdentityCheck is the app's GATEWAY_ASSERTION mode: off, warn or enforce.
+type IdentityCheck struct {
+	Mode string `json:"mode"`
+}
+
+// Version is the app's running release, cut to 12 characters.
+type Version struct {
+	Status   string  `json:"status"`
+	Revision *string `json:"revision"`
+	Image    *string `json:"image"`
+	Reason   string  `json:"reason,omitempty"`
+}
+
+// NotSet is the status of a limit the app's configuration does not set.
+const NotSet = "not set"
+
+// Limits are what the app's container configuration sets.
+type Limits struct {
+	MemoryMiB              Metric `json:"memory_mib"`
+	Pids                   Metric `json:"pids"`
+	ReadOnlyRoot           *bool  `json:"read_only_root"`
+	NoNewPrivileges        *bool  `json:"no_new_privileges"`
+	AllCapabilitiesDropped *bool  `json:"all_capabilities_dropped"`
+}
+
+// Declaration is the allowlisted part of the app's declaration.
+type Declaration struct {
+	Status       string   `json:"status"`
+	Reason       string   `json:"reason,omitempty"`
+	Schema       int      `json:"schema,omitempty"`
+	DataClass    string   `json:"data_class,omitempty"`
+	Outbound     []string `json:"outbound"`
+	SMTP         *bool    `json:"smtp"`
+	Roles        *int     `json:"roles"`
+	MemberGroups *int     `json:"member_groups"`
+	PublicPaths  *int     `json:"public_paths"`
+	Webhooks     *int     `json:"webhooks"`
 }
 
 // Other is every container not on the allowlist, in aggregate.

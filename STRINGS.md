@@ -307,3 +307,230 @@ Accounting notes:
 - CPU is the busy share of all cores together over the interval between two readings, so 1 means every core was busy.
 
 Deployment outcomes (shown through Monitor's own labels): Live, and every site answered · Rolled back to the previous release · Live, but a site did not answer · The containers did not start · Containers recreated · No outcome recorded · Withheld
+
+## Observatory's evidence pages (added 2026-12-07, awaiting approval)
+
+These pages read the evidence records, the operational timeline and the traffic figures. `…` marks a value filled in when the page is drawn.
+
+### `internal/web/templates/app.html`
+
+- Apps
+- App
+- This page shows what the app uses, what it runs, what it declares it may do and the evidence recorded about it.
+- Running
+- State
+- Not running
+- Not on this server
+- Unavailable
+- … of … containers
+- Running since
+- Not recorded
+- Version
+- Withheld
+- image
+- Last backup
+- … ago
+- limit … h
+- What the app declares
+- The app's image carries this declaration, and the server checks it before the app is deployed.
+- Data the app holds
+- Outside services
+- None
+- Sends email
+- Roles
+- Groups it reads
+- Pages open to anyone
+- Signed deliveries accepted
+- The app may call these outside services, and the server refuses any other:
+- The app declares no outside service, so it cannot call one.
+- The app's declaration was not in the expected format, so none of it is shown.
+- The app's image carries no declaration.
+- The collector that published these figures does not record declarations.
+- Limits
+- Read-only file system
+- Cannot gain privileges
+- Every capability dropped
+- The collector that published these figures does not record limits.
+- Update history
+- When
+- What
+- Outcome
+- Evidence
+- The update history is not recorded yet.
+- Evidence about this app
+
+### `internal/web/templates/record.html`
+
+- Evidence record
+- Outcome
+- Recorded
+- Not recorded
+- Observed
+- Source
+- Where
+- Release
+- version not recorded
+- Category
+- This record was made against a different release from the one the app runs now.
+- The release this record was made against cannot be compared with the one running now, because the running release is not published.
+- A newer record supersedes this one. Both are kept.
+- Method
+- Results
+- Not counted. This check did not count results.
+- Figures
+- From the output
+- Evidence
+- Corrections
+- …: … was corrected, because …
+
+### `internal/web/templates/_records.html`
+
+- A different release
+- Release cannot be compared
+- Superseded
+- , a record of that moment
+- , past its freshness limit
+- Not yet checked
+- Claim
+- Outcome
+- Results
+- Observed
+- Where
+- Release
+- … passed, … failed, … errors
+- Not counted
+- Not recorded
+- , version not recorded
+- No evidence record has been published yet.
+- : withheld. …
+- SHA-256
+- (… that day
+- , from …
+- release
+- Drill record
+- Rejected build record
+- Signed identity check
+- Enforced
+- Warns only
+- The app logs an unsigned identity but still accepts it.
+- Off
+- The app does not check the sign-in service's signature.
+- Not reported
+
+### `internal/web/templates/security.html`
+
+- How the club's data is protected
+- Each claim below is one check, with what it covered, how it was made, when, against which release and what it found. The claims are listed in eight categories and are never added into a single score.
+- Not yet checked. No claim in this category has been published.
+
+### `internal/web/templates/drills.html`
+
+- Could the club survive losing its server?
+- A recovery drill rebuilds the club's server on a disposable machine from its backups and checks that the apps work. Every attempt is listed, including the attempts that failed.
+- Drill
+- Outcome
+- Run
+- Figures
+- Not measured
+- A drill runs on a disposable server, never on the club's own, so the club's apps stay available throughout. A figure that a drill did not measure is shown as not measured.
+- Recovery drills are not recorded yet.
+
+### `internal/web/templates/timeline.html`
+
+- Backbar at work
+- This page lists the work done on the club's server, newest first: deploys, backups, host maintenance, updates that were held back, recovery drills and builds the platform refused. Failures stay listed beside the successes.
+- collected.
+- unavailable on the last run.
+- not recorded. …
+- The collector on this server does not publish its operational timeline yet, so only drills and refused builds are listed.
+- When
+- What
+- Outcome
+- Evidence
+- The work done on the server is not recorded yet.
+
+### `internal/web/templates/costs.html`
+
+- What this costs
+- Each line comes from an invoice or a provider's billing for the month. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.
+- The ordinary ledger has no lines for this month.
+- Amounts are shown in each invoice's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.
+- The costs are not recorded yet.
+- Running the club
+- Testing the demonstration in public
+- Line
+- Amount
+- Source
+- Not recorded
+- Total
+- Not totalled
+- Every line is recorded.
+- One line is
+- … lines are
+- not recorded yet.
+- The lines are in different currencies: ….
+
+### `internal/web/templates/load.html`
+
+- Can one small server cope?
+- Two kinds of evidence answer this, and they are kept apart. Benchmark runs put a measured, synthetic load on an identical disposable server. Live traffic is the real use of the club's own server.
+- Benchmark runs on a disposable server
+- Each run used synthetic members on a disposable server built like the club's, never the club's own server. Each run's record names its request mix, think time, duration and hardware.
+- No benchmark run has been published yet.
+- Live traffic on the club's server
+- Requests through the server's proxy over the last 24 hours, up to …. An app with fewer than … requests in the window is counted with other requests, and a figure from fewer requests than that is not published.
+- App
+- Requests
+- Per minute
+- Failed
+- p50
+- p95
+- p99
+- No 24-hour window of traffic is published yet.
+- The collector could not read the proxy's log on its last run, so live traffic is unavailable.
+- Live traffic is not measured yet. …
+- Live traffic is not measured yet. The collector on this server does not read the proxy's log.
+- Other requests
+- All requests
+
+### `internal/web/templates/outside.html`
+
+- Checked from outside the server
+- An independent availability checker, which runs away from the club's server, asks the club's site for a page at a fixed interval and records whether it answered. The server cannot hide its own outages from this record.
+- The latest record
+- The checker has not reported within its expected interval, so this record is out of date. Its last figures are shown, not current ones.
+- The full record, with its method and evidence
+- Earlier records
+- The independent availability checker's history is not recorded yet.
+
+### The pages' headings in the menu and on the overview (`layout.html`, `overview.html`)
+
+- Load
+- At work
+- Protection
+- Drills
+- Costs
+- Checked from outside the server
+- An independent availability checker last reported ….
+- See the checker's history
+- More evidence
+- Can one small server cope?
+- Backbar at work
+- How the club's data is protected
+- Could the club survive losing its server?
+- What this costs
+- Signed identity check (a column on the apps page)
+
+### Words chosen in code (`internal/web/records.go`, `internal/web/observatory.go`)
+
+- A record's outcome: Passed; Failed; Passed, but out of date; Result unknown; Not yet checked; Refused as intended; Not refused.
+- Where a record was made: The live server; The demonstration; A disposable drill server; Continuous integration; A local development machine.
+- Its traffic: Real use; Synthetic, made by the test; No traffic.
+- Information an app holds: No personal information; Personal information; Health information.
+- Yes; No; Not recorded; Not measured; No limit set.
+- The eight categories and what each covers: Host hardening (The CIS baseline and its documented exceptions.); Container isolation (Containment test results.); Authentication (The sign-in service's stateful and exhaustive policy tests.); Application authorisation (Record ownership and role regression tests.); Supply chain (Image digests, signatures and dependency scans.); Cryptographic readiness (The algorithm inventory and active negotiation checks.); Secrets management (Encryption, scanning and rotation tests.); Recovery (Backup verification and destructive rebuilds.).
+- Timeline events: Release deployed; Backup; Backup check; Restore drill; Host maintenance; Security updates; Vulnerability scan; CIS host scan; Conformance check; App updated; A person acted on the server.
+- Timeline outcomes: Succeeded; Failed; Rolled back to the previous release; Held for a person; Recorded.
+- What a person did (from the interventions ledger): A person confirmed an upgrade step and let the host update go ahead. A person retried a host update that had failed. A person held back the automatic host updates. A person deployed a release by hand. A person rolled back a release by hand. A person ran the host configuration by hand. A person released the host configuration lock by force. The server was reset from outside after it stopped responding.
+- How a cost was taken: The month's invoice; Metered billing for the month; A yearly charge, divided by twelve; Free, open-source software.
+- Timeline sources: Deploys; Scheduled jobs; Interventions; App versions.

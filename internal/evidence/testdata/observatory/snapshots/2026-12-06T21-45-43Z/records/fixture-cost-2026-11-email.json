@@ -1,0 +1,28 @@
+{
+ "schema": "backbar.cost/1",
+ "id": "fixture-cost-2026-11-email",
+ "period": "2026-11",
+ "line": "email",
+ "ledger": "ordinary",
+ "subject": "Fixture: the email line.",
+ "status": "not recorded",
+ "amount": null,
+ "currency": null,
+ "basis": "not recorded",
+ "reason": "A fixture with no figure.",
+ "observed_at": null,
+ "source": {
+  "kind": "invoice",
+  "name": "fixture"
+ },
+ "method": "A fixture for Monitor's tests.",
+ "evidence": [
+  {
+   "label": "Invoice",
+   "withheld": "a fixture for tests"
+  }
+ ],
+ "freshness": {
+  "historical": true
+ }
+}

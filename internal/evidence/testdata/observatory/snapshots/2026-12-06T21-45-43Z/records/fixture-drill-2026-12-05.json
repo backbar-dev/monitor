@@ -1,0 +1,67 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-drill-2026-12-05",
+ "subject": "Fixture: a recovery drill that rebuilt the server.",
+ "source": {
+  "kind": "drill",
+  "name": "drillbox",
+  "version": null
+ },
+ "observed_at": "2026-12-05T09:00:00Z",
+ "scope": {
+  "kind": "server",
+  "name": "drill box",
+  "environment": "drill",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "machine",
+  "version": null,
+  "commit": "abcdef1"
+ },
+ "outcome": "pass",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "historical": true
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "drill",
+ "category": "recovery",
+ "counts": {
+  "pass": 10,
+  "fail": 0,
+  "error": 0,
+  "not_checked": 0,
+  "not_applicable": 0,
+  "accepted_exception": 0
+ },
+ "measures": [
+  {
+   "name": "recovery_minutes",
+   "label": "Time to recover",
+   "unit": "minutes",
+   "value": 47,
+   "status": "measured"
+  },
+  {
+   "name": "data_loss_minutes",
+   "label": "Data lost",
+   "unit": "minutes",
+   "value": null,
+   "status": "not measured",
+   "reason": "The drill wrote no witness records."
+  },
+  {
+   "name": "person_minutes",
+   "label": "Time a person spent",
+   "unit": "minutes",
+   "value": 3,
+   "status": "measured"
+  }
+ ]
+}

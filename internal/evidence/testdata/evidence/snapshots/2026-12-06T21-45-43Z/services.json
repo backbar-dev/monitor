@@ -33,6 +33,42 @@
     "status": "measured",
     "measured_at": "2026-12-06T21:45:43Z",
     "source": "cgroup v2"
+   },
+   "started_at": "2026-12-05T02:00:00Z",
+   "version": {
+    "status": "unknown",
+    "revision": null,
+    "image": null,
+    "reason": "The app's image names no revision the collector recognises."
+   },
+   "limits": {
+    "memory_mib": {
+     "value": null,
+     "unit": "MiB",
+     "status": "not set",
+     "source": "container configuration",
+     "reason": "The app's configuration sets no memory limit."
+    },
+    "pids": {
+     "value": null,
+     "unit": "processes",
+     "status": "not set",
+     "source": "container configuration",
+     "reason": "The app's configuration sets no process limit."
+    },
+    "read_only_root": false,
+    "no_new_privileges": true,
+    "all_capabilities_dropped": false
+   },
+   "declaration": {
+    "status": "not declared",
+    "reason": "The app's image carries no declaration.",
+    "outbound": [],
+    "smtp": null,
+    "roles": null,
+    "member_groups": null,
+    "public_paths": null,
+    "webhooks": null
    }
   },
   {
@@ -61,6 +97,42 @@
     "status": "measured",
     "measured_at": "2026-12-06T21:45:43Z",
     "source": "cgroup v2"
+   },
+   "started_at": "2026-12-06T09:15:02Z",
+   "version": {
+    "status": "published",
+    "revision": "0123456789ab",
+    "image": "sha256:5f5f5f5f5f5f"
+   },
+   "limits": {
+    "memory_mib": {
+     "value": 256,
+     "unit": "MiB",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:45:43Z",
+     "source": "container configuration"
+    },
+    "pids": {
+     "value": 128,
+     "unit": "processes",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:45:43Z",
+     "source": "container configuration"
+    },
+    "read_only_root": true,
+    "no_new_privileges": true,
+    "all_capabilities_dropped": true
+   },
+   "declaration": {
+    "status": "declared",
+    "schema": 1,
+    "data_class": "none",
+    "outbound": [],
+    "smtp": false,
+    "roles": 0,
+    "member_groups": 0,
+    "public_paths": 20,
+    "webhooks": 0
    }
   },
   {
@@ -89,6 +161,42 @@
     "status": "measured",
     "measured_at": "2026-12-06T21:45:43Z",
     "source": "cgroup v2"
+   },
+   "started_at": null,
+   "version": {
+    "status": "unknown",
+    "revision": null,
+    "image": null,
+    "reason": "The container's configuration could not be read."
+   },
+   "limits": {
+    "memory_mib": {
+     "value": null,
+     "unit": "MiB",
+     "status": "unavailable",
+     "source": "container configuration",
+     "reason": "The container's configuration could not be read."
+    },
+    "pids": {
+     "value": null,
+     "unit": "processes",
+     "status": "unavailable",
+     "source": "container configuration",
+     "reason": "The container's configuration could not be read."
+    },
+    "read_only_root": null,
+    "no_new_privileges": null,
+    "all_capabilities_dropped": null
+   },
+   "declaration": {
+    "status": "not declared",
+    "reason": "The container's configuration could not be read.",
+    "outbound": [],
+    "smtp": null,
+    "roles": null,
+    "member_groups": null,
+    "public_paths": null,
+    "webhooks": null
    }
   },
   {
@@ -117,6 +225,42 @@
     "status": "unavailable",
     "source": "cgroup v2",
     "reason": "The app has no container on this host."
+   },
+   "started_at": null,
+   "version": {
+    "status": "unknown",
+    "revision": null,
+    "image": null,
+    "reason": "The app has no container on this host."
+   },
+   "limits": {
+    "memory_mib": {
+     "value": null,
+     "unit": "MiB",
+     "status": "unavailable",
+     "source": "container configuration",
+     "reason": "The app has no container on this host."
+    },
+    "pids": {
+     "value": null,
+     "unit": "processes",
+     "status": "unavailable",
+     "source": "container configuration",
+     "reason": "The app has no container on this host."
+    },
+    "read_only_root": null,
+    "no_new_privileges": null,
+    "all_capabilities_dropped": null
+   },
+   "declaration": {
+    "status": "not declared",
+    "reason": "The app has no container on this host.",
+    "outbound": [],
+    "smtp": null,
+    "roles": null,
+    "member_groups": null,
+    "public_paths": null,
+    "webhooks": null
    }
   }
  ],

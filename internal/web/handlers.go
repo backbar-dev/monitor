@@ -216,6 +216,14 @@ type pageData struct {
 	Filter string
 	Rows   []evidence.Result
 	Charts []chart
+	App    *appData
+	Record *evidence.RecordView
+	// The evidence pages.
+	Records       []evidence.RecordView
+	Categories    []categoryView
+	Items         []timelineItem
+	Months        []costMonth
+	TrafficWindow *evidence.TrafficWindow
 }
 
 func (s *Server) page(w http.ResponseWriter, r *http.Request, tmpl, title string, d pageData) {
@@ -225,7 +233,8 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, tmpl, title string
 
 func (s *Server) overviewPage(w http.ResponseWriter, r *http.Request) {
 	st := s.state()
-	s.page(w, r, "overview.html", "Overview", pageData{state: st, Suites: evidence.Suites(st.Snap, st.Now)})
+	s.page(w, r, "overview.html", "Overview", pageData{state: st, Suites: evidence.Suites(st.Snap, st.Now),
+		Records: recordsOf(st, "availability").Records})
 }
 
 func (s *Server) resourcesPage(w http.ResponseWriter, r *http.Request) {

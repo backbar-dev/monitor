@@ -1,0 +1,27 @@
+{
+ "schema": "backbar.cost/1",
+ "id": "fixture-cost-2026-11-backbar",
+ "period": "2026-11",
+ "line": "backbar",
+ "ledger": "ordinary",
+ "subject": "Fixture: the backbar line.",
+ "status": "recorded",
+ "amount": 0,
+ "currency": "USD",
+ "basis": "no cost",
+ "observed_at": "2026-12-01T00:00:00Z",
+ "source": {
+  "kind": "licence",
+  "name": "MIT"
+ },
+ "method": "A fixture for Monitor's tests.",
+ "evidence": [
+  {
+   "label": "Invoice",
+   "withheld": "a fixture for tests"
+  }
+ ],
+ "freshness": {
+  "historical": true
+ }
+}

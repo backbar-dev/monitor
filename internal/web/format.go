@@ -14,7 +14,7 @@ import (
 // funcs are the template helpers that turn evidence into text. None of them
 // invents a figure: a metric without a measured value reads as its status.
 func funcs() template.FuncMap {
-	return template.FuncMap{
+	f := template.FuncMap{
 		"metric": metricText,
 		"share":  shareText,
 		"when":   whenText,
@@ -62,6 +62,10 @@ func funcs() template.FuncMap {
 			return fmt.Sprintf("%.0f%%", float64(n)/float64(d)*100)
 		},
 	}
+	for k, v := range recordFuncs() {
+		f[k] = v
+	}
+	return f
 }
 
 // resultOrder is the order the six categories are always shown in.
@@ -124,7 +128,7 @@ func metricText(m evidence.Metric) string {
 			return "1 core"
 		}
 		return fmt.Sprintf("%.0f cores", v)
-	case "containers", "apps", "restarts", "kills":
+	case "containers", "apps", "restarts", "kills", "processes":
 		return fmt.Sprintf("%.0f", v)
 	case "ms":
 		return fmt.Sprintf("%.0f ms", v)
@@ -145,6 +149,8 @@ func gapText(m evidence.Metric) string {
 		return "Not published"
 	case evidence.Unavailable:
 		return "Unavailable"
+	case evidence.NotSet:
+		return "No limit set"
 	}
 	return "Unavailable"
 }
