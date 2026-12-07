@@ -177,6 +177,22 @@ type Limits struct {
 	AllCapabilitiesDropped *bool  `json:"all_capabilities_dropped"`
 }
 
+// Declaration statuses, as the collector publishes them. Every field but
+// Status and Reason is empty unless Status is DeclDeclared.
+const (
+	// DeclDeclared: the label passed the collector's allowlist.
+	DeclDeclared = "declared"
+	// DeclNotDeclared: the image carries no label, or the app has no
+	// container named after it, so no label was read.
+	DeclNotDeclared = "not declared"
+	// DeclNotRunning: the app's main container is stopped, so its label is
+	// not shown; the app's last_seen says when it stopped.
+	DeclNotRunning = "not running"
+	// DeclRefused: the label broke a rule of the allowlist and none of it
+	// is shown.
+	DeclRefused = "refused"
+)
+
 // Declaration is the allowlisted part of the app's declaration.
 type Declaration struct {
 	Status       string   `json:"status"`
