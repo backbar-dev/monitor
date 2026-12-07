@@ -129,3 +129,18 @@ func TestUnfinishedMonthHasNoTotal(t *testing.T) {
 		t.Fatalf("December not totalled once ended: %+v", l)
 	}
 }
+
+func TestMonitoringOnOwnedHardware(t *testing.T) {
+	r := costLine("monitoring", "no cost", "recorded", f64(0))
+	r.Source = evidence.RecordSource{Kind: "none", Name: "hardware already owned"}
+	if got := costValue(r); got != "No charge" {
+		t.Errorf("costValue = %q", got)
+	}
+	if got := costSource(r); !strings.Contains(got, "already owns") {
+		t.Errorf("costSource = %q", got)
+	}
+	other := costLine("vps", "no cost", "recorded", f64(0))
+	if got := costSource(other); got != "Not recorded" {
+		t.Errorf("no cost on another line is described: %q", got)
+	}
+}

@@ -223,6 +223,9 @@ func costValue(r evidence.RecordView) string {
 	if r.Status != "recorded" || r.Amount == nil {
 		return "Not recorded"
 	}
+	if r.Basis == "no cost" && r.Line == "monitoring" {
+		return "No charge"
+	}
 	if r.Basis == "no cost" {
 		return "No cost"
 	}
@@ -236,8 +239,8 @@ func costValue(r evidence.RecordView) string {
 	return strconv.FormatFloat(*r.Amount, 'f', 2, 64) + cur
 }
 
-// costSource says where a recorded line's figure came from. The wording is
-// awaiting the owner's approval (STRINGS.md). Only the basis "invoice" says
+// costSource says where a recorded line's figure came from. The wording was
+// approved by the owner on 2026-12-08 (STRINGS.md). Only the basis "invoice" says
 // that a figure is an invoice.
 func costSource(r evidence.RecordView) string {
 	if r.Status != "recorded" {
@@ -252,7 +255,13 @@ func costSource(r evidence.RecordView) string {
 	case "amortised":
 		return "A yearly charge, divided by twelve, read on " + on + "."
 	case "no cost":
-		return "Backbar is free, open-source software."
+		if r.Line == "monitoring" && r.Source.Kind == "none" {
+			return "The availability checker runs on hardware that Backbar's maintainer already owns, so it adds no cost."
+		}
+		if r.Line == "backbar" {
+			return "Backbar is free, open-source software."
+		}
+		return "Not recorded"
 	case "billing":
 		// A provider-specific sentence only when the record's own source
 		// says so; otherwise the general one.
