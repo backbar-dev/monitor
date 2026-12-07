@@ -10,7 +10,7 @@
   {{with .Demo}}{{template "cost-ledger" .}}{{end}}
 </section>
 {{end}}
-<p class="hint">These figures come from billing data and published prices, not from invoices. Backbar's maintainer can replace each figure with its invoice. Amounts are shown in each line's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.</p>
+<p class="hint">{{if not (anyInvoice .Months)}}These figures come from billing data and published prices, not from invoices. Backbar's maintainer can replace each figure with its invoice. {{end}}Amounts are shown in each line's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.</p>
 {{else}}
 <div class="message" role="status">{{template "icon-info"}}<p>The costs are not recorded yet.</p></div>
 {{end}}

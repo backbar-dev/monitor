@@ -49,6 +49,7 @@ func recordFuncs() map[string]any {
 			return t.Format("January 2006")
 		},
 		"costSource":       costSource,
+		"anyInvoice":       anyInvoice,
 		"costValue":        costValue,
 		"eventTitle":       eventTitle,
 		"outcomeText":      outcomeText,
@@ -253,21 +254,44 @@ func costSource(r evidence.RecordView) string {
 	case "no cost":
 		return "Backbar is free, open-source software."
 	case "billing":
-		switch r.Line {
-		case "drill-infrastructure":
+		// A provider-specific sentence only when the record's own source
+		// says so; otherwise the general one.
+		switch {
+		case r.Line == "drill-infrastructure" && r.Source.Kind == "ledger":
 			return "This figure comes from the drill servers' spend ledger, read on " + on + "."
-		case "backup-storage", "email":
+		case (r.Line == "backup-storage" || r.Line == "email") && r.Source.Kind == "provider-billing" &&
+			strings.HasPrefix(r.Source.Name, "AWS"):
 			return "This figure comes from the AWS bill, read on " + on + ", and covers only the demonstration's own bucket and tagged resources."
+		case r.Source.Kind == "ledger":
+			return "This figure comes from a spend ledger, read on " + on + ", and is not an invoice."
 		}
 		return "This figure comes from the provider's billing data, read on " + on + ", and is not an invoice."
 	case "list-price":
-		switch r.Line {
-		case "ci":
+		switch {
+		case r.Line == "ci" && r.Amount != nil && *r.Amount == 0 && strings.HasPrefix(r.Source.Name, "GitHub"):
 			return "GitHub does not charge for Actions on public repositories, according to its published pricing, read on " + on + "."
-		case "domain":
+		case r.Line == "domain":
 			return "This figure is one twelfth of the registrar's published yearly price, read on " + on + ", and is not an invoice."
 		}
 		return "This figure is the provider's published list price, read on " + on + ", and is not an invoice."
 	}
 	return "Not recorded"
+}
+
+// anyInvoice is true when any recorded line on the page is an invoice, so
+// the note that the figures are not invoices is shown only while it is true.
+func anyInvoice(ms []costMonth) bool {
+	for _, m := range ms {
+		for _, l := range []*costLedger{m.Ordinary, m.Demo} {
+			if l == nil {
+				continue
+			}
+			for _, x := range l.Lines {
+				if x.Status == "recorded" && x.Basis == "invoice" {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }

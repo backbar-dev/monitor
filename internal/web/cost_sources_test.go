@@ -11,8 +11,59 @@ import (
 func costLine(line, basis, status string, amount *float64) evidence.RecordView {
 	at := "2026-12-08T03:00:00Z"
 	cur := "USD"
-	return evidence.RecordView{Record: &evidence.Record{Line: line, Basis: basis, Status: status,
+	src := map[string]evidence.RecordSource{
+		"list-price": {Kind: "price-list", Name: "the provider's price page"},
+		"billing":    {Kind: "provider-billing", Name: "the provider's billing"},
+	}[basis]
+	if line == "ci" {
+		src.Name = "GitHub's published Actions billing"
+	}
+	if line == "drill-infrastructure" {
+		src = evidence.RecordSource{Kind: "ledger", Name: "the drill box spend ledger"}
+	}
+	if line == "backup-storage" || line == "email" {
+		src.Name = "AWS Cost Explorer"
+	}
+	return evidence.RecordView{Record: &evidence.Record{Line: line, Basis: basis, Status: status, Source: src,
 		Amount: amount, Currency: &cur, ObservedAt: &at, Reason: "The reason given."}}
+}
+
+// A provider-specific sentence appears only when the record supports it.
+func TestCostSourceFollowsTheRecord(t *testing.T) {
+	paid := costLine("ci", "list-price", "recorded", f64(5))
+	if got := costSource(paid); strings.Contains(got, "does not charge") {
+		t.Errorf("a CI line costing 5.00 says it is free: %q", got)
+	}
+	if got := costValue(paid); got != "5.00 USD" {
+		t.Errorf("costValue = %q", got)
+	}
+	if got := costSource(costLine("ci", "list-price", "recorded", f64(0))); !strings.Contains(got, "does not charge") {
+		t.Errorf("free CI from GitHub's pricing: %q", got)
+	}
+	other := costLine("email", "billing", "recorded", f64(1))
+	other.Source.Name = "Another provider's billing"
+	if got := costSource(other); strings.Contains(got, "AWS") || strings.Contains(got, "bucket") {
+		t.Errorf("a non-AWS bill claims AWS: %q", got)
+	}
+	if got := costSource(costLine("email", "billing", "recorded", f64(1))); !strings.Contains(got, "AWS") {
+		t.Errorf("an AWS bill: %q", got)
+	}
+	led := costLine("vps", "billing", "recorded", f64(1))
+	led.Source = evidence.RecordSource{Kind: "ledger", Name: "x"}
+	if got := costSource(led); strings.Contains(got, "drill") {
+		t.Errorf("a ledger for another line names drill servers: %q", got)
+	}
+}
+
+// The page's note that no figure is an invoice is shown only while true.
+func TestInvoiceNoteOnlyWithoutInvoices(t *testing.T) {
+	mk := func(basis string) []costMonth {
+		return []costMonth{{Period: "2026-11", Ordinary: &costLedger{Lines: []evidence.RecordView{
+			costLine("vps", basis, "recorded", f64(1))}}}}
+	}
+	if anyInvoice(mk("list-price")) || !anyInvoice(mk("invoice")) {
+		t.Fatal("anyInvoice is wrong")
+	}
 }
 
 func f64(v float64) *float64 { return &v }
