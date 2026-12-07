@@ -5,7 +5,7 @@
    Changes made to keep text readable:
    - Colour 1 (#14212b), the main colour, is lightened to #5c666d in dark mode so that it stands out from the page.
    - Colour 2 (#2a3b49), the highlight, is lightened to #596671 in dark mode so that it stands out from the page.
-   - Colour 3 (#1f2a44), accent 1, is lightened to #5b6376 in dark mode so that it stands out from the page.
+   - Colour 3 (#1f2a44), accent 1, is lightened to #5a6376 in dark mode so that it stands out from the page.
 */
 
 @font-face {
@@ -76,7 +76,7 @@
     --brand-highlight: #596671;
     --brand-on-highlight: #ffffff;
     --brand-highlight-tint: #0f171d;
-    --brand-accent-1: #5b6376;
+    --brand-accent-1: #5a6376;
     --brand-on-accent-1: #ffffff;
     --brand-accent-1-tint: #0d131c;
     --brand-accent-2: #f7f7f5;
