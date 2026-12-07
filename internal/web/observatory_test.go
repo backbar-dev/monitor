@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -57,5 +58,27 @@ func TestObservatoryFixtureTimelineTrafficAndStoppedApp(t *testing.T) {
 	gw := rvTextOf(rvMainOf(get(h, "/monitor/services/gateway/").Body.String()))
 	if !strings.Contains(gw, "main container is not running") || !strings.Contains(gw, "Last seen running") || strings.Contains(gw, "not in the expected format") {
 		t.Errorf("the stopped gateway: %q", gw)
+	}
+}
+
+// A stopped app whose container still records when it last started is never
+// shown as running.
+func TestStoppedAppWithStartTimeIsNotRunning(t *testing.T) {
+	s := rvNewSnap(t)
+	rvServicesWithRelease(t, s, rvMonitorPublished)
+	v := map[string]any{}
+	json.Unmarshal(s.files["services.json"], &v)
+	for _, a := range v["apps"].([]any) {
+		m := a.(map[string]any)
+		if m["name"] == "monitor" {
+			m["status"] = "not running"
+			m["started_at"] = "2026-12-05T02:15:00Z"
+			m["last_seen"] = "2026-12-06T20:00:00Z"
+		}
+	}
+	s.put("services.json", v)
+	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/services/monitor/")))
+	if strings.Contains(text, "Running since") || !strings.Contains(text, "Last seen running") {
+		t.Errorf("a stopped app: %q", text)
 	}
 }

@@ -8,7 +8,7 @@
   <h2 id="running">Running</h2>
   <dl class="facts">
     <div class="fact"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
-    {{if $a.StartedAt}}<div class="fact"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{when (deref $a.StartedAt)}}</span></dd></div>
+    {{if and $a.StartedAt (eq $a.Status "running")}}<div class="fact"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{when (deref $a.StartedAt)}}</span></dd></div>
     {{else if $a.LastSeen}}<div class="fact fact--edge"><dt>{{template "lucide-history"}}Last seen running</dt><dd><span class="fact-value">{{when (deref $a.LastSeen)}}</span></dd></div>
     {{else}}<div class="fact fact--missing"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">Not recorded</span></dd></div>{{end}}
     {{if and $a.Limits $a.Limits.MemoryMiB.OK}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
