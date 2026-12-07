@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -36,5 +37,48 @@ func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
 	drills := rvTextOf(rvMainOf(get(h, "/monitor/drills/").Body.String()))
 	if !strings.Contains(drills, "failed at the restore stage") || !strings.Contains(drills, "Time to recover: Not measured") {
 		t.Errorf("drills page: %q", drills)
+	}
+}
+
+// The demonstration snapshot carries the collector's own timeline and
+// traffic files, and a stopped main container reads "not running" with
+// when it was last seen, never "refused".
+func TestObservatoryFixtureTimelineTrafficAndStoppedApp(t *testing.T) {
+	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
+	tl := rvTextOf(rvMainOf(get(h, "/monitor/timeline/").Body.String()))
+	for _, want := range []string{"Backup", "Failed", "Rolled back to the previous release", "A person retried a host update that had failed."} {
+		if !strings.Contains(tl, want) {
+			t.Errorf("the timeline does not show %q", want)
+		}
+	}
+	load := rvTextOf(rvMainOf(get(h, "/monitor/load/").Body.String()))
+	if !strings.Contains(load, "All requests") || strings.Contains(load, "Live traffic is not measured yet") {
+		t.Errorf("the load page: %q", load)
+	}
+	gw := rvTextOf(rvMainOf(get(h, "/monitor/services/gateway/").Body.String()))
+	if !strings.Contains(gw, "main container is not running") || !strings.Contains(gw, "Last seen running") || strings.Contains(gw, "not in the expected format") {
+		t.Errorf("the stopped gateway: %q", gw)
+	}
+}
+
+// A stopped app whose container still records when it last started is never
+// shown as running.
+func TestStoppedAppWithStartTimeIsNotRunning(t *testing.T) {
+	s := rvNewSnap(t)
+	rvServicesWithRelease(t, s, rvMonitorPublished)
+	v := map[string]any{}
+	json.Unmarshal(s.files["services.json"], &v)
+	for _, a := range v["apps"].([]any) {
+		m := a.(map[string]any)
+		if m["name"] == "monitor" {
+			m["status"] = "not running"
+			m["started_at"] = "2026-12-05T02:15:00Z"
+			m["last_seen"] = "2026-12-06T20:00:00Z"
+		}
+	}
+	s.put("services.json", v)
+	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/services/monitor/")))
+	if strings.Contains(text, "Running since") || !strings.Contains(text, "Last seen running") {
+		t.Errorf("a stopped app: %q", text)
 	}
 }

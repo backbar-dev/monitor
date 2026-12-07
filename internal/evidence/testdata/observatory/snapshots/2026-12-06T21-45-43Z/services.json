@@ -69,7 +69,8 @@
     "member_groups": null,
     "public_paths": null,
     "webhooks": null
-   }
+   },
+   "last_seen": null
   },
   {
    "name": "monitor",
@@ -133,7 +134,8 @@
     "member_groups": 0,
     "public_paths": 20,
     "webhooks": 0
-   }
+   },
+   "last_seen": null
   },
   {
    "name": "gateway",
@@ -189,15 +191,16 @@
     "all_capabilities_dropped": null
    },
    "declaration": {
-    "status": "not declared",
-    "reason": "The container's configuration could not be read.",
-    "outbound": [],
+    "status": "not running",
+    "reason": "The app's main container is not running, so its declaration is not shown.",
+    "outbound": null,
     "smtp": null,
     "roles": null,
     "member_groups": null,
     "public_paths": null,
     "webhooks": null
-   }
+   },
+   "last_seen": "2026-12-06T20:58:11Z"
   },
   {
    "name": "bookings",
@@ -261,7 +264,8 @@
     "member_groups": null,
     "public_paths": null,
     "webhooks": null
-   }
+   },
+   "last_seen": null
   }
  ],
  "other": {

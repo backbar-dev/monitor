@@ -1,0 +1,1131 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "live measurement",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "status": "measured",
+ "source": "proxy access log",
+ "traffic": "organic",
+ "low_volume_threshold": 10,
+ "skipped_lines": 90,
+ "windows": [
+  {
+   "name": "1h",
+   "from": "2026-12-06T20:00:00Z",
+   "to": "2026-12-06T21:00:00Z",
+   "step_seconds": 3600,
+   "apps": [
+    {
+     "name": "monitor",
+     "requests": {
+      "value": 47,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "rate_per_minute": {
+      "value": 0.783,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "error_share": {
+      "value": 0.0213,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     }
+    },
+    {
+     "name": "website",
+     "requests": {
+      "value": 47,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "rate_per_minute": {
+      "value": 0.783,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "error_share": {
+      "value": 0.0213,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 3600
+     }
+    }
+   ],
+   "other": {
+    "name": "other",
+    "requests": {
+     "value": null,
+     "unit": "requests",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "rate_per_minute": {
+     "value": null,
+     "unit": "requests per minute",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "client_error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p50_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p95_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p99_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    }
+   },
+   "total": {
+    "name": "total",
+    "requests": {
+     "value": 94,
+     "unit": "requests",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "rate_per_minute": {
+     "value": 1.567,
+     "unit": "requests per minute",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "error_share": {
+     "value": 0.0213,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "client_error_share": {
+     "value": 0,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "p50_ms": {
+     "value": 20,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "p95_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    },
+    "p99_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 3600
+    }
+   },
+   "series": {
+    "monitor": [
+     [
+      1796587200,
+      47
+     ]
+    ],
+    "total": [
+     [
+      1796587200,
+      94
+     ]
+    ],
+    "website": [
+     [
+      1796587200,
+      47
+     ]
+    ]
+   }
+  },
+  {
+   "name": "24h",
+   "from": "2026-12-05T21:00:00Z",
+   "to": "2026-12-06T21:00:00Z",
+   "step_seconds": 3600,
+   "apps": [
+    {
+     "name": "monitor",
+     "requests": {
+      "value": 1640,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "rate_per_minute": {
+      "value": 1.139,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "error_share": {
+      "value": 0.0146,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     }
+    },
+    {
+     "name": "website",
+     "requests": {
+      "value": 1640,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "rate_per_minute": {
+      "value": 1.139,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "error_share": {
+      "value": 0.0146,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T21:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 86400
+     }
+    }
+   ],
+   "other": {
+    "name": "other",
+    "requests": {
+     "value": null,
+     "unit": "requests",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "rate_per_minute": {
+     "value": null,
+     "unit": "requests per minute",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "client_error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p50_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p95_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p99_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    }
+   },
+   "total": {
+    "name": "total",
+    "requests": {
+     "value": 3280,
+     "unit": "requests",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "rate_per_minute": {
+     "value": 2.278,
+     "unit": "requests per minute",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "error_share": {
+     "value": 0.0146,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "client_error_share": {
+     "value": 0,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "p50_ms": {
+     "value": 20,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "p95_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    },
+    "p99_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T21:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 86400
+    }
+   },
+   "series": {
+    "monitor": [
+     [
+      1796504400,
+      89
+     ],
+     [
+      1796508000,
+      82
+     ],
+     [
+      1796511600,
+      75
+     ],
+     [
+      1796515200,
+      68
+     ],
+     [
+      1796518800,
+      55
+     ],
+     [
+      1796522400,
+      47
+     ],
+     [
+      1796526000,
+      40
+     ],
+     [
+      1796529600,
+      60
+     ],
+     [
+      1796533200,
+      96
+     ],
+     [
+      1796536800,
+      89
+     ],
+     [
+      1796540400,
+      82
+     ],
+     [
+      1796544000,
+      75
+     ],
+     [
+      1796547600,
+      68
+     ],
+     [
+      1796551200,
+      55
+     ],
+     [
+      1796554800,
+      47
+     ],
+     [
+      1796558400,
+      40
+     ],
+     [
+      1796562000,
+      60
+     ],
+     [
+      1796565600,
+      96
+     ],
+     [
+      1796569200,
+      89
+     ],
+     [
+      1796572800,
+      82
+     ],
+     [
+      1796576400,
+      75
+     ],
+     [
+      1796580000,
+      68
+     ],
+     [
+      1796583600,
+      55
+     ],
+     [
+      1796587200,
+      47
+     ]
+    ],
+    "total": [
+     [
+      1796504400,
+      178
+     ],
+     [
+      1796508000,
+      164
+     ],
+     [
+      1796511600,
+      150
+     ],
+     [
+      1796515200,
+      136
+     ],
+     [
+      1796518800,
+      110
+     ],
+     [
+      1796522400,
+      94
+     ],
+     [
+      1796526000,
+      80
+     ],
+     [
+      1796529600,
+      120
+     ],
+     [
+      1796533200,
+      192
+     ],
+     [
+      1796536800,
+      178
+     ],
+     [
+      1796540400,
+      164
+     ],
+     [
+      1796544000,
+      150
+     ],
+     [
+      1796547600,
+      136
+     ],
+     [
+      1796551200,
+      110
+     ],
+     [
+      1796554800,
+      94
+     ],
+     [
+      1796558400,
+      80
+     ],
+     [
+      1796562000,
+      120
+     ],
+     [
+      1796565600,
+      192
+     ],
+     [
+      1796569200,
+      178
+     ],
+     [
+      1796572800,
+      164
+     ],
+     [
+      1796576400,
+      150
+     ],
+     [
+      1796580000,
+      136
+     ],
+     [
+      1796583600,
+      110
+     ],
+     [
+      1796587200,
+      94
+     ]
+    ],
+    "website": [
+     [
+      1796504400,
+      89
+     ],
+     [
+      1796508000,
+      82
+     ],
+     [
+      1796511600,
+      75
+     ],
+     [
+      1796515200,
+      68
+     ],
+     [
+      1796518800,
+      55
+     ],
+     [
+      1796522400,
+      47
+     ],
+     [
+      1796526000,
+      40
+     ],
+     [
+      1796529600,
+      60
+     ],
+     [
+      1796533200,
+      96
+     ],
+     [
+      1796536800,
+      89
+     ],
+     [
+      1796540400,
+      82
+     ],
+     [
+      1796544000,
+      75
+     ],
+     [
+      1796547600,
+      68
+     ],
+     [
+      1796551200,
+      55
+     ],
+     [
+      1796554800,
+      47
+     ],
+     [
+      1796558400,
+      40
+     ],
+     [
+      1796562000,
+      60
+     ],
+     [
+      1796565600,
+      96
+     ],
+     [
+      1796569200,
+      89
+     ],
+     [
+      1796572800,
+      82
+     ],
+     [
+      1796576400,
+      75
+     ],
+     [
+      1796580000,
+      68
+     ],
+     [
+      1796583600,
+      55
+     ],
+     [
+      1796587200,
+      47
+     ]
+    ]
+   }
+  },
+  {
+   "name": "7d",
+   "from": "2026-11-29T00:00:00Z",
+   "to": "2026-12-06T00:00:00Z",
+   "step_seconds": 86400,
+   "apps": [
+    {
+     "name": "monitor",
+     "requests": {
+      "value": 9964,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "rate_per_minute": {
+      "value": 0.988,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "error_share": {
+      "value": 0.0147,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     }
+    },
+    {
+     "name": "website",
+     "requests": {
+      "value": 9964,
+      "unit": "requests",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "rate_per_minute": {
+      "value": 0.988,
+      "unit": "requests per minute",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "error_share": {
+      "value": 0.0147,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "client_error_share": {
+      "value": 0,
+      "unit": "share",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p50_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p95_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     },
+     "p99_ms": {
+      "value": 50,
+      "unit": "ms",
+      "status": "measured",
+      "measured_at": "2026-12-06T00:00:00Z",
+      "source": "proxy access log",
+      "window_seconds": 604800
+     }
+    }
+   ],
+   "other": {
+    "name": "other",
+    "requests": {
+     "value": null,
+     "unit": "requests",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "rate_per_minute": {
+     "value": null,
+     "unit": "requests per minute",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "client_error_share": {
+     "value": null,
+     "unit": "share",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p50_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p95_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    },
+    "p99_ms": {
+     "value": null,
+     "unit": "ms",
+     "status": "not published",
+     "source": "proxy access log",
+     "reason": "Too few requests were made in this window for the figure to be published."
+    }
+   },
+   "total": {
+    "name": "total",
+    "requests": {
+     "value": 19928,
+     "unit": "requests",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "rate_per_minute": {
+     "value": 1.977,
+     "unit": "requests per minute",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "error_share": {
+     "value": 0.0147,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "client_error_share": {
+     "value": 0,
+     "unit": "share",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "p50_ms": {
+     "value": 20,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "p95_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    },
+    "p99_ms": {
+     "value": 50,
+     "unit": "ms",
+     "status": "measured",
+     "measured_at": "2026-12-06T00:00:00Z",
+     "source": "proxy access log",
+     "window_seconds": 604800
+    }
+   },
+   "series": {
+    "monitor": [
+     [
+      1795910400,
+      172
+     ],
+     [
+      1795996800,
+      1590
+     ],
+     [
+      1796083200,
+      1640
+     ],
+     [
+      1796169600,
+      1666
+     ],
+     [
+      1796256000,
+      1590
+     ],
+     [
+      1796342400,
+      1640
+     ],
+     [
+      1796428800,
+      1666
+     ]
+    ],
+    "total": [
+     [
+      1795910400,
+      344
+     ],
+     [
+      1795996800,
+      3180
+     ],
+     [
+      1796083200,
+      3280
+     ],
+     [
+      1796169600,
+      3332
+     ],
+     [
+      1796256000,
+      3180
+     ],
+     [
+      1796342400,
+      3280
+     ],
+     [
+      1796428800,
+      3332
+     ]
+    ],
+    "website": [
+     [
+      1795910400,
+      172
+     ],
+     [
+      1795996800,
+      1590
+     ],
+     [
+      1796083200,
+      1640
+     ],
+     [
+      1796169600,
+      1666
+     ],
+     [
+      1796256000,
+      1590
+     ],
+     [
+      1796342400,
+      1640
+     ],
+     [
+      1796428800,
+      1666
+     ]
+    ]
+   }
+  }
+ ]
+}

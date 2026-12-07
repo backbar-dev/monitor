@@ -1,0 +1,249 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "operational timeline",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "sources": [
+  {
+   "name": "deploys",
+   "status": "collected"
+  },
+  {
+   "name": "scheduled jobs",
+   "status": "collected"
+  },
+  {
+   "name": "interventions",
+   "status": "collected"
+  },
+  {
+   "name": "app versions",
+   "status": "collected"
+  }
+ ],
+ "events": [
+  {
+   "id": "e-fb89960aaa653e4d",
+   "at": "2026-12-06T19:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "backup",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-dee2f4e641869ba5",
+   "at": "2026-12-06T02:15:00Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "deploy",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": "333333333333",
+   "evidence": {
+    "kind": "deploy record",
+    "ref": "333333333333"
+   },
+   "reason": null
+  },
+  {
+   "id": "e-c0eaf09235330ce6",
+   "at": "2026-12-05T19:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "backup",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-7337b3c5051fff19",
+   "at": "2026-12-05T17:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "host maintenance",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-377ff4435ac5de3d",
+   "at": "2026-12-05T16:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "vulnerability scan",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-829e6d6902902321",
+   "at": "2026-12-05T09:30:00Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "deploy",
+   "detail": null,
+   "outcome": "rolled back",
+   "app": null,
+   "release": "222222222222",
+   "evidence": {
+    "kind": "deploy record",
+    "ref": "222222222222"
+   },
+   "reason": "The new release did not pass its checks, so the previous release was restored."
+  },
+  {
+   "id": "e-53701c3e460a1a4a",
+   "at": "2026-12-05T03:12:00Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "intervention",
+   "detail": "host-apply-retry",
+   "outcome": "recorded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "interventions ledger",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-7bc0e04e48bd5755",
+   "at": "2026-12-05T01:00:00Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "deploy",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": "111111111111",
+   "evidence": {
+    "kind": "deploy record",
+    "ref": "111111111111"
+   },
+   "reason": null
+  },
+  {
+   "id": "e-b3e39158d3491de3",
+   "at": "2026-12-04T19:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "backup",
+   "detail": null,
+   "outcome": "failed",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": "The job ended with an error."
+  },
+  {
+   "id": "e-cb134be0bc2184b2",
+   "at": "2026-12-04T17:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "host maintenance",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-7f24c73146b1005a",
+   "at": "2026-12-04T16:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "vulnerability scan",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-f5a263877355cecf",
+   "at": "2026-12-03T19:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "backup",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-42986761b1435f1f",
+   "at": "2026-12-03T17:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "host maintenance",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  },
+  {
+   "id": "e-a63bf98f3878bae9",
+   "at": "2026-12-03T16:48:43Z",
+   "first_at": null,
+   "count": 1,
+   "kind": "vulnerability scan",
+   "detail": null,
+   "outcome": "succeeded",
+   "app": null,
+   "release": null,
+   "evidence": {
+    "kind": "job record",
+    "ref": null
+   },
+   "reason": null
+  }
+ ]
+}

@@ -534,3 +534,8 @@ These pages read the evidence records, the operational timeline and the traffic 
 - What a person did (from the interventions ledger): A person confirmed an upgrade step and let the host update go ahead. A person retried a host update that had failed. A person held back the automatic host updates. A person deployed a release by hand. A person rolled back a release by hand. A person ran the host configuration by hand. A person released the host configuration lock by force. The server was reset from outside after it stopped responding.
 - How a cost was taken: The month's invoice; Metered billing for the month; A yearly charge, divided by twelve; Free, open-source software.
 - Timeline sources: Deploys; Scheduled jobs; Interventions; App versions.
+
+### Added with the demonstration fixture (2026-12-07, awaiting approval)
+
+- The app's main container is not running, so its declaration is not shown. The container stopped at ….
+- Last seen running
