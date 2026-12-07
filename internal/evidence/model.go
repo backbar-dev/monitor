@@ -141,7 +141,9 @@ type App struct {
 	OOMKills          Metric `json:"oom_kills"`
 	// From collector 0.2: absent in older snapshots, which the pages then
 	// show as not recorded.
-	StartedAt   *string      `json:"started_at"`
+	StartedAt *string `json:"started_at"`
+	// LastSeen is when the main container stopped, when it is not running.
+	LastSeen    *string      `json:"last_seen"`
 	Version     Version      `json:"version"`
 	Limits      *Limits      `json:"limits"`
 	Declaration *Declaration `json:"declaration"`

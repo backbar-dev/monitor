@@ -38,3 +38,24 @@ func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
 		t.Errorf("drills page: %q", drills)
 	}
 }
+
+// The demonstration snapshot carries the collector's own timeline and
+// traffic files, and a stopped main container reads "not running" with
+// when it was last seen, never "refused".
+func TestObservatoryFixtureTimelineTrafficAndStoppedApp(t *testing.T) {
+	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
+	tl := rvTextOf(rvMainOf(get(h, "/monitor/timeline/").Body.String()))
+	for _, want := range []string{"Backup", "Failed", "Rolled back to the previous release", "A person retried a host update that had failed."} {
+		if !strings.Contains(tl, want) {
+			t.Errorf("the timeline does not show %q", want)
+		}
+	}
+	load := rvTextOf(rvMainOf(get(h, "/monitor/load/").Body.String()))
+	if !strings.Contains(load, "All requests") || strings.Contains(load, "Live traffic is not measured yet") {
+		t.Errorf("the load page: %q", load)
+	}
+	gw := rvTextOf(rvMainOf(get(h, "/monitor/services/gateway/").Body.String()))
+	if !strings.Contains(gw, "main container is not running") || !strings.Contains(gw, "Last seen running") || strings.Contains(gw, "not in the expected format") {
+		t.Errorf("the stopped gateway: %q", gw)
+	}
+}

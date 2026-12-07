@@ -8,7 +8,9 @@
   <h2 id="running">Running</h2>
   <dl class="facts">
     <div class="fact"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
-    <div class="fact{{if not $a.StartedAt}} fact--missing{{end}}"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{if $a.StartedAt}}{{when (deref $a.StartedAt)}}{{else}}Not recorded{{end}}</span></dd></div>
+    {{if $a.StartedAt}}<div class="fact"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{when (deref $a.StartedAt)}}</span></dd></div>
+    {{else if $a.LastSeen}}<div class="fact fact--edge"><dt>{{template "lucide-history"}}Last seen running</dt><dd><span class="fact-value">{{when (deref $a.LastSeen)}}</span></dd></div>
+    {{else}}<div class="fact fact--missing"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">Not recorded</span></dd></div>{{end}}
     {{if and $a.Limits $a.Limits.MemoryMiB.OK}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
     {{template "fact" (fact "Restarts" "load" $a.Restarts "")}}
     {{template "fact" (fact "Stopped for lack of memory" "alert" $a.OOMKills "")}}
@@ -38,6 +40,8 @@
   {{if .Outbound}}<p>The app may call these outside services, and the server refuses any other:</p>
   <ul class="links">{{range .Outbound}}<li><code>{{.}}</code></li>{{end}}</ul>
   {{else}}<p>The app declares no outside service, so it cannot call one.</p>{{end}}
+  {{else if eq .Status "not running"}}
+  <div class="message" role="status">{{template "icon-info"}}<p>The app's main container is not running, so its declaration is not shown.{{with $a.LastSeen}} The container stopped at {{when (deref .)}}.{{end}}</p></div>
   {{else if eq .Status "refused"}}
   <div class="message message--warning" role="status">{{template "icon-alert"}}<p>The app's declaration was not in the expected format, so none of it is shown.</p></div>
   {{else}}
