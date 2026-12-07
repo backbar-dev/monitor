@@ -1,0 +1,43 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-rejected-build-1",
+ "subject": "Fixture: a planted defect, a missing ownership check, was refused.",
+ "source": {
+  "kind": "ci",
+  "name": "fixture",
+  "version": null
+ },
+ "observed_at": "2026-12-02T09:00:00Z",
+ "scope": {
+  "kind": "build",
+  "name": "bookings",
+  "environment": "local",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "bookings",
+  "version": null,
+  "commit": "1234567"
+ },
+ "outcome": "fail",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "historical": true
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "rejected-build",
+ "expected": "fail",
+ "counts": {
+  "pass": 128,
+  "fail": 1,
+  "error": 0,
+  "not_checked": 0,
+  "not_applicable": 0,
+  "accepted_exception": 0
+ }
+}

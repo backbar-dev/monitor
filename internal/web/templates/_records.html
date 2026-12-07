@@ -1,0 +1,63 @@
+{{/* Evidence records, shared by the pages that list them. Each record keeps
+     its own state, date and environment; nothing here adds records up. */}}
+
+{{define "record-state"}}<span class="badge {{stateBadge .}}">{{stateLabel .State}}</span>{{if .OtherRelease}} <span class="badge badge--warning">A different release</span>{{else if .ReleaseUnconfirmed}} <span class="badge">Release cannot be compared</span>{{end}}{{if .Superseded}} <span class="badge">Superseded</span>{{end}}{{end}}
+
+{{define "record-when"}}{{if .ObservedAt}}{{when (deref .ObservedAt)}}{{if .Historical}}<span class="hint-inline">, a record of that moment</span>{{else if .Stale}}<span class="hint-inline">, past its freshness limit</span>{{end}}{{else}}Not yet checked{{end}}{{end}}
+
+{{define "record-table"}}
+{{if .}}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Claim</th><th scope="col">Outcome</th><th scope="col">Results</th><th scope="col">Observed</th><th scope="col">Where</th><th scope="col">Release</th></tr></thead>
+  <tbody>
+  {{range .}}
+  <tr{{if or .Stale .OtherRelease .ReleaseUnconfirmed}} class="row--edge"{{end}}>
+    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+    <td>{{template "record-state" .}}</td>
+    <td>{{with .Counts}}{{.Pass}} passed, {{.Fail}} failed, {{.Error}} errors{{else}}Not counted{{end}}</td>
+    <td>{{template "record-when" .}}</td>
+    <td>{{if .Scope}}{{envLabel .Scope.Environment}}{{if .Scope.Traffic}}<br><span class="hint-inline">{{trafficLabel .Scope.Traffic}}</span>{{end}}{{else}}Not recorded{{end}}</td>
+    <td>{{if .Release}}{{.Release.Component}}{{if .Release.Commit}} <code>{{short (deref .Release.Commit) 12}}</code>{{else}}, version not recorded{{end}}{{else}}Not recorded{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<div class="empty">{{template "shapes" ""}}<p class="empty-title">No evidence record has been published yet.</p></div>
+{{end}}
+{{end}}
+
+{{define "record-links"}}
+<ul class="links">
+{{range .}}{{$l := .}}<li>{{with link $l}}<a href="{{.}}" rel="noopener noreferrer">{{$l.Label}}</a>{{else}}{{$l.Label}}{{if $l.URL}}: <code>{{$l.URL}}</code>{{else}}: withheld. {{$l.Withheld}}{{end}}{{end}}{{if $l.SHA256}} <span class="hint-inline">SHA-256 <code>{{short $l.SHA256 12}}</code></span>{{end}}</li>{{end}}
+</ul>
+{{end}}
+
+{{define "timeline-row"}}
+<tr{{if .Failure}} class="row--edge"{{end}}>
+  <td>{{when .At}}</td>
+  {{with .Event}}
+  <th scope="row">{{eventTitle .}}{{if .App}}: {{deref .App}}{{end}}{{if gt .Count 1}} <span class="hint-inline">({{.Count}} that day{{if .FirstAt}}, from {{whenp .FirstAt}}{{end}})</span>{{end}}{{with interventionText .Detail}}<br><span class="hint-inline">{{.}}</span>{{end}}</th>
+  <td><span class="badge {{outcomeBadge .Outcome}}">{{outcomeText .Outcome}}</span>{{if .Reason}}<br><span class="hint-inline">{{deref .Reason}}</span>{{end}}</td>
+  <td>{{.Evidence.Kind}}{{if .Evidence.Ref}} <code>{{deref .Evidence.Ref}}</code>{{end}}{{if .Release}}<br><span class="hint-inline">release <code>{{deref .Release}}</code></span>{{end}}</td>
+  {{end}}
+  {{with .Record}}
+  <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+  <td>{{template "record-state" .}}</td>
+  <td>{{if eq .Topic "drill"}}Drill record{{else}}Rejected build record{{end}}</td>
+  {{end}}
+</tr>
+{{end}}
+
+{{/* Whether the app verifies the sign-in service's signed identity. Only
+     enforce is a pass; warn and off are failing cells, and an app that has
+     not reported its mode is a missing cell, never a pass. */}}
+{{define "identity-check"}}
+{{if and . (eq .Mode "enforce")}}<div class="fact"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Enforced</span></dd></div>
+{{else if and . (eq .Mode "warn")}}<div class="fact fact--edge"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Warns only</span><span class="fact-of"> The app logs an unsigned identity but still accepts it.</span></dd></div>
+{{else if and . (eq .Mode "off")}}<div class="fact fact--edge"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Off</span><span class="fact-of"> The app does not check the sign-in service's signature.</span></dd></div>
+{{else}}<div class="fact fact--missing"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Not reported</span></dd></div>
+{{end}}
+{{end}}

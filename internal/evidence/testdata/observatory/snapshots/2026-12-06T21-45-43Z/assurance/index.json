@@ -1,0 +1,172 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "assurance index",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "suites": [
+  {
+   "suite": "cis-host",
+   "title": "Ubuntu CIS host",
+   "evidence_kind": "live assurance run",
+   "target_class": "fresh test VM",
+   "status": "collected",
+   "expected_every_seconds": 691200,
+   "last_attempt": {
+    "at": "2026-12-06T21:45:43Z",
+    "outcome": "collected"
+   },
+   "last_success": {
+    "run_id": "cis-host-2026-12-06T10-31-05Z-0e26e1",
+    "completed": "2026-12-06T10:31:05Z",
+    "outcome": "completed",
+    "counts": {
+     "pass": 12,
+     "fail": 4,
+     "error": 0,
+     "not_checked": 0,
+     "not_applicable": 12,
+     "accepted_exception": 17
+    },
+    "superseded": false,
+    "path": "assurance/cis-host/cis-host-2026-12-06T10-31-05Z-0e26e1.json"
+   },
+   "runs": [
+    {
+     "run_id": "cis-host-2026-12-06T10-31-05Z-0e26e1",
+     "completed": "2026-12-06T10:31:05Z",
+     "outcome": "completed",
+     "counts": {
+      "pass": 12,
+      "fail": 4,
+      "error": 0,
+      "not_checked": 0,
+      "not_applicable": 12,
+      "accepted_exception": 17
+     },
+     "superseded": false,
+     "path": "assurance/cis-host/cis-host-2026-12-06T10-31-05Z-0e26e1.json"
+    }
+   ]
+  },
+  {
+   "suite": "live-state",
+   "title": "Live-state checks",
+   "evidence_kind": "live assurance run",
+   "target_class": "fresh test VM",
+   "status": "collected",
+   "expected_every_seconds": 691200,
+   "last_attempt": {
+    "at": "2026-12-06T21:45:43Z",
+    "outcome": "collected"
+   },
+   "last_success": {
+    "run_id": "live-state-2026-12-06T20-56-09Z-4fc1fc",
+    "completed": "2026-12-06T20:56:09Z",
+    "outcome": "completed",
+    "counts": {
+     "pass": 11,
+     "fail": 1,
+     "error": 0,
+     "not_checked": 0,
+     "not_applicable": 0,
+     "accepted_exception": 0
+    },
+    "superseded": false,
+    "path": "assurance/live-state/live-state-2026-12-06T20-56-09Z-4fc1fc.json"
+   },
+   "runs": [
+    {
+     "run_id": "live-state-2026-12-06T20-56-09Z-4fc1fc",
+     "completed": "2026-12-06T20:56:09Z",
+     "outcome": "completed",
+     "counts": {
+      "pass": 11,
+      "fail": 1,
+      "error": 0,
+      "not_checked": 0,
+      "not_applicable": 0,
+      "accepted_exception": 0
+     },
+     "superseded": false,
+     "path": "assurance/live-state/live-state-2026-12-06T20-56-09Z-4fc1fc.json"
+    }
+   ]
+  },
+  {
+   "suite": "conformance",
+   "title": "Scaffold conformance",
+   "evidence_kind": "live assurance run",
+   "target_class": "live demo host",
+   "status": "collected",
+   "expected_every_seconds": 691200,
+   "last_attempt": {
+    "at": "2026-12-06T21:45:43Z",
+    "outcome": "collected"
+   },
+   "last_success": {
+    "run_id": "conformance-2026-12-06T08-00-00Z-5116eb",
+    "completed": "2026-12-06T08:00:00Z",
+    "outcome": "completed",
+    "counts": {
+     "pass": 3,
+     "fail": 1,
+     "error": 0,
+     "not_checked": 0,
+     "not_applicable": 0,
+     "accepted_exception": 0
+    },
+    "superseded": false,
+    "path": "assurance/conformance/conformance-2026-12-06T08-00-00Z-5116eb.json"
+   },
+   "runs": [
+    {
+     "run_id": "conformance-2026-12-06T08-00-00Z-5116eb",
+     "completed": "2026-12-06T08:00:00Z",
+     "outcome": "completed",
+     "counts": {
+      "pass": 3,
+      "fail": 1,
+      "error": 0,
+      "not_checked": 0,
+      "not_applicable": 0,
+      "accepted_exception": 0
+     },
+     "superseded": false,
+     "path": "assurance/conformance/conformance-2026-12-06T08-00-00Z-5116eb.json"
+    }
+   ]
+  },
+  {
+   "suite": "docker-host",
+   "title": "Docker host benchmark",
+   "evidence_kind": "live assurance run",
+   "target_class": "",
+   "status": "not yet checked",
+   "expected_every_seconds": 691200,
+   "last_attempt": null,
+   "last_success": null,
+   "runs": []
+  },
+  {
+   "suite": "container-policy",
+   "title": "Container policy",
+   "evidence_kind": "live assurance run",
+   "target_class": "",
+   "status": "not yet checked",
+   "expected_every_seconds": 691200,
+   "last_attempt": null,
+   "last_success": null,
+   "runs": []
+  },
+  {
+   "suite": "gateway",
+   "title": "Authentication (Interlock)",
+   "evidence_kind": "live assurance run",
+   "target_class": "",
+   "status": "not yet checked",
+   "expected_every_seconds": 691200,
+   "last_attempt": null,
+   "last_success": null,
+   "runs": []
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-authorisation-other-release",
+ "subject": "Fixture: the access matrix passed against an older release.",
+ "source": {
+  "kind": "ci",
+  "name": "fixture",
+  "version": null
+ },
+ "observed_at": "2026-12-06T20:00:00Z",
+ "scope": {
+  "kind": "app",
+  "name": "monitor",
+  "environment": "ci",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "monitor",
+  "version": null,
+  "commit": "fedcba987654"
+ },
+ "outcome": "pass",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "limit_seconds": 691200
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "security",
+ "category": "app-authorisation"
+}

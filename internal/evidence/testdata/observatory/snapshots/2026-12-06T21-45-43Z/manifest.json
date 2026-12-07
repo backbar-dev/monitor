@@ -1,0 +1,119 @@
+{
+ "schema": "backbar.monitor.manifest/1",
+ "kind": "manifest",
+ "run_schema": "backbar.monitor.run/1",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "collector": "monitor-collector 0.1.0",
+ "files": [
+  {
+   "path": "assurance/cis-host/cis-host-2026-12-06T10-31-05Z-0e26e1.json",
+   "sha256": "770f401948091ff2181a76ef3bd4d48f9a786c8468af2918aff445bdb6269683",
+   "size": 12649
+  },
+  {
+   "path": "assurance/conformance/conformance-2026-12-06T08-00-00Z-5116eb.json",
+   "sha256": "b07ba85760b9d05bda2717478527ec88b65f5be179b94f61360394d59ba2ef4d",
+   "size": 1499
+  },
+  {
+   "path": "assurance/index.json",
+   "sha256": "f3aa5e556cf612fd1e10bcf75f0a552048a423afe024860ee557507e506f8d84",
+   "size": 4316
+  },
+  {
+   "path": "assurance/live-state/live-state-2026-12-06T20-56-09Z-4fc1fc.json",
+   "sha256": "52a79cd1ba25ad4f17114487b6023e07a31b75fcf89b4e2797e67cb9090d1eec",
+   "size": 2532
+  },
+  {
+   "path": "deployments.json",
+   "sha256": "9fe1eca1966213008b28d714f732307d8eb4d809be16612373c0a2019db9ca2c",
+   "size": 1179
+  },
+  {
+   "path": "history.json",
+   "sha256": "faf4b1c57163d40502484c2d98df3d9f914da802986826f5acef0f22ed1464da",
+   "size": 3097
+  },
+  {
+   "path": "records/fixture-authorisation-other-release.json",
+   "sha256": "243564cbf249ef18ea5104b27dc4434d6dad678e800337069658b23e0cb00862",
+   "size": 756
+  },
+  {
+   "path": "records/fixture-availability-2026-12.json",
+   "sha256": "54ac637c82b1512104ef88fd0b59164cccca47fd8f54ee1864348fcc9d2588de",
+   "size": 1470
+  },
+  {
+   "path": "records/fixture-benchmark-2026-12-04.json",
+   "sha256": "0b15111b8df6fa13eb415fe1398cbbbea546486dad419513704aac171717cb3b",
+   "size": 1325
+  },
+  {
+   "path": "records/fixture-cost-2026-11-backbar.json",
+   "sha256": "a50040f6c6cb98f9fb665d14aaff4452ff268b76f1aa98c46b258348a6cf2bc7",
+   "size": 523
+  },
+  {
+   "path": "records/fixture-cost-2026-11-drills.json",
+   "sha256": "8b0f6b4de41fd1b6b322807ad70f5c375d7ee492809ff35d865b9da9951c4cc1",
+   "size": 560
+  },
+  {
+   "path": "records/fixture-cost-2026-11-email.json",
+   "sha256": "a6a3820922c0eed549e9554647bfe5bb2a650c425197f1e4f31887b43ccfd8e3",
+   "size": 554
+  },
+  {
+   "path": "records/fixture-cost-2026-11-vps.json",
+   "sha256": "bca5c157e965226d8a7808422883d18e367144fffc99f52b8df9b783d61faefc",
+   "size": 517
+  },
+  {
+   "path": "records/fixture-drill-2026-12-03.json",
+   "sha256": "8a6e64a449a74e155863a5b4edf7ee4f0ea59627ad601aaeaf70b171a79f20ec",
+   "size": 1207
+  },
+  {
+   "path": "records/fixture-drill-2026-12-05.json",
+   "sha256": "af76d782a1a0c971db0a8cc1b9fec19c41ff22397909a6ea11a8c47a629d3150",
+   "size": 1324
+  },
+  {
+   "path": "records/fixture-host-hardening-stale.json",
+   "sha256": "95f51e029c2d6583eb3283b5a6a461212c767b6376fc88bb798b72310294d2b5",
+   "size": 735
+  },
+  {
+   "path": "records/fixture-rejected-build-1.json",
+   "sha256": "b7126ec15099dc84f94c59e96c148ff1fd671f1f2c58c159cd80a878ba6737f0",
+   "size": 870
+  },
+  {
+   "path": "records/fixture-secrets-not-checked.json",
+   "sha256": "dff9a79ca4c31dbe21e6736927c17d48d9b82d161484c455867092d264b5c06d",
+   "size": 758
+  },
+  {
+   "path": "records/fixture-supply-chain-current.json",
+   "sha256": "43bc07b821fb2d5ba34875aa1e39d1df892a3d18cb09ef1a2f679738110c4e24",
+   "size": 867
+  },
+  {
+   "path": "records/index.json",
+   "sha256": "f032fc4e4f6a55d8092f660cde17c1383dc76def123e26e711cdf6671b11ee46",
+   "size": 3380
+  },
+  {
+   "path": "services.json",
+   "sha256": "284ee59f75f08dfcc939d4e61429d411fea4b2f3bf80f95539fdc55e768ff7c7",
+   "size": 6874
+  },
+  {
+   "path": "summary.json",
+   "sha256": "9d8597d9f60f78bef08be6f75e914d176f2099213aa8479d2dd68757c69e9c73",
+   "size": 4518
+  }
+ ]
+}

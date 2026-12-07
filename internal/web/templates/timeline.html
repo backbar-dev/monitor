@@ -1,0 +1,25 @@
+{{define "content"}}{{with .Data}}
+<h1>Backbar at work</h1>
+<p class="lede">This page lists the work done on the club's server, newest first: deploys, backups, host maintenance, updates that were held back, recovery drills and builds the platform refused. Failures stay listed beside the successes.</p>
+{{template "freshness" .}}
+{{with .Snap}}{{with .Timeline}}
+<ul class="links">
+{{range .Sources}}<li>{{sourceName .Name}}: {{if eq .Status "collected"}}collected.{{else if eq .Status "unavailable"}}unavailable on the last run.{{else}}not recorded. {{.Reason}}{{end}}</li>{{end}}
+</ul>
+{{else}}
+<div class="message" role="status">{{template "icon-info"}}<p>The collector on this server does not publish its operational timeline yet, so only drills and refused builds are listed.</p></div>
+{{end}}{{end}}
+{{if .Items}}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
+  <tbody>
+  {{range .Items}}{{template "timeline-row" .}}{{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<div class="empty">{{template "shapes" ""}}<p class="empty-title">The work done on the server is not recorded yet.</p></div>
+{{end}}
+{{end}}{{end}}
+

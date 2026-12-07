@@ -1,0 +1,15 @@
+{{define "content"}}{{with .Data}}
+<h1>How the club's data is protected</h1>
+<p class="lede">Each claim below is one check, with what it covered, how it was made, when, against which release and what it found. The claims are listed in eight categories and are never added into a single score.</p>
+{{template "freshness" .}}
+{{range .Categories}}
+<section class="card suite" aria-labelledby="cat-{{.ID}}">
+  <div class="suite-head">
+    <h2 id="cat-{{.ID}}">{{.Title}}</h2>
+  </div>
+  <p class="hint">{{.Scope}}</p>
+  {{if .Records}}{{template "record-table" .Records}}
+  {{else}}<p class="fact--missing-line">Not yet checked. No claim in this category has been published.</p>{{end}}
+</section>
+{{end}}
+{{end}}{{end}}

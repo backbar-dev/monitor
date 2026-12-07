@@ -1,0 +1,35 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-host-hardening-stale",
+ "subject": "Fixture: the CIS host scan passed ten days ago.",
+ "source": {
+  "kind": "ci",
+  "name": "fixture",
+  "version": null
+ },
+ "observed_at": "2026-11-26T10:00:00Z",
+ "scope": {
+  "kind": "host",
+  "name": "live host",
+  "environment": "production",
+  "traffic": "none"
+ },
+ "release": {
+  "component": "machine",
+  "version": null,
+  "commit": "abcdef1"
+ },
+ "outcome": "pass",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "limit_seconds": 691200
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "security",
+ "category": "host-hardening"
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-drill-2026-12-03",
+ "subject": "Fixture: a recovery drill that failed at the restore stage.",
+ "source": {
+  "kind": "drill",
+  "name": "drillbox",
+  "version": null
+ },
+ "observed_at": "2026-12-03T09:00:00Z",
+ "scope": {
+  "kind": "server",
+  "name": "drill box",
+  "environment": "drill",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "machine",
+  "version": null,
+  "commit": "abcdef1"
+ },
+ "outcome": "fail",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "historical": true
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "drill",
+ "category": "recovery",
+ "counts": {
+  "pass": 4,
+  "fail": 1,
+  "error": 0,
+  "not_checked": 5,
+  "not_applicable": 0,
+  "accepted_exception": 0
+ },
+ "measures": [
+  {
+   "name": "recovery_minutes",
+   "label": "Time to recover",
+   "unit": "minutes",
+   "value": null,
+   "status": "not measured",
+   "reason": "The drill did not finish its restore."
+  },
+  {
+   "name": "person_minutes",
+   "label": "Time a person spent",
+   "unit": "minutes",
+   "value": 12,
+   "status": "measured"
+  }
+ ]
+}

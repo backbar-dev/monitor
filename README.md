@@ -15,7 +15,12 @@ To run it locally against the fixture snapshot:
 EVIDENCE_DIR=internal/evidence/testdata/evidence make run
 ```
 
-then open `http://127.0.0.1:8080/monitor/`. The theme is dark unless your
+then open `http://127.0.0.1:8080/monitor/`. To see the evidence pages
+(an app's page, Backbar at work, What this costs, Can one small server
+cope?, the drills, How the club's data is protected and Checked from
+outside the server) with fixture records of every kind, run with
+`EVIDENCE_DIR=internal/evidence/testdata/observatory` instead. Every record
+in that folder is a fixture, named `fixture-…`, and describes no real check. The theme is dark unless your
 system asks for light; `TestThemeContrast` checks both themes against WCAG
 2.2 AA.
 

@@ -1,0 +1,71 @@
+{
+ "schema": "backbar.evidence/1",
+ "id": "fixture-availability-2026-12",
+ "subject": "Fixture: the independent availability checker's history for the period.",
+ "source": {
+  "kind": "external",
+  "name": "an independent availability checker",
+  "version": null
+ },
+ "observed_at": "2026-12-06T21:40:00Z",
+ "scope": {
+  "kind": "server",
+  "name": "the club's server",
+  "environment": "production",
+  "traffic": "synthetic"
+ },
+ "release": {
+  "component": "backbar-run-server",
+  "version": null,
+  "commit": null
+ },
+ "outcome": "pass",
+ "method": "A fixture for Monitor's tests; no check ran.",
+ "freshness": {
+  "limit_seconds": 600
+ },
+ "evidence": [
+  {
+   "label": "The fixture",
+   "withheld": "a fixture for tests, with no real evidence"
+  }
+ ],
+ "topic": "availability",
+ "measures": [
+  {
+   "name": "checks",
+   "label": "Checks made",
+   "unit": "",
+   "value": 8640,
+   "status": "measured"
+  },
+  {
+   "name": "failed_checks",
+   "label": "Checks that failed",
+   "unit": "",
+   "value": 3,
+   "status": "measured"
+  },
+  {
+   "name": "availability_share",
+   "label": "Share of checks answered",
+   "unit": "share",
+   "value": 0.99965,
+   "status": "measured"
+  },
+  {
+   "name": "longest_outage_minutes",
+   "label": "Longest outage",
+   "unit": "minutes",
+   "value": 10,
+   "status": "measured"
+  },
+  {
+   "name": "check_interval_seconds",
+   "label": "Time between checks",
+   "unit": "seconds",
+   "value": 300,
+   "status": "measured"
+  }
+ ]
+}

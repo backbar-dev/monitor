@@ -1,0 +1,38 @@
+{{define "content"}}{{with .Data}}
+<h1>What this costs</h1>
+<p class="lede">Each line comes from an invoice or a provider's billing for the month. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.</p>
+{{template "freshness" .}}
+{{if .Months}}
+{{range .Months}}
+<section aria-labelledby="m-{{.Period}}">
+  <h2 id="m-{{.Period}}">{{monthText .Period}}</h2>
+  {{with .Ordinary}}{{template "cost-ledger" .}}{{else}}<p>The ordinary ledger has no lines for this month.</p>{{end}}
+  {{with .Demo}}{{template "cost-ledger" .}}{{end}}
+</section>
+{{end}}
+<p class="hint">Amounts are shown in each invoice's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.</p>
+{{else}}
+<div class="message" role="status">{{template "icon-info"}}<p>The costs are not recorded yet.</p></div>
+{{end}}
+{{end}}{{end}}
+
+{{define "cost-ledger"}}
+<h3>{{if eq .Ledger "ordinary"}}Running the club{{else}}Testing the demonstration in public{{end}}</h3>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Line</th><th scope="col" class="num">Amount</th><th scope="col">Source</th></tr></thead>
+  <tbody>
+  {{range .Lines}}
+  <tr{{if ne .Status "recorded"}} class="row--missing"{{end}}>
+    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+    <td class="num">{{if eq .Status "recorded"}}{{money .Amount}} {{deref .Currency}}{{else}}Not recorded{{end}}</td>
+    <td>{{if eq .Status "recorded"}}{{basisText .Basis}}{{else}}{{.Reason}}{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+  <tfoot><tr><th scope="row">Total</th>
+    <td class="num">{{if eq .Status "totalled"}}{{money .Total}} {{deref .Currency}}{{else}}Not totalled{{end}}</td>
+    <td>{{if eq .Status "totalled"}}Every line is recorded.{{else if .Missing}}{{if eq .Missing 1}}One line is{{else}}{{.Missing}} lines are{{end}} not recorded yet.{{else}}The lines are in different currencies: {{join .Currencies ", "}}.{{end}}</td></tr></tfoot>
+</table>
+</div>
+{{end}}

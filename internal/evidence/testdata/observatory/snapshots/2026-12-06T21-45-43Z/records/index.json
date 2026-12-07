@@ -1,0 +1,126 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "evidence records",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "status": "collected",
+ "records": [
+  {
+   "id": "fixture-authorisation-other-release",
+   "schema": "backbar.evidence/1",
+   "topic": "security",
+   "category": "app-authorisation",
+   "path": "records/fixture-authorisation-other-release.json",
+   "observed_at": "2026-12-06T20:00:00Z",
+   "outcome": "pass"
+  },
+  {
+   "id": "fixture-availability-2026-12",
+   "schema": "backbar.evidence/1",
+   "topic": "availability",
+   "category": "",
+   "path": "records/fixture-availability-2026-12.json",
+   "observed_at": "2026-12-06T21:40:00Z",
+   "outcome": "pass"
+  },
+  {
+   "id": "fixture-benchmark-2026-12-04",
+   "schema": "backbar.evidence/1",
+   "topic": "benchmark",
+   "category": "",
+   "path": "records/fixture-benchmark-2026-12-04.json",
+   "observed_at": "2026-12-04T09:00:00Z",
+   "outcome": "pass"
+  },
+  {
+   "id": "fixture-cost-2026-11-backbar",
+   "schema": "backbar.cost/1",
+   "topic": "cost",
+   "category": "",
+   "path": "records/fixture-cost-2026-11-backbar.json",
+   "observed_at": "2026-12-01T00:00:00Z",
+   "outcome": "recorded"
+  },
+  {
+   "id": "fixture-cost-2026-11-drills",
+   "schema": "backbar.cost/1",
+   "topic": "cost",
+   "category": "",
+   "path": "records/fixture-cost-2026-11-drills.json",
+   "observed_at": "2026-12-01T00:00:00Z",
+   "outcome": "recorded"
+  },
+  {
+   "id": "fixture-cost-2026-11-email",
+   "schema": "backbar.cost/1",
+   "topic": "cost",
+   "category": "",
+   "path": "records/fixture-cost-2026-11-email.json",
+   "observed_at": null,
+   "outcome": "not recorded"
+  },
+  {
+   "id": "fixture-cost-2026-11-vps",
+   "schema": "backbar.cost/1",
+   "topic": "cost",
+   "category": "",
+   "path": "records/fixture-cost-2026-11-vps.json",
+   "observed_at": "2026-12-01T00:00:00Z",
+   "outcome": "recorded"
+  },
+  {
+   "id": "fixture-drill-2026-12-03",
+   "schema": "backbar.evidence/1",
+   "topic": "drill",
+   "category": "recovery",
+   "path": "records/fixture-drill-2026-12-03.json",
+   "observed_at": "2026-12-03T09:00:00Z",
+   "outcome": "fail"
+  },
+  {
+   "id": "fixture-drill-2026-12-05",
+   "schema": "backbar.evidence/1",
+   "topic": "drill",
+   "category": "recovery",
+   "path": "records/fixture-drill-2026-12-05.json",
+   "observed_at": "2026-12-05T09:00:00Z",
+   "outcome": "pass"
+  },
+  {
+   "id": "fixture-host-hardening-stale",
+   "schema": "backbar.evidence/1",
+   "topic": "security",
+   "category": "host-hardening",
+   "path": "records/fixture-host-hardening-stale.json",
+   "observed_at": "2026-11-26T10:00:00Z",
+   "outcome": "pass"
+  },
+  {
+   "id": "fixture-rejected-build-1",
+   "schema": "backbar.evidence/1",
+   "topic": "rejected-build",
+   "category": "",
+   "path": "records/fixture-rejected-build-1.json",
+   "observed_at": "2026-12-02T09:00:00Z",
+   "outcome": "fail"
+  },
+  {
+   "id": "fixture-secrets-not-checked",
+   "schema": "backbar.evidence/1",
+   "topic": "security",
+   "category": "secrets",
+   "path": "records/fixture-secrets-not-checked.json",
+   "observed_at": null,
+   "outcome": "not_checked"
+  },
+  {
+   "id": "fixture-supply-chain-current",
+   "schema": "backbar.evidence/1",
+   "topic": "security",
+   "category": "supply-chain",
+   "path": "records/fixture-supply-chain-current.json",
+   "observed_at": "2026-12-06T20:00:00Z",
+   "outcome": "pass"
+  }
+ ],
+ "refused": 1
+}

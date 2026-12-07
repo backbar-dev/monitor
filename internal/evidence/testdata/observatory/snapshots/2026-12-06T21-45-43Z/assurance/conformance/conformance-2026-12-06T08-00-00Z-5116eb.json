@@ -1,0 +1,60 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "live assurance run",
+ "run_id": "conformance-2026-12-06T08-00-00Z-5116eb",
+ "suite": "conformance",
+ "tool": {
+  "name": "vps-conformance",
+  "version": null
+ },
+ "benchmark": null,
+ "target_class": "live demo host",
+ "component": {
+  "name": "machine",
+  "commit": null,
+  "image_digest": null
+ },
+ "config_revision": null,
+ "started": null,
+ "completed": "2026-12-06T08:00:00Z",
+ "collected": "2026-12-06T21:45:39Z",
+ "outcome": "completed",
+ "counts": {
+  "pass": 3,
+  "fail": 1,
+  "error": 0,
+  "not_checked": 0,
+  "not_applicable": 0,
+  "accepted_exception": 0
+ },
+ "score": null,
+ "results": [
+  {
+   "id": "vps-backup.timer",
+   "title": "Timer vps-backup is installed, enabled and on schedule",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "vps-cis-scan.timer",
+   "title": "Timer vps-cis-scan is installed, enabled and on schedule",
+   "result": "pass",
+   "exception": null
+  },
+  {
+   "id": "aide-check.timer",
+   "title": "Timer aide-check is installed, enabled and on schedule",
+   "result": "fail",
+   "exception": null
+  },
+  {
+   "id": "host layer",
+   "title": "The host layer matches the deployed scaffold",
+   "result": "pass",
+   "exception": null
+  }
+ ],
+ "deployed_match": null,
+ "source_sha256": "5116eb4acbd5f5518ad3831f8cf38e7aed4d8bbc5af606861acb2576f246fe63",
+ "withheld": "Each check's detail and the host's marker files are kept on the host for operators. 1 checks with unrecognised names were left out."
+}

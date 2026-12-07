@@ -30,6 +30,11 @@
       <li><a href="/monitor/resources/"{{if eq .Path "/monitor/resources/"}} aria-current="page"{{end}}>Resources</a></li>
       <li><a href="/monitor/services/"{{if eq .Path "/monitor/services/"}} aria-current="page"{{end}}>Apps</a></li>
       <li><a href="/monitor/assurance/"{{if hasPrefix .Path "/monitor/assurance/"}} aria-current="page"{{end}}>Assurance</a></li>
+      <li><a href="/monitor/load/"{{if eq .Path "/monitor/load/"}} aria-current="page"{{end}}>Load</a></li>
+      <li><a href="/monitor/timeline/"{{if eq .Path "/monitor/timeline/"}} aria-current="page"{{end}}>At work</a></li>
+      <li><a href="/monitor/security/"{{if eq .Path "/monitor/security/"}} aria-current="page"{{end}}>Protection</a></li>
+      <li><a href="/monitor/drills/"{{if eq .Path "/monitor/drills/"}} aria-current="page"{{end}}>Drills</a></li>
+      <li><a href="/monitor/costs/"{{if eq .Path "/monitor/costs/"}} aria-current="page"{{end}}>Costs</a></li>
       <li><a href="/monitor/deployments/"{{if eq .Path "/monitor/deployments/"}} aria-current="page"{{end}}>Deployments</a></li>
       <li><a href="/monitor/method/"{{if eq .Path "/monitor/method/"}} aria-current="page"{{end}}>Method</a></li>
     </ul>

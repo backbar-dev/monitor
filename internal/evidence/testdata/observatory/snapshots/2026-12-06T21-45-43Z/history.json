@@ -1,0 +1,216 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "live measurement",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "time_unit": "Unix seconds, UTC",
+ "source": "the collector's own samples",
+ "windows": [
+  {
+   "name": "1h",
+   "step_seconds": 30,
+   "aggregation": "sample",
+   "series": {
+    "containers_running": {
+     "unit": "containers",
+     "points": [
+      [
+       1796593539,
+       4
+      ],
+      [
+       1796593543,
+       4
+      ]
+     ]
+    },
+    "cpu_busy_share": {
+     "unit": "share of all cores",
+     "points": [
+      [
+       1796593539,
+       null
+      ],
+      [
+       1796593543,
+       null
+      ]
+     ]
+    },
+    "disk_used_share": {
+     "unit": "share",
+     "points": [
+      [
+       1796593539,
+       0.895
+      ],
+      [
+       1796593543,
+       0.895
+      ]
+     ]
+    },
+    "load_1m_per_core": {
+     "unit": "load per core",
+     "points": [
+      [
+       1796593539,
+       0.21
+      ],
+      [
+       1796593543,
+       0.21
+      ]
+     ]
+    },
+    "memory_available_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796593539,
+       884
+      ],
+      [
+       1796593543,
+       884
+      ]
+     ]
+    },
+    "swap_used_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796593539,
+       256
+      ],
+      [
+       1796593543,
+       256
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "24h",
+   "step_seconds": 300,
+   "aggregation": "mean",
+   "series": {
+    "containers_running": {
+     "unit": "containers",
+     "points": [
+      [
+       1796593500,
+       4
+      ]
+     ]
+    },
+    "cpu_busy_share": {
+     "unit": "share of all cores",
+     "points": [
+      [
+       1796593500,
+       null
+      ]
+     ]
+    },
+    "disk_used_share": {
+     "unit": "share",
+     "points": [
+      [
+       1796593500,
+       0.895
+      ]
+     ]
+    },
+    "load_1m_per_core": {
+     "unit": "load per core",
+     "points": [
+      [
+       1796593500,
+       0.21
+      ]
+     ]
+    },
+    "memory_available_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796593500,
+       884
+      ]
+     ]
+    },
+    "swap_used_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796593500,
+       256
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "7d",
+   "step_seconds": 3600,
+   "aggregation": "mean",
+   "series": {
+    "containers_running": {
+     "unit": "containers",
+     "points": [
+      [
+       1796590800,
+       4
+      ]
+     ]
+    },
+    "cpu_busy_share": {
+     "unit": "share of all cores",
+     "points": [
+      [
+       1796590800,
+       null
+      ]
+     ]
+    },
+    "disk_used_share": {
+     "unit": "share",
+     "points": [
+      [
+       1796590800,
+       0.895
+      ]
+     ]
+    },
+    "load_1m_per_core": {
+     "unit": "load per core",
+     "points": [
+      [
+       1796590800,
+       0.21
+      ]
+     ]
+    },
+    "memory_available_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796590800,
+       884
+      ]
+     ]
+    },
+    "swap_used_mib": {
+     "unit": "MiB",
+     "points": [
+      [
+       1796590800,
+       256
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -22,11 +22,12 @@ const (
 	MaxFileBytes     = 2 << 20
 	MaxSnapshotBytes = 16 << 20
 	MaxFiles         = 400
+	MaxRecordBytes   = 64 << 10
 )
 
 var (
 	snapRe = regexp.MustCompile(`^snapshots/(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)$`)
-	fileRe = regexp.MustCompile(`^(?:summary|history|services|deployments)\.json$|^assurance/index\.json$|^assurance/([a-z0-9-]{1,40})/([A-Za-z0-9-]{1,100})\.json$`)
+	fileRe = regexp.MustCompile(`^(?:summary|history|services|deployments|timeline|traffic)\.json$|^assurance/index\.json$|^assurance/([a-z0-9-]{1,40})/([A-Za-z0-9-]{1,100})\.json$|^records/index\.json$|^records/([a-z0-9][a-z0-9._-]{2,119})\.json$`)
 	// SuiteRe and RunIDRe bound the path parameters of the run pages.
 	SuiteRe = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
 	RunIDRe = regexp.MustCompile(`^[a-z0-9-]{1,40}-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-[0-9a-f]{6}$`)
@@ -41,6 +42,13 @@ type Snapshot struct {
 	Services    Services
 	Deployments Deployments
 	Index       Index
+	// Records is records/index.json, nil when the snapshot has none, and
+	// Recs every record it lists, by ID.
+	Records *Records
+	Recs    map[string]*Record
+	// Timeline and Traffic are nil when the collector published neither.
+	Timeline *Timeline
+	Traffic  *Traffic
 	// Runs holds every run file by "suite/run_id", and Hashes each file's
 	// SHA-256 from the manifest, for ETags.
 	Runs   map[string]*Run
@@ -170,7 +178,7 @@ func Load(dir, id string) (*Snapshot, error) {
 	if len(man.Files) == 0 || len(man.Files) > MaxFiles {
 		return nil, fmt.Errorf("manifest lists %d files", len(man.Files))
 	}
-	snap := &Snapshot{ID: id, GeneratedAt: gen, Runs: map[string]*Run{}, Hashes: map[string]string{}}
+	snap := &Snapshot{ID: id, GeneratedAt: gen, Runs: map[string]*Run{}, Hashes: map[string]string{}, Recs: map[string]*Record{}}
 	var total int64
 	seen := map[string]bool{}
 	for _, f := range man.Files {
@@ -195,6 +203,14 @@ func Load(dir, id string) (*Snapshot, error) {
 			return nil, fmt.Errorf("%s does not match the manifest", f.Path)
 		}
 		snap.Hashes[f.Path] = f.SHA256
+		if m[3] != "" && f.Path != "records/index.json" {
+			r, err := decodeRecord(data, m[3])
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", f.Path, err)
+			}
+			snap.Recs[r.ID] = r
+			continue
+		}
 		if m[1] != "" {
 			var r Run
 			if err := decode(data, &r, KindAssuranceRun); err != nil {
@@ -217,6 +233,15 @@ func Load(dir, id string) (*Snapshot, error) {
 			err = decode(data, &snap.Deployments, KindDeployments)
 		case "assurance/index.json":
 			err = decode(data, &snap.Index, KindAssuranceIndex)
+		case "timeline.json":
+			snap.Timeline = &Timeline{}
+			err = decode(data, snap.Timeline, KindTimeline)
+		case "traffic.json":
+			snap.Traffic = &Traffic{}
+			err = decode(data, snap.Traffic, KindLive)
+		case "records/index.json":
+			snap.Records = &Records{}
+			err = decode(data, snap.Records, KindRecords)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", f.Path, err)
@@ -238,7 +263,42 @@ func Load(dir, id string) (*Snapshot, error) {
 			}
 		}
 	}
+	// Every record the index names must be in the snapshot. A record file
+	// the index does not name is verified but never shown.
+	named := map[string]bool{}
+	if snap.Records != nil {
+		for _, ref := range snap.Records.Records {
+			if !RecordIDRe.MatchString(ref.ID) || ref.Path != "records/"+ref.ID+".json" || snap.Recs[ref.ID] == nil || named[ref.ID] {
+				return nil, fmt.Errorf("records index names %q, which is not in the snapshot", ref.ID)
+			}
+			named[ref.ID] = true
+		}
+	}
+	for id := range snap.Recs {
+		if !named[id] {
+			delete(snap.Recs, id)
+		}
+	}
 	return snap, nil
+}
+
+// decodeRecord reads one record, which must be in one of the two formats,
+// carry the ID its file is named by, and fit the record size limit.
+func decodeRecord(data []byte, id string) (*Record, error) {
+	if len(data) > MaxRecordBytes {
+		return nil, errors.New("over the record size limit")
+	}
+	var r Record
+	if err := json.Unmarshal(data, &r); err != nil {
+		return nil, err
+	}
+	if r.Schema != RecordSchema && r.Schema != CostSchema {
+		return nil, fmt.Errorf("schema %q", r.Schema)
+	}
+	if r.ID != id {
+		return nil, errors.New("the record's id differs from its file name")
+	}
+	return &r, nil
 }
 
 // decode reads one file, checking its schema and kind.

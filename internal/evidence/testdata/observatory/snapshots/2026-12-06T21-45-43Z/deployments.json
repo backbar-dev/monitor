@@ -1,0 +1,49 @@
+{
+ "schema": "backbar.monitor.run/1",
+ "kind": "deployment record",
+ "generated_at": "2026-12-06T21:45:43Z",
+ "status": "measured",
+ "source": "release switch history and deploy journal",
+ "release_ids": "published",
+ "deployments": [
+  {
+   "at": "2026-12-06T02:15:00Z",
+   "outcome": "live, probes passed",
+   "sites_answered": 5,
+   "release": "333333333333",
+   "interruption_seconds": {
+    "value": null,
+    "unit": "s",
+    "status": "not measured",
+    "source": "load probe",
+    "reason": "No load probe ran during this deploy."
+   }
+  },
+  {
+   "at": "2026-12-05T09:30:00Z",
+   "outcome": "rolled back",
+   "sites_answered": null,
+   "release": "222222222222",
+   "interruption_seconds": {
+    "value": null,
+    "unit": "s",
+    "status": "not measured",
+    "source": "load probe",
+    "reason": "No load probe ran during this deploy."
+   }
+  },
+  {
+   "at": "2026-12-05T01:00:00Z",
+   "outcome": "live, probes passed",
+   "sites_answered": 4,
+   "release": "111111111111",
+   "interruption_seconds": {
+    "value": null,
+    "unit": "s",
+    "status": "not measured",
+    "source": "load probe",
+    "reason": "No load probe ran during this deploy."
+   }
+  }
+ ]
+}

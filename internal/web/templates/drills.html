@@ -1,0 +1,25 @@
+{{define "content"}}{{with .Data}}
+<h1>Could the club survive losing its server?</h1>
+<p class="lede">A recovery drill rebuilds the club's server on a disposable machine from its backups and checks that the apps work. Every attempt is listed, including the attempts that failed.</p>
+{{template "freshness" .}}
+{{if .Records}}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Drill</th><th scope="col">Outcome</th><th scope="col">Run</th><th scope="col">Figures</th></tr></thead>
+  <tbody>
+  {{range .Records}}
+  <tr{{if not .Good}} class="row--edge"{{end}}>
+    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a><br><span class="hint-inline">{{envLabel .Scope.Environment}}</span></th>
+    <td>{{template "record-state" .}}</td>
+    <td>{{template "record-when" .}}</td>
+    <td>{{if .Measures}}<ul class="links">{{range .Measures}}<li>{{.Label}}: {{measure .}}</li>{{end}}</ul>{{else}}Not measured{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+<p class="hint">A drill runs on a disposable server, never on the club's own, so the club's apps stay available throughout. A figure that a drill did not measure is shown as not measured.</p>
+{{else}}
+<div class="empty">{{template "shapes" ""}}<p class="empty-title">Recovery drills are not recorded yet.</p></div>
+{{end}}
+{{end}}{{end}}
