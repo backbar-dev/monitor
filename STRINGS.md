@@ -308,7 +308,7 @@ Accounting notes:
 
 Deployment outcomes (shown through Monitor's own labels): Live, and every site answered · Rolled back to the previous release · Live, but a site did not answer · The containers did not start · Containers recreated · No outcome recorded · Withheld
 
-## Observatory's evidence pages (added 2026-12-07, awaiting approval)
+## Observatory's evidence pages (added 2026-12-07, approved by the owner, 2026-12-07)
 
 These pages read the evidence records, the operational timeline and the traffic figures. `…` marks a value filled in when the page is drawn.
 
