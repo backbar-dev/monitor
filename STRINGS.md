@@ -540,10 +540,10 @@ These pages read the evidence records, the operational timeline and the traffic 
 - The app's main container is not running, so its declaration is not shown. The container stopped at ….
 - Last seen running
 
-### Where each cost figure came from (`costs.html`, `records.go`): AWAITING THE OWNER'S APPROVAL
+### Where each cost figure came from (`costs.html`, `records.go`): approved by the owner, 2026-12-08
 
-These are placeholders, drafted by the coordinator and relayed by lead-demo
-on 2026-12-08. They replace "How a cost was taken" and the costs page's lede
+Drafted by the coordinator, relayed by lead-demo, and approved by the owner
+exactly as drafted on 2026-12-08. They replace "How a cost was taken" and the costs page's lede
 and note above. `<date>` is each record's read time, such as 8 December 2026.
 
 - Each line comes from billing data, a spend ledger or a published price, as its source says.
@@ -561,3 +561,12 @@ and note above. `<date>` is each record's read time, such as 8 December 2026.
 - This figure is one twelfth of the registrar's published yearly price, read on <date>, and is not an invoice.
 - This figure is the provider's published list price, read on <date>, and is not an invoice.
 - Not recorded. The demonstration's share of the AWS bill cannot be separated from the other servers on the same account. (A reason, carried in the cost record itself.)
+- Not recorded. The demonstration has no off-site backups yet, so it has no backup storage to pay for. (A reason, carried in the cost record itself.)
+- Not recorded. The demonstration sends no email outside the server, so it has no email charges. (A reason, carried in the cost record itself.)
+- The monitoring line: the value "No charge", with the note "The availability checker runs on hardware that Backbar's maintainer already owns, so it adds no cost."
+
+### The availability record's words (written by Machine's availability-fetch role): approved by the owner, 2026-12-08
+
+- Subject: The public pages, checked from outside the server.
+- Method: An independent availability checker, run away from the server, asks for the public pages at a fixed interval and records whether every one answered. The figures cover the period shown, at most the last 30 days; a check that is missing from the checker's history counts as not checked, never as answered.
+- Measures: Period covered; Checks expected; Checks made; Checks not answered; Share of expected checks made; Share of expected checks answered; Longest run of checks not answered; Check interval.

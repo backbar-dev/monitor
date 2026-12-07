@@ -224,7 +224,13 @@ func costValue(r evidence.RecordView) string {
 		return "Not recorded"
 	}
 	if r.Basis == "no cost" {
-		return "No cost"
+		switch noCostKind(r) {
+		case "monitoring":
+			return "No charge"
+		case "backbar":
+			return "No cost"
+		}
+		return "Not recorded"
 	}
 	if *r.Amount == 0 && r.Line == "ci" && r.Basis == "list-price" {
 		return "No charge"
@@ -236,8 +242,8 @@ func costValue(r evidence.RecordView) string {
 	return strconv.FormatFloat(*r.Amount, 'f', 2, 64) + cur
 }
 
-// costSource says where a recorded line's figure came from. The wording is
-// awaiting the owner's approval (STRINGS.md). Only the basis "invoice" says
+// costSource says where a recorded line's figure came from. The wording was
+// approved by the owner on 2026-12-08 (STRINGS.md). Only the basis "invoice" says
 // that a figure is an invoice.
 func costSource(r evidence.RecordView) string {
 	if r.Status != "recorded" {
@@ -252,7 +258,13 @@ func costSource(r evidence.RecordView) string {
 	case "amortised":
 		return "A yearly charge, divided by twelve, read on " + on + "."
 	case "no cost":
-		return "Backbar is free, open-source software."
+		switch noCostKind(r) {
+		case "monitoring":
+			return "The availability checker runs on hardware that Backbar's maintainer already owns, so it adds no cost."
+		case "backbar":
+			return "Backbar is free, open-source software."
+		}
+		return "Not recorded"
 	case "billing":
 		// A provider-specific sentence only when the record's own source
 		// says so; otherwise the general one.
@@ -294,4 +306,20 @@ func anyInvoice(ms []costMonth) bool {
 		}
 	}
 	return false
+}
+
+// noCostKind names the one valid form of a no-cost line, or "" for any
+// other: Backbar under its licence, or monitoring on hardware already owned
+// (source none), each at exactly zero.
+func noCostKind(r evidence.RecordView) string {
+	if r.Status != "recorded" || r.Basis != "no cost" || r.Amount == nil || *r.Amount != 0 {
+		return ""
+	}
+	switch {
+	case r.Line == "backbar" && r.Source.Kind == "licence":
+		return "backbar"
+	case r.Line == "monitoring" && r.Source.Kind == "none":
+		return "monitoring"
+	}
+	return ""
 }

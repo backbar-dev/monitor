@@ -98,7 +98,7 @@ func TestCostSourceNeverImpliesAnInvoice(t *testing.T) {
 func TestCostValueWords(t *testing.T) {
 	cases := map[string]evidence.RecordView{
 		"No charge":    costLine("ci", "list-price", "recorded", f64(0)),
-		"No cost":      costLine("backbar", "no cost", "recorded", f64(0)),
+		"No cost":      withSource(costLine("backbar", "no cost", "recorded", f64(0)), "licence"),
 		"0.81 USD":     costLine("drill-infrastructure", "billing", "recorded", f64(0.81)),
 		"Not recorded": costLine("vps", "not recorded", "not recorded", nil),
 		"0.00 USD":     costLine("vps", "list-price", "recorded", f64(0)),
@@ -127,5 +127,49 @@ func TestUnfinishedMonthHasNoTotal(t *testing.T) {
 	totalLedger(l, "2026-12", time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC))
 	if l.Status != "totalled" || *l.Total != 0.81 {
 		t.Fatalf("December not totalled once ended: %+v", l)
+	}
+}
+
+func TestMonitoringOnOwnedHardware(t *testing.T) {
+	r := costLine("monitoring", "no cost", "recorded", f64(0))
+	r.Source = evidence.RecordSource{Kind: "none", Name: "hardware already owned"}
+	if got := costValue(r); got != "No charge" {
+		t.Errorf("costValue = %q", got)
+	}
+	if got := costSource(r); !strings.Contains(got, "already owns") {
+		t.Errorf("costSource = %q", got)
+	}
+	other := costLine("vps", "no cost", "recorded", f64(0))
+	if got := costSource(other); got != "Not recorded" {
+		t.Errorf("no cost on another line is described: %q", got)
+	}
+}
+
+func withSource(r evidence.RecordView, kind string) evidence.RecordView {
+	r.Source = evidence.RecordSource{Kind: kind, Name: "a source"}
+	return r
+}
+
+// A no-cost line in any but its two valid forms is not recorded, and is
+// never added to a total.
+func TestNoCostOnlyInItsValidForms(t *testing.T) {
+	bad := []evidence.RecordView{
+		withSource(costLine("vps", "no cost", "recorded", f64(0)), "none"),
+		withSource(costLine("monitoring", "no cost", "recorded", f64(5)), "none"),
+		withSource(costLine("monitoring", "no cost", "recorded", f64(0)), "licence"),
+		withSource(costLine("backbar", "no cost", "recorded", f64(3)), "licence"),
+	}
+	for _, r := range bad {
+		if got := costValue(r); got != "Not recorded" {
+			t.Errorf("%s at %v from %s reads %q", r.Line, *r.Amount, r.Source.Kind, got)
+		}
+		if got := costSource(r); got != "Not recorded" {
+			t.Errorf("%s source reads %q", r.Line, got)
+		}
+		l := &costLedger{Ledger: "ordinary", Lines: []evidence.RecordView{r}}
+		totalLedger(l, "2026-11", time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC))
+		if l.Status == "totalled" {
+			t.Errorf("%s at %v was totalled: %v", r.Line, *r.Amount, *l.Total)
+		}
 	}
 }
