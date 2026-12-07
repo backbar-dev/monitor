@@ -48,8 +48,8 @@ func recordFuncs() map[string]any {
 			}
 			return t.Format("January 2006")
 		},
-		"costSource": costSource,
-		"costValue":  costValue,
+		"costSource":       costSource,
+		"costValue":        costValue,
 		"eventTitle":       eventTitle,
 		"outcomeText":      outcomeText,
 		"outcomeBadge":     outcomeBadge,
