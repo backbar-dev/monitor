@@ -152,6 +152,9 @@ type costLedger struct {
 	Currencies []string `json:"currencies,omitempty"`
 	// Repeated names lines that appear more than once in the month.
 	Repeated []string `json:"repeated,omitempty"`
+	// Unfinished is true while the month has not ended: a figure to date is
+	// never totalled as though it were the month's cost.
+	Unfinished bool `json:"unfinished"`
 }
 
 // costMonth is one month's two ledgers, never added together.
@@ -189,7 +192,7 @@ func costMonths(st state) []costMonth {
 	for _, m := range byPeriod {
 		for _, led := range []*costLedger{m.Ordinary, m.Demo} {
 			if led != nil {
-				totalLedger(led)
+				totalLedger(led, m.Period, st.Now)
 			}
 		}
 		out = append(out, *m)
@@ -200,7 +203,10 @@ func costMonths(st state) []costMonth {
 
 // totalLedger totals a ledger only when every line is recorded and all
 // share one currency.
-func totalLedger(l *costLedger) {
+func totalLedger(l *costLedger, period string, now time.Time) {
+	if start, err := time.Parse("2006-01", period); err == nil && now.Before(start.AddDate(0, 1, 0)) {
+		l.Unfinished = true
+	}
 	sort.SliceStable(l.Lines, func(i, j int) bool { return l.Lines[i].Line < l.Lines[j].Line })
 	cents := 0.0
 	cur := map[string]bool{}
@@ -224,7 +230,7 @@ func totalLedger(l *costLedger) {
 	}
 	sort.Strings(l.Currencies)
 	l.Status = "not totalled"
-	if l.Missing == 0 && len(cur) == 1 && len(l.Repeated) == 0 {
+	if l.Missing == 0 && len(cur) == 1 && len(l.Repeated) == 0 && !l.Unfinished {
 		t := cents / 100
 		c := l.Currencies[0]
 		l.Total, l.Currency, l.Status, l.Currencies = &t, &c, "totalled", nil

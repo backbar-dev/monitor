@@ -1,6 +1,6 @@
 {{define "content"}}{{with .Data}}
 <h1>What this costs</h1>
-<p class="lede">Each line comes from an invoice or a provider's billing for the month. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.</p>
+<p class="lede">Each line comes from billing data, a spend ledger or a published price, as its source says. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.</p>
 {{template "freshness" .}}
 {{if .Months}}
 {{range .Months}}
@@ -10,7 +10,7 @@
   {{with .Demo}}{{template "cost-ledger" .}}{{end}}
 </section>
 {{end}}
-<p class="hint">Amounts are shown in each invoice's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.</p>
+<p class="hint">{{if not (anyInvoice .Months)}}These figures come from billing data and published prices, not from invoices. Backbar's maintainer can replace each figure with its invoice. {{end}}Amounts are shown in each line's own currency. A month's total is shown only when every line in that ledger is recorded in one currency. Backbar itself is free, open-source software.</p>
 {{else}}
 <div class="message" role="status">{{template "icon-info"}}<p>The costs are not recorded yet.</p></div>
 {{end}}
@@ -25,14 +25,14 @@
   {{range .Lines}}
   <tr{{if ne .Status "recorded"}} class="row--missing"{{end}}>
     <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
-    <td class="num">{{if eq .Status "recorded"}}{{money .Amount}} {{deref .Currency}}{{else}}Not recorded{{end}}</td>
-    <td>{{if eq .Status "recorded"}}{{basisText .Basis}}{{else}}{{.Reason}}{{end}}</td>
+    <td class="num">{{costValue .}}</td>
+    <td>{{costSource .}}</td>
   </tr>
   {{end}}
   </tbody>
   <tfoot><tr><th scope="row">Total</th>
     <td class="num">{{if eq .Status "totalled"}}{{money .Total}} {{deref .Currency}}{{else}}Not totalled{{end}}</td>
-    <td>{{if eq .Status "totalled"}}Every line is recorded.{{else if .Repeated}}A line appears more than once this month: {{join .Repeated ", "}}.{{else if .Missing}}{{if eq .Missing 1}}One line is{{else}}{{.Missing}} lines are{{end}} not recorded yet.{{else}}The lines are in different currencies: {{join .Currencies ", "}}.{{end}}</td></tr></tfoot>
+    <td>{{if eq .Status "totalled"}}Every line is recorded.{{else if .Repeated}}A line appears more than once this month: {{join .Repeated ", "}}.{{else if .Missing}}{{if eq .Missing 1}}One line is{{else}}{{.Missing}} lines are{{end}} not recorded yet.{{else if .Unfinished}}The month has not ended, so there is no total yet.{{else}}The lines are in different currencies: {{join .Currencies ", "}}.{{end}}</td></tr></tfoot>
 </table>
 </div>
 {{end}}

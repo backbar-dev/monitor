@@ -539,3 +539,25 @@ These pages read the evidence records, the operational timeline and the traffic 
 
 - The app's main container is not running, so its declaration is not shown. The container stopped at ….
 - Last seen running
+
+### Where each cost figure came from (`costs.html`, `records.go`): AWAITING THE OWNER'S APPROVAL
+
+These are placeholders, drafted by the coordinator and relayed by lead-demo
+on 2026-12-08. They replace "How a cost was taken" and the costs page's lede
+and note above. `<date>` is each record's read time, such as 8 December 2026.
+
+- Each line comes from billing data, a spend ledger or a published price, as its source says.
+- These figures come from billing data and published prices, not from invoices. Backbar's maintainer can replace each figure with its invoice. Amounts are shown in each line's own currency.
+- The month has not ended, so there is no total yet.
+- No charge; No cost.
+- The month's invoice.
+- Metered billing for the month, read on <date>.
+- A yearly charge, divided by twelve, read on <date>.
+- Backbar is free, open-source software.
+- This figure comes from the drill servers' spend ledger, read on <date>.
+- This figure comes from the AWS bill, read on <date>, and covers only the demonstration's own bucket and tagged resources.
+- This figure comes from the provider's billing data, read on <date>, and is not an invoice.
+- GitHub does not charge for Actions on public repositories, according to its published pricing, read on <date>.
+- This figure is one twelfth of the registrar's published yearly price, read on <date>, and is not an invoice.
+- This figure is the provider's published list price, read on <date>, and is not an invoice.
+- Not recorded. The demonstration's share of the AWS bill cannot be separated from the other servers on the same account. (A reason, carried in the cost record itself.)

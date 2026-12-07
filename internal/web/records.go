@@ -48,19 +48,9 @@ func recordFuncs() map[string]any {
 			}
 			return t.Format("January 2006")
 		},
-		"basisText": func(b string) string {
-			switch b {
-			case "invoice":
-				return "The month's invoice"
-			case "usage":
-				return "Metered billing for the month"
-			case "amortised":
-				return "A yearly charge, divided by twelve"
-			case "no cost":
-				return "Free, open-source software"
-			}
-			return "Not recorded"
-		},
+		"costSource":       costSource,
+		"anyInvoice":       anyInvoice,
+		"costValue":        costValue,
 		"eventTitle":       eventTitle,
 		"outcomeText":      outcomeText,
 		"outcomeBadge":     outcomeBadge,
@@ -213,4 +203,95 @@ func categoryTitle(id string) string {
 		}
 	}
 	return fmt.Sprintf("Not recorded (%s)", id)
+}
+
+// readOn formats a record's read time as a date, such as "8 December 2026".
+func readOn(at *string) string {
+	if at == nil {
+		return "an unrecorded date"
+	}
+	t, err := time.Parse(time.RFC3339, *at)
+	if err != nil {
+		return "an unrecorded date"
+	}
+	return t.UTC().Format("2 January 2006")
+}
+
+// costValue gives a recorded line's amount, or the words for a line that is
+// free. A missing amount is never shown as zero.
+func costValue(r evidence.RecordView) string {
+	if r.Status != "recorded" || r.Amount == nil {
+		return "Not recorded"
+	}
+	if r.Basis == "no cost" {
+		return "No cost"
+	}
+	if *r.Amount == 0 && r.Line == "ci" && r.Basis == "list-price" {
+		return "No charge"
+	}
+	cur := ""
+	if r.Currency != nil {
+		cur = " " + *r.Currency
+	}
+	return strconv.FormatFloat(*r.Amount, 'f', 2, 64) + cur
+}
+
+// costSource says where a recorded line's figure came from. The wording is
+// awaiting the owner's approval (STRINGS.md). Only the basis "invoice" says
+// that a figure is an invoice.
+func costSource(r evidence.RecordView) string {
+	if r.Status != "recorded" {
+		return r.Reason
+	}
+	on := readOn(r.ObservedAt)
+	switch r.Basis {
+	case "invoice":
+		return "The month's invoice."
+	case "usage":
+		return "Metered billing for the month, read on " + on + "."
+	case "amortised":
+		return "A yearly charge, divided by twelve, read on " + on + "."
+	case "no cost":
+		return "Backbar is free, open-source software."
+	case "billing":
+		// A provider-specific sentence only when the record's own source
+		// says so; otherwise the general one.
+		switch {
+		case r.Line == "drill-infrastructure" && r.Source.Kind == "ledger":
+			return "This figure comes from the drill servers' spend ledger, read on " + on + "."
+		case (r.Line == "backup-storage" || r.Line == "email") && r.Source.Kind == "provider-billing" &&
+			strings.HasPrefix(r.Source.Name, "AWS"):
+			return "This figure comes from the AWS bill, read on " + on + ", and covers only the demonstration's own bucket and tagged resources."
+		case r.Source.Kind == "ledger":
+			return "This figure comes from a spend ledger, read on " + on + ", and is not an invoice."
+		}
+		return "This figure comes from the provider's billing data, read on " + on + ", and is not an invoice."
+	case "list-price":
+		switch {
+		case r.Line == "ci" && r.Amount != nil && *r.Amount == 0 && strings.HasPrefix(r.Source.Name, "GitHub"):
+			return "GitHub does not charge for Actions on public repositories, according to its published pricing, read on " + on + "."
+		case r.Line == "domain":
+			return "This figure is one twelfth of the registrar's published yearly price, read on " + on + ", and is not an invoice."
+		}
+		return "This figure is the provider's published list price, read on " + on + ", and is not an invoice."
+	}
+	return "Not recorded"
+}
+
+// anyInvoice is true when any recorded line on the page is an invoice, so
+// the note that the figures are not invoices is shown only while it is true.
+func anyInvoice(ms []costMonth) bool {
+	for _, m := range ms {
+		for _, l := range []*costLedger{m.Ordinary, m.Demo} {
+			if l == nil {
+				continue
+			}
+			for _, x := range l.Lines {
+				if x.Status == "recorded" && x.Basis == "invoice" {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
