@@ -218,7 +218,10 @@ func totalLedger(l *costLedger, period string, now time.Time) {
 		seen[x.Line] = true
 	}
 	for _, x := range l.Lines {
-		if x.Status != "recorded" || x.Amount == nil || x.Currency == nil {
+		// A no-cost line in any but its two valid forms is shown as not
+		// recorded, so it is never added to a total either.
+		if x.Status != "recorded" || x.Amount == nil || x.Currency == nil ||
+			(x.Basis == "no cost" && noCostKind(x) == "") {
 			l.Missing++
 			continue
 		}
