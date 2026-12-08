@@ -99,3 +99,23 @@ func TestStateCellOfAStoppedApp(t *testing.T) {
 		}
 	}
 }
+
+// The fixture's availability record has the measures that the scaffold's
+// availability-fetch role really writes (names, labels and units taken from
+// its output), so the overview and the record page show them. The overview
+// once looked for "availability_share", which no real record carries, and
+// showed no figure.
+func TestOverviewShowsTheAvailabilityFigureOfARealFetcherRecord(t *testing.T) {
+	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
+	overview := rvTextOf(rvMainOf(get(h, "/monitor/").Body.String()))
+	if !strings.Contains(overview, "Share of expected checks answered: 100%") {
+		t.Errorf("the overview does not show the availability figure: %q", overview)
+	}
+	record := rvTextOf(rvMainOf(get(h, "/monitor/records/fixture-availability-2026-12/").Body.String()))
+	for _, want := range []string{"The checks are run from one place only: GitHub's hosted runners.",
+		"Checks with status 200 but without the expected text", "Gaps the checker recorded in its history"} {
+		if !strings.Contains(record, want) {
+			t.Errorf("the record page lacks %q: %q", want, record)
+		}
+	}
+}
