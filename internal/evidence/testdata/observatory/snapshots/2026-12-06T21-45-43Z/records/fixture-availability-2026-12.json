@@ -20,7 +20,7 @@
   "commit": null
  },
  "outcome": "pass",
- "method": "A fixture for Monitor's tests; no check ran.",
+ "method": "An independent availability checker, run away from the server, asks for the public pages at a fixed interval and records whether every one answered. The figures cover the period shown, at most the last 30 days; a check that is missing from the checker's history counts as not checked, never as answered. The checks are run from one place only: GitHub's hosted runners.",
  "freshness": {
   "limit_seconds": 600
  },
@@ -33,38 +33,80 @@
  "topic": "availability",
  "measures": [
   {
+   "name": "period_days",
+   "label": "Period covered",
+   "unit": "days",
+   "value": 30.0,
+   "status": "measured"
+  },
+  {
+   "name": "checks_expected",
+   "label": "Checks expected",
+   "unit": "",
+   "value": 5760,
+   "status": "measured"
+  },
+  {
    "name": "checks",
    "label": "Checks made",
    "unit": "",
-   "value": 8640,
+   "value": 5760,
    "status": "measured"
   },
   {
    "name": "failed_checks",
-   "label": "Checks that failed",
+   "label": "Checks not answered",
    "unit": "",
-   "value": 3,
+   "value": 0,
    "status": "measured"
   },
   {
-   "name": "availability_share",
-   "label": "Share of checks answered",
-   "unit": "share",
-   "value": 0.99965,
+   "name": "coverage",
+   "label": "Share of expected checks made",
+   "unit": "%",
+   "value": 100.0,
+   "status": "measured"
+  },
+  {
+   "name": "availability",
+   "label": "Share of expected checks answered",
+   "unit": "%",
+   "value": 100.0,
    "status": "measured"
   },
   {
    "name": "longest_outage_minutes",
-   "label": "Longest outage",
+   "label": "Longest run of checks not answered",
    "unit": "minutes",
-   "value": 10,
+   "value": 0,
    "status": "measured"
   },
   {
    "name": "check_interval_seconds",
-   "label": "Time between checks",
+   "label": "Check interval",
    "unit": "seconds",
-   "value": 300,
+   "value": 900,
+   "status": "measured"
+  },
+  {
+   "name": "marker_missing_checks",
+   "label": "Checks with status 200 but without the expected text",
+   "unit": "",
+   "value": 0,
+   "status": "measured"
+  },
+  {
+   "name": "read_error_checks",
+   "label": "Checks with status 200 and an error reading the body",
+   "unit": "",
+   "value": 0,
+   "status": "measured"
+  },
+  {
+   "name": "recorded_gaps",
+   "label": "Gaps the checker recorded in its history",
+   "unit": "",
+   "value": 0,
    "status": "measured"
   }
  ]

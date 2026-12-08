@@ -77,7 +77,7 @@
 <section aria-labelledby="outside">
   <h2 id="outside">Checked from outside the server</h2>
   {{with .Records}}{{with index . 0}}
-  <p>{{template "record-state" .}} An independent availability checker last reported {{template "record-when" .}}.{{with measureOf .Measures "availability_share"}} {{.Label}}: {{measure .}}.{{end}}</p>
+  <p>{{template "record-state" .}} An independent availability checker last reported {{template "record-when" .}}.{{with measureOf .Measures "availability"}} {{.Label}}: {{measure .}}.{{end}}</p>
   {{end}}{{else}}
   <p>The independent availability checker's history is not recorded yet.</p>
   {{end}}
