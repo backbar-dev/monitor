@@ -1,5 +1,8 @@
 # Monitor
 
+Monitor is the component of Backbar that reads and shows evidence, and never decides or changes anything. It is a Gas app, and
+[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
+
 Monitor shows what the shared server measures about itself, and the results
 of the checks run against it, each with the time it was measured and where it
 came from. It runs on its own address (monitor.<domain>) and serves
