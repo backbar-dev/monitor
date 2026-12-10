@@ -39,17 +39,15 @@ func TestThemeContrast(t *testing.T) {
 		{"success-ink", "success-tint"}, {"warning-ink", "warning-tint"}, {"danger-ink", "danger-tint"},
 	}
 	marks := [][2]string{
-		{"highlight", "ground"}, {"highlight", "surface"}, // link underlines, the current tab, light chart lines
+		{"signal-highlight", "ground"}, {"signal-highlight", "surface"}, // link underlines, the focus ring, the current tab
+		{"signal-accent-1", "ground"}, {"signal-accent-1", "surface"}, // chart lines
 		{"success", "ground"}, // the freshness tick
 	}
-	// Dark only: the masthead sits on the band, and chart lines are cyan.
+	// Dark only: the masthead sits on the band.
 	for _, p := range [][2]string{{"ink", "band"}} {
 		if r := ratio(t, dark, p[0], p[1]); r < 4.5 {
 			t.Errorf("dark theme: text %s on %s is %.2f:1, below 4.5:1", p[0], p[1], r)
 		}
-	}
-	if r := ratio(t, dark, "accent-1", "surface"); r < 3 {
-		t.Errorf("dark theme: chart line on surface is %.2f:1, below 3:1", r)
 	}
 	for name, theme := range map[string]map[string]string{"light": light, "dark": dark} {
 		for _, p := range text {
@@ -58,6 +56,11 @@ func TestThemeContrast(t *testing.T) {
 			}
 		}
 		for _, p := range marks {
+			// A pack without signal tokens has the fill itself drawn as the
+			// mark, as the generator keeps it at 3:1.
+			if _, ok := theme[p[0]]; !ok {
+				p[0] = map[string]string{"signal-highlight": "highlight", "signal-accent-1": "highlight"}[p[0]]
+			}
 			if r := ratio(t, theme, p[0], p[1]); r < 3 {
 				t.Errorf("%s theme: mark %s on %s is %.2f:1, below 3:1", name, p[0], p[1], r)
 			}

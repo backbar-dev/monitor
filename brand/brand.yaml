@@ -14,7 +14,7 @@ contact_email: maintainers@example.invalid
 pack:
   name: backbar
   module: github.com/uppertoe/vps-site-brands
-  version: v0.4.1-0.20261210105007-64f5d3409873
+  version: v0.4.1-0.20261210110701-09abc7fbfa04
 
 # The app's five colours: paste a Coolors link (https://coolors.co), or give
 # five hex values in quotes, on one line or as a list:

@@ -99,6 +99,11 @@ func main() {
 	}
 	src := brand.Source{Module: ref.Module, Version: ref.Version, Pack: ref.Name, Sum: sum, Files: map[string]string{}}
 	copyFiles := append([]string{}, brands.Required...)
+	for _, f := range brands.Optional {
+		if _, err := fs.Stat(mod, path.Join("brands", ref.Name, f)); err == nil {
+			copyFiles = append(copyFiles, f)
+		}
+	}
 	if entries, err := fs.ReadDir(mod, path.Join("brands", ref.Name, contract.FontDir)); err == nil {
 		for _, e := range entries {
 			if !e.IsDir() {

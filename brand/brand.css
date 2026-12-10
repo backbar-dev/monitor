@@ -2,13 +2,11 @@
    file: CI fails when the two disagree.
 
    Pack: backbar (Backbar),
-   from github.com/uppertoe/vps-site-brands v0.4.1-0.20261210105007-64f5d3409873. The pack sets the palette,
+   from github.com/uppertoe/vps-site-brands v0.4.1-0.20261210110701-09abc7fbfa04. The pack sets the palette,
    the heading font and the header band; brand.yaml's palette and lead are
    not used.
    Palette: #0b1220 #f2d14b #4fd1e8 #5be08a #eff4fc. Lead colour: 1.
-   Changes made to keep text readable:
-   - Colour 2 (#f2d14b), the highlight, is darkened to #9c8731 in light mode so that its underlines and rings reach 3:1 on the page.
-   - Colour 1 (#0b1220), the main colour, is lightened to #61656e in dark mode so that it stands out from the page.
+   No colour needed changing to keep text readable.
 */
 
 @font-face {
@@ -37,7 +35,7 @@
   --brand-primary: #0b1220;
   --brand-on-primary: #ffffff;
   --brand-primary-tint: #e2e3e4;
-  --brand-highlight: #9c8731;
+  --brand-highlight: #f2d14b;
   --brand-on-highlight: #0b1220;
   --brand-highlight-tint: #fdf9e9;
   --brand-accent-1: #4fd1e8;
@@ -59,6 +57,11 @@
   --brand-on-danger: #ffffff;
   --brand-danger-ink: #7f1d1d;
   --brand-danger-tint: #fde4e4;
+  --brand-signal-highlight: #a48a15;
+  --brand-signal-accent-1: #1b96a9;
+  --brand-signal-accent-2: #0fa054;
+  --brand-signal-accent-3: #e36053;
+  --brand-focus: #a48a15;
   --brand-band: #0b1220;
   --brand-on-band: #ffffff;
   --brand-motif: none;
@@ -67,27 +70,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-ground: #0d1014;
-    --brand-surface: #16191e;
+    --brand-ground: #0a1222;
+    --brand-surface: #121b2c;
     --brand-ink: #ebeced;
-    --brand-muted: #a3a4a7;
-    --brand-rule: #45474a;
+    --brand-muted: #a1a5ab;
+    --brand-rule: #424955;
     --brand-shadow: #f2d14b;
     --brand-primary: #adb8cc;
     --brand-on-primary: #0f1624;
-    --brand-primary-tint: #0d1017;
+    --brand-primary-tint: #0a1222;
     --brand-highlight: #f2d14b;
-    --brand-on-highlight: #0d1014;
-    --brand-highlight-tint: #3f3a20;
+    --brand-on-highlight: #0a1222;
+    --brand-highlight-tint: #3d3c2b;
     --brand-accent-1: #4fd1e8;
-    --brand-on-accent-1: #0d1014;
-    --brand-accent-1-tint: #1c3a43;
+    --brand-on-accent-1: #0a1222;
+    --brand-accent-1-tint: #193c4e;
     --brand-accent-2: #5be08a;
-    --brand-on-accent-2: #0d1014;
-    --brand-accent-2-tint: #1e3e2e;
+    --brand-on-accent-2: #0a1222;
+    --brand-accent-2-tint: #1c3f39;
     --brand-accent-3: #eff4fc;
-    --brand-on-accent-3: #0d1014;
-    --brand-accent-3-tint: #3f4247;
+    --brand-on-accent-3: #0a1222;
+    --brand-accent-3-tint: #3c4452;
     --brand-success: #4ade80;
     --brand-success-ink: #bbf7d0;
     --brand-success-tint: #12301f;
@@ -98,8 +101,13 @@
     --brand-on-danger: #1a0505;
     --brand-danger-ink: #fecaca;
     --brand-danger-tint: #3d1414;
-    --brand-band: #1a2231;
-    --brand-on-band: #e5e8ed;
+    --brand-signal-highlight: #f2d14b;
+    --brand-signal-accent-1: #4fd1e8;
+    --brand-signal-accent-2: #5be08a;
+    --brand-signal-accent-3: #ff7a6b;
+    --brand-focus: #f2d14b;
+    --brand-band: #1d2534;
+    --brand-on-band: #e4e8f0;
     --brand-motif: none;
     --brand-line: linear-gradient(90deg, #0b1220, #0b1220);
   }

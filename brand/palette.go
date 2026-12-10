@@ -131,12 +131,12 @@ var roleNames = []string{"the main colour", "the highlight", "accent 1", "accent
 // (1 to 5) names the colour that leads; the others follow in palette order,
 // so apps sharing a palette can each lead with a different colour.
 func Derive(palette []string, lead int) (Theme, error) {
-	return DeriveOn(palette, lead, "", "", "")
+	return DeriveOn(palette, lead, "", "", "", false)
 }
 
-// DeriveOn is Derive with a light page colour of the pack's own, as #rrggbb.
+// DeriveOn is Derive with a pack that supplies signal tokens (packSignals), which carry the thin marks, so the highlight stays a fill; and with a light page colour of the pack's own, as #rrggbb.
 // An empty ground keeps the default white page. Cards stay white.
-func DeriveOn(palette []string, lead int, pageHex, darkPageHex, darkCardHex string) (Theme, error) {
+func DeriveOn(palette []string, lead int, pageHex, darkPageHex, darkCardHex string, packSignals bool) (Theme, error) {
 	if len(palette) != 5 {
 		return Theme{}, fmt.Errorf("the palette needs five colours, not %d", len(palette))
 	}
@@ -185,7 +185,7 @@ func DeriveOn(palette []string, lead int, pageHex, darkPageHex, darkCardHex stri
 		if b != raw[i] {
 			note("Colour %d (%s), %s, is darkened to %s in light mode so that text on it reaches 4.5:1.", pos[i], raw[i].hex(), roleNames[i], b.hex())
 		}
-		if i == 1 {
+		if i == 1 && !packSignals {
 			// The highlight also draws link underlines, the current tab and
 			// the focus ring, so on the light page it must reach 3:1.
 			h := b

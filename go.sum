@@ -22,6 +22,8 @@ github.com/uppertoe/vps-site-brands v0.4.0 h1:v9AqagMxiKIeleDIsFGx2i5gLF1VdSytEC
 github.com/uppertoe/vps-site-brands v0.4.0/go.mod h1:BQlYxo7U+L5IGpCO8OqgUQJKrXMLU5GOkQci/DZlvBs=
 github.com/uppertoe/vps-site-brands v0.4.1-0.20261210105007-64f5d3409873 h1:sF4/PZR8gVI0RQeP+F8fWFu2+zrF9nCoOrtZaEUTZ38=
 github.com/uppertoe/vps-site-brands v0.4.1-0.20261210105007-64f5d3409873/go.mod h1:BQlYxo7U+L5IGpCO8OqgUQJKrXMLU5GOkQci/DZlvBs=
+github.com/uppertoe/vps-site-brands v0.4.1-0.20261210110701-09abc7fbfa04 h1:+F4+XNc2Auo8TMNVNa6PLNSe6HwmVk8o5b7tmWjqCWw=
+github.com/uppertoe/vps-site-brands v0.4.1-0.20261210110701-09abc7fbfa04/go.mod h1:BQlYxo7U+L5IGpCO8OqgUQJKrXMLU5GOkQci/DZlvBs=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=
 golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
