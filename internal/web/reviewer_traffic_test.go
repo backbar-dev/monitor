@@ -95,7 +95,7 @@ func TestReviewerTrafficNotMeasured(t *testing.T) {
 				s.put("traffic.json", rvTrafficFile(t, rvTrafficOpts{status: status}))
 			}
 			h := s.server()
-			text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/load/")))
+			text := rvTextOf(rvMainOf(rvBody(t, h, "/load/")))
 			if !rvContainsFold(text, "not measured", "not yet collected", "unavailable", "no requests have been read yet") {
 				t.Error("the load page does not say live traffic is missing")
 			}
@@ -129,7 +129,7 @@ func TestReviewerLowVolumeAppIsNotZero(t *testing.T) {
 	s.put("traffic.json", rvTrafficFile(t, rvTrafficOpts{}))
 	h := s.server()
 
-	page := rvMainOf(rvBody(t, h, "/monitor/load/"))
+	page := rvMainOf(rvBody(t, h, "/load/"))
 	if !strings.Contains(rvTextOf(page), "777") {
 		t.Fatal("the load page does not show the website's requests")
 	}
@@ -150,7 +150,7 @@ func TestReviewerLowVolumeAppIsNotZero(t *testing.T) {
 		t.Errorf("the load page shows %q", m)
 	}
 	// The app's own page, if it shows traffic at all, never says zero.
-	svc := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/services/monitor/")))
+	svc := rvTextOf(rvMainOf(rvBody(t, h, "/services/monitor/")))
 	if m := rvZeroFigureRe.FindString(svc); m != "" {
 		t.Errorf("the monitor app page shows %q", m)
 	}

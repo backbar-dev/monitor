@@ -540,7 +540,7 @@ func rvRefused(t *testing.T, h http.Handler, why string) {
 	if ans["data"] != nil {
 		t.Errorf("%s: the snapshot was served", why)
 	}
-	if p := get(h, "/monitor/").Body.String(); !strings.Contains(p, "could not be verified") {
+	if p := get(h, "/").Body.String(); !strings.Contains(p, "could not be verified") {
 		t.Errorf("%s: the overview does not say the evidence could not be verified", why)
 	}
 }

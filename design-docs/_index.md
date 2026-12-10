@@ -10,7 +10,7 @@ weight: 50
 Monitor shows what the shared server measures about itself (memory, CPU,
 load, disk, containers and deployments) and the results of the checks run
 against it, each with the time it was measured and where it came from. It
-serves versioned JSON at `/api/monitor/v1/` and pages at `/monitor/` from the
+serves versioned JSON at `/api/monitor/v1/` and pages at `/` from the
 same model, on its own address (monitor.<domain>), as every app on the
 platform has. The Backbar homepage's live strip reads the API across
 origins; Monitor allows that one site's origin (`SITE_ORIGIN`) and no
@@ -55,6 +55,12 @@ Monitor is public, with no identity.
   API allows the website's origin alone, without credentials.
 - Monitor's dark theme is the default; a reader whose system asks for
   light gets the light palette.
+
+### The owner’s routing decision of 2026-12-10
+
+The overview is served directly at `/`, and page sections such as `/resources/`
+and `/deployments/` sit at the subdomain root. The old `/monitor/` page routes
+are removed without redirects. The versioned JSON API keeps `/api/monitor/v1/`.
 
 ## Connections
 

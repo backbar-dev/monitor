@@ -32,7 +32,7 @@ func TestReviewerOldFailedDrillStaysListed(t *testing.T) {
 	}
 	h := s.server()
 
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/drills/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/drills/")))
 	if !strings.Contains(text, "Drill F, the restore that failed") {
 		t.Fatal("the drills page no longer lists the old failed drill")
 	}
@@ -48,7 +48,7 @@ func TestReviewerOldFailedDrillStaysListed(t *testing.T) {
 	}
 
 	// The timeline merges drill records by date and keeps the failure too.
-	if !strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/monitor/timeline/"))), "Drill F, the restore that failed") {
+	if !strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/timeline/"))), "Drill F, the restore that failed") {
 		t.Error("the timeline does not list the old failed drill")
 	}
 
@@ -102,7 +102,7 @@ func TestReviewerOldFailuresStayOnTheTimeline(t *testing.T) {
 	s.put("timeline.json", rvTimelineFile())
 	h := s.server()
 
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/timeline/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/timeline/")))
 	if !rvContainsFold(text, "rolled back") {
 		t.Error("the timeline does not show the rolled-back deploy")
 	}
@@ -121,7 +121,7 @@ func TestReviewerOldFailuresStayOnTheTimeline(t *testing.T) {
 	}
 
 	// The app's own page lists its rolled-back deploy in its update history.
-	if !rvContainsFold(rvTextOf(rvMainOf(rvBody(t, h, "/monitor/services/website/"))), "rolled back") {
+	if !rvContainsFold(rvTextOf(rvMainOf(rvBody(t, h, "/services/website/"))), "rolled back") {
 		t.Error("the website's page does not list its rolled-back deploy")
 	}
 

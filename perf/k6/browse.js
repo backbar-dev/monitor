@@ -17,7 +17,7 @@ export const options = {
 };
 
 export default function () {
-  const overview = http.get(`${BASE}/monitor/`);
+  const overview = http.get(`${BASE}/`);
   check(overview, { 'overview 200': (r) => r.status === 200 });
   const summary = http.get(`${BASE}/api/monitor/v1/summary`);
   check(summary, { 'summary 200': (r) => r.status === 200 });

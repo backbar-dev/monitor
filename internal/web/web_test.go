@@ -98,18 +98,18 @@ func TestPagesRender(t *testing.T) {
 	h := newServer(t, Site{})
 	suite, run := firstRun(t)
 	for _, c := range []struct{ path, contains string }{
-		{"/monitor/", "Memory available"},
-		{"/monitor/", "Not yet measured"},
-		{"/monitor/", "never adds them into a single score"},
-		{"/monitor/resources/", "Memory available"},
-		{"/monitor/resources/?window=1h", "Each point is one sample"},
-		{"/monitor/services/", "Other containers"},
-		{"/monitor/services/", "Not on this server"},
-		{"/monitor/deployments/", "Rolled back to the previous release"},
-		{"/monitor/assurance/", "Not yet checked"},
-		{"/monitor/assurance/" + suite + "/" + run + "/", "Accepted exception"},
-		{"/monitor/assurance/" + suite + "/" + run + "/?result=fail", "Fail"},
-		{"/monitor/method/", "How the figures are measured"},
+		{"/", "Memory available"},
+		{"/", "Not yet measured"},
+		{"/", "never adds them into a single score"},
+		{"/resources/", "Memory available"},
+		{"/resources/?window=1h", "Each point is one sample"},
+		{"/services/", "Other containers"},
+		{"/services/", "Not on this server"},
+		{"/deployments/", "Rolled back to the previous release"},
+		{"/assurance/", "Not yet checked"},
+		{"/assurance/" + suite + "/" + run + "/", "Accepted exception"},
+		{"/assurance/" + suite + "/" + run + "/?result=fail", "Fail"},
+		{"/method/", "How the figures are measured"},
 		{"/privacy", "holds no information about the people who read it"},
 	} {
 		w := get(h, c.path)
@@ -117,8 +117,19 @@ func TestPagesRender(t *testing.T) {
 			t.Errorf("%s: %d, missing %q", c.path, w.Code, c.contains)
 		}
 	}
-	if w := get(h, "/"); w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/monitor/" {
+	if w := get(h, "/"); w.Code != http.StatusOK || w.Header().Get("Location") != "" {
 		t.Errorf("/ answered %d to %q", w.Code, w.Header().Get("Location"))
+	}
+}
+
+// The overview is an exact root route, not a catch-all for removed or unknown pages.
+func TestRemovedPagePrefix(t *testing.T) {
+	h := newServer(t, Site{})
+	for _, path := range []string{"/monitor", "/monitor/", "/monitor/resources/", "/monitor/services/monitor/", "/not-a-page/"} {
+		w := get(h, path)
+		if w.Code != http.StatusNotFound || w.Header().Get("Location") != "" {
+			t.Errorf("%s answered %d with Location %q", path, w.Code, w.Header().Get("Location"))
+		}
 	}
 }
 
@@ -133,7 +144,7 @@ func TestAPIAndPagesAgree(t *testing.T) {
 		Data evidence.Summary `json:"data"`
 	}
 	json.Unmarshal(get(h, "/api/monitor/v1/summary").Body.Bytes(), &ans)
-	page := get(h, "/monitor/").Body.String()
+	page := get(h, "/").Body.String()
 	want := metricText(ans.Data.MemoryAvailableMiB)
 	if ans.Snapshot.ID == nil || *ans.Snapshot.ID != "2026-12-06T21-45-43Z" || !strings.Contains(page, want) {
 		t.Errorf("snapshot %v; the overview lacks %q", ans.Snapshot.ID, want)
@@ -194,7 +205,7 @@ func TestPublicExposure(t *testing.T) {
 	suite, run := firstRun(t)
 
 	// Nothing accepts a write.
-	for _, path := range []string{"/api/monitor/v1/summary", "/api/monitor/v1/assurance", "/monitor/", "/monitor/assurance/"} {
+	for _, path := range []string{"/api/monitor/v1/summary", "/api/monitor/v1/assurance", "/", "/assurance/"} {
 		for _, m := range []string{"POST", "PUT", "DELETE", "PATCH"} {
 			if w := do(h, m, path, map[string]string{"Origin": origin}); w.Code < 400 {
 				t.Errorf("%s %s answered %d", m, path, w.Code)
@@ -212,8 +223,8 @@ func TestPublicExposure(t *testing.T) {
 		"/api/monitor/v1/assurance/cis-host/" + strings.Repeat("a", 300),
 		"/api/monitor/v1/assurance/gateway/" + run,
 		"/api/monitor/v1/assurance/CIS/" + run,
-		"/monitor/assurance/" + suite + "/not-a-run/",
-		"/monitor/raw/", "/evidence/current/manifest.json", "/api/monitor/v1/raw", "/api/monitor/v2/summary",
+		"/assurance/" + suite + "/not-a-run/",
+		"/raw/", "/evidence/current/manifest.json", "/api/monitor/v1/raw", "/api/monitor/v2/summary",
 	} {
 		if w := get(h, path); w.Code != http.StatusNotFound && w.Code != http.StatusMethodNotAllowed && w.Code != http.StatusMovedPermanently && w.Code != http.StatusTemporaryRedirect {
 			t.Errorf("%s answered %d", path, w.Code)
@@ -233,7 +244,7 @@ func TestPublicExposure(t *testing.T) {
 	// Nothing host-identifying in any answer or page.
 	leak := regexp.MustCompile(`\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|/var/lib|/etc/systemd|/opt/deploy|vm-fixture|example\.invalid`)
 	for _, path := range []string{"/api/monitor/v1/summary", "/api/monitor/v1/services", "/api/monitor/v1/deployments",
-		"/api/monitor/v1/assurance", "/api/monitor/v1/assurance/" + suite + "/" + run, "/monitor/", "/monitor/services/", "/monitor/deployments/"} {
+		"/api/monitor/v1/assurance", "/api/monitor/v1/assurance/" + suite + "/" + run, "/", "/services/", "/deployments/"} {
 		body := get(h, path).Body.String()
 		body = strings.ReplaceAll(body, "help@example.invalid", "")
 		body = strings.ReplaceAll(body, origin, "")
@@ -245,7 +256,7 @@ func TestPublicExposure(t *testing.T) {
 
 func TestStaleAndUnavailable(t *testing.T) {
 	stale := newServer(t, Site{}, opts{now: fixtureGen.Add(10 * time.Minute)})
-	if body := get(stale, "/monitor/").Body.String(); !strings.Contains(body, "These figures are out of date") {
+	if body := get(stale, "/").Body.String(); !strings.Contains(body, "These figures are out of date") {
 		t.Error("a ten-minute-old snapshot is not shown as out of date")
 	}
 	var ans struct {
@@ -261,7 +272,7 @@ func TestStaleAndUnavailable(t *testing.T) {
 	// With no snapshot at all, every page still answers, says so, and shows
 	// no figure; the API answers with data null and is not cached.
 	none := newServer(t, Site{}, opts{dir: t.TempDir()})
-	for _, path := range []string{"/monitor/", "/monitor/resources/", "/monitor/services/", "/monitor/assurance/", "/monitor/deployments/"} {
+	for _, path := range []string{"/", "/resources/", "/services/", "/assurance/", "/deployments/"} {
 		w := get(none, path)
 		if w.Code != 200 || !strings.Contains(w.Body.String(), "Monitor has no evidence to show at the moment") {
 			t.Errorf("%s without evidence: %d", path, w.Code)
@@ -284,7 +295,7 @@ func TestStaleAndUnavailable(t *testing.T) {
 
 func TestHealthBanner(t *testing.T) {
 	banner := "It is not yet approved to hold the sensitive information it is built for"
-	if strings.Contains(get(newServer(t, Site{}), "/monitor/").Body.String(), banner) {
+	if strings.Contains(get(newServer(t, Site{}), "/").Body.String(), banner) {
 		t.Fatal("banner shown on an app that is not a health app")
 	}
 }
@@ -292,7 +303,7 @@ func TestHealthBanner(t *testing.T) {
 // Every URL a page refers to must be served, with the immutable cache.
 func TestAssetURLsResolve(t *testing.T) {
 	h := newServer(t, Site{})
-	page := get(h, "/monitor/").Body.String()
+	page := get(h, "/").Body.String()
 	urls := regexp.MustCompile(`(?:href|src)="(/(?:static|brand)/[^"]+)"`).FindAllStringSubmatch(page, -1)
 	if len(urls) < 6 {
 		t.Fatalf("found only %d asset URLs", len(urls))
@@ -315,7 +326,7 @@ func TestBrokenSnapshotDoesNotBreakPages(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "snapshots", "2026-12-06T21-45-43Z", "manifest.json"), []byte("{}"), 0o644)
 	os.Symlink("snapshots/2026-12-06T21-45-43Z", filepath.Join(dir, "current"))
 	h := newServer(t, Site{}, opts{dir: dir})
-	w := get(h, "/monitor/")
+	w := get(h, "/")
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "could not be verified") {
 		t.Errorf("%d", w.Code)
 	}
@@ -344,7 +355,7 @@ func TestCORSOnlyForTheSite(t *testing.T) {
 		}
 	}
 	// Not on pages, not on a preflight, and not on a write.
-	for _, c := range []struct{ method, path string }{{"GET", "/monitor/"}, {"OPTIONS", "/api/monitor/v1/summary"}, {"POST", "/api/monitor/v1/summary"}} {
+	for _, c := range []struct{ method, path string }{{"GET", "/"}, {"OPTIONS", "/api/monitor/v1/summary"}, {"POST", "/api/monitor/v1/summary"}} {
 		if w := do(h, c.method, c.path, map[string]string{"Origin": siteOrigin, "Access-Control-Request-Method": "GET"}); w.Header().Get("Access-Control-Allow-Origin") != "" {
 			t.Errorf("%s %s got ACAO", c.method, c.path)
 		}
@@ -355,13 +366,13 @@ func TestCORSOnlyForTheSite(t *testing.T) {
 // age and release identifiers, and the pages show them as published.
 func TestBackupsAndReleasesShown(t *testing.T) {
 	h := newServer(t, Site{})
-	page := get(h, "/monitor/").Body.String()
+	page := get(h, "/").Body.String()
 	for _, want := range []string{"Backups", "monitor", "Yes, within 26 h", "No, the limit is 26 h"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the overview lacks %q", want)
 		}
 	}
-	if dep := get(h, "/monitor/deployments/").Body.String(); !strings.Contains(dep, "333333333333") {
+	if dep := get(h, "/deployments/").Body.String(); !strings.Contains(dep, "333333333333") {
 		t.Error("the deployments page does not show the published release")
 	}
 }

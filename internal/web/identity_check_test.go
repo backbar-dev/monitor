@@ -35,7 +35,7 @@ func TestIdentityCheckCell(t *testing.T) {
 			}
 			s.put("services.json", v)
 		}
-		page := rvBody(t, s.server(), "/monitor/services/monitor/")
+		page := rvBody(t, s.server(), "/services/monitor/")
 		m := cell.FindString(page)
 		if m == "" || !strings.Contains(m, c.want) || !strings.Contains(m, `class="`+strings.TrimSuffix(c.class, `"`)) {
 			t.Errorf("mode %v: cell = %q", c.mode, m)

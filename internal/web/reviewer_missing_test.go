@@ -18,7 +18,7 @@ func TestReviewerCostNotRecordedIsNotZero(t *testing.T) {
 		rvCostRecord("cost-2026-11-backup", "2026-11", "backup-storage", "ordinary", "Backup storage N", nil, ""),
 	)
 	h := s.server()
-	page := rvMainOf(rvBody(t, h, "/monitor/costs/"))
+	page := rvMainOf(rvBody(t, h, "/costs/"))
 	text := rvTextOf(page)
 	row := rvAfterUntil(text, "Backup storage N", 120, "Virtual server rental V")
 	if row == "" {
@@ -68,7 +68,7 @@ func TestReviewerNullMeasureIsNotZero(t *testing.T) {
 		}))
 	h := rvNewSnap(t).record(rec).server()
 
-	for _, path := range []string{"/monitor/drills/", "/monitor/records/drill-2026-12-01/"} {
+	for _, path := range []string{"/drills/", "/records/drill-2026-12-01/"} {
 		text := rvTextOf(rvMainOf(rvBody(t, h, path)))
 		restore := rvAfterUntil(text, "Time to restore the data", 160, "Data lost in the drill", "Time to rebuild the server")
 		if restore == "" {
@@ -106,7 +106,7 @@ func TestReviewerRecordWithoutCounts(t *testing.T) {
 		rvSet("reason", "The scanner stopped before it finished."), rvSet("subject", "Host benchmark scan U"))
 	h := rvNewSnap(t).record(rec).server()
 
-	for _, path := range []string{"/monitor/security/", "/monitor/records/cis-host-unknown/"} {
+	for _, path := range []string{"/security/", "/records/cis-host-unknown/"} {
 		text := rvTextOf(rvMainOf(rvBody(t, h, path)))
 		row := rvAfter(text, "Host benchmark scan U", 400)
 		if row == "" {
@@ -137,7 +137,7 @@ func TestReviewerMemoryLimitNotSet(t *testing.T) {
 	rvServicesWithRelease(t, s, rvMonitorPublished)
 	h := s.server()
 
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/services/monitor/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/services/monitor/")))
 	if !strings.Contains(text, "40 MiB") {
 		t.Error("the app page does not show the memory in use")
 	}
@@ -170,7 +170,7 @@ func TestReviewerMemoryLimitNotSet(t *testing.T) {
 func TestReviewerOlderCollectorSaysNotCollected(t *testing.T) {
 	h := rvNewSnap(t).server()
 	rvAccepted(t, h, "a snapshot without the new files")
-	for _, path := range []string{"/monitor/timeline/", "/monitor/costs/", "/monitor/load/", "/monitor/drills/", "/monitor/security/", "/monitor/outside/"} {
+	for _, path := range []string{"/timeline/", "/costs/", "/load/", "/drills/", "/security/", "/outside/"} {
 		text := rvTextOf(rvMainOf(rvBody(t, h, path)))
 		if !rvContainsFold(text, "not recorded", "not yet collected", "not measured", "not yet checked") {
 			t.Errorf("%s does not say its evidence is missing", path)

@@ -29,7 +29,7 @@ func TestReviewerUncategorisedSecurityRecordStaysListed(t *testing.T) {
 	if !rvServed(h) {
 		return
 	}
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/security/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/security/")))
 	for _, s := range []string{"Uncategorised failure Z", "Unknown-category failure Y"} {
 		if !strings.Contains(text, s) {
 			t.Errorf("the security page does not list %q", s)
@@ -48,8 +48,8 @@ func TestReviewerRecordWithoutScopeDoesNotBreakPages(t *testing.T) {
 	if !rvServed(h) {
 		return
 	}
-	for path, subject := range map[string]string{"/monitor/drills/": "Drill without scope", "/monitor/load/": "Bench without scope",
-		"/monitor/outside/": "Outside without scope", "/monitor/": "", "/monitor/timeline/": "Drill without scope"} {
+	for path, subject := range map[string]string{"/drills/": "Drill without scope", "/load/": "Bench without scope",
+		"/outside/": "Outside without scope", "/": "", "/timeline/": "Drill without scope"} {
 		w := get(h, path)
 		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "</html>") {
 			t.Errorf("%s answered %d with a record that has no scope", path, w.Code)
@@ -78,10 +78,10 @@ func TestReviewerPassWithoutFreshnessIsNotGreen(t *testing.T) {
 				return
 			}
 			id := rec["id"].(string)
-			if w := get(h, "/monitor/records/"+id+"/"); w.Code == http.StatusOK && rvSuccessStyled(rvMainOf(w.Body.String())) {
+			if w := get(h, "/records/"+id+"/"); w.Code == http.StatusOK && rvSuccessStyled(rvMainOf(w.Body.String())) {
 				t.Error("the record page shows the success style")
 			}
-			if rvSuccessStyled(rvMainOf(rvBody(t, h, "/monitor/security/"))) {
+			if rvSuccessStyled(rvMainOf(rvBody(t, h, "/security/"))) {
 				t.Error("the security page shows the success style")
 			}
 		})
@@ -101,7 +101,7 @@ func TestReviewerCostLedgerAndDuplicateLines(t *testing.T) {
 	if !rvServed(h) {
 		return
 	}
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/costs/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/costs/")))
 	if strings.Contains(text, "3.90") {
 		t.Error("a line in an unknown ledger is added to the ordinary total")
 	}

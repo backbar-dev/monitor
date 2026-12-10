@@ -6,7 +6,7 @@ Monitor is the component of Backbar that reads and shows evidence, and never dec
 Monitor shows what the shared server measures about itself, and the results
 of the checks run against it, each with the time it was measured and where it
 came from. It runs on its own address (monitor.<domain>) and serves
-versioned JSON at `/api/monitor/v1/` and pages at `/monitor/` from the same
+versioned JSON at `/api/monitor/v1/` and pages at `/` from the same
 model, lets one website read the API from a browser (`SITE_ORIGIN`), reads only the snapshot folder the host's
 collector writes (`backbar-dev/monitor-collector`), and is public with no
 sign-in. `design-docs/` sets out its decisions, its view matrix and its
@@ -18,7 +18,7 @@ To run it locally against the fixture snapshot:
 EVIDENCE_DIR=internal/evidence/testdata/evidence make run
 ```
 
-then open `http://127.0.0.1:8080/monitor/`. To see the evidence pages
+then open `http://127.0.0.1:8080/`. To see the evidence pages
 (an app's page, Backbar at work, What this costs, Can one small server
 cope?, the drills, How the club's data is protected and Checked from
 outside the server) with fixture records of every kind, run with

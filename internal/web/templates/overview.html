@@ -1,12 +1,12 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head">
   <div><p class="bb-eyebrow">Server telemetry</p><h1>Overview</h1><p class="bb-subtitle">Resources, backups and the latest checks.</p></div>
-  <a class="bb-button" href="/monitor/resources/">Resource history{{template "icon-arrow"}}</a>
+  <a class="bb-button" href="/resources/">Resource history{{template "icon-arrow"}}</a>
 </div>
 {{template "freshness" .}}
 {{with .Snap}}{{$s := .Summary}}
 <section aria-labelledby="now">
-  <div class="bb-section-head"><h2 id="now">Latest measurements</h2><a href="/monitor/method/">Sources and definitions</a></div>
+  <div class="bb-section-head"><h2 id="now">Latest measurements</h2><a href="/method/">Sources and definitions</a></div>
   <dl class="facts bb-metrics">
     {{template "fact" (fact "Memory available" "memory" $s.MemoryAvailableMiB (metric $s.MemoryTotalMiB))}}
     {{template "fact" (fact "CPU busy" "cpu" $s.CPUBusyShare "")}}
@@ -27,14 +27,14 @@
 {{end}}
 {{if .Suites}}
 <section class="bb-panel" aria-labelledby="checks">
-  <div class="bb-section-head"><h2 id="checks">Audit results</h2><a href="/monitor/assurance/">All runs{{template "icon-arrow"}}</a></div>
+  <div class="bb-section-head"><h2 id="checks">Audit results</h2><a href="/assurance/">All runs{{template "icon-arrow"}}</a></div>
   <div class="table-wrap bb-table-wrap">
   <table class="table bb-table">
     <thead><tr><th scope="col">Check</th><th scope="col">Freshness</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
     <tbody>
     {{range .Suites}}
     <tr>
-      <th scope="row">{{if .LastSuccess}}<a href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{with .LastSuccess.Counts}}{{if or .Fail .Error}}<span class="bb-row-detail bb-finding">Failed: {{.Fail}} · Errors: {{.Error}}</span>{{end}}{{end}}{{else}}{{.Title}}{{end}}</th>
+      <th scope="row">{{if .LastSuccess}}<a href="/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{with .LastSuccess.Counts}}{{if or .Fail .Error}}<span class="bb-row-detail bb-finding">Failed: {{.Fail}} · Errors: {{.Error}}</span>{{end}}{{end}}{{else}}{{.Title}}{{end}}</th>
       <td>{{template "suite-state" .}}</td>
       {{if .LastSuccess}}{{$c := .LastSuccess.Counts}}
       <td>{{ago .AgeSeconds}}</td>
@@ -47,13 +47,13 @@
     </tbody>
   </table>
   </div>
-  <details class="bb-details"><summary>Result categories and provenance</summary><p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/monitor/assurance/">View each check’s provenance and history.</a></p></details>
+  <details class="bb-details"><summary>Result categories and provenance</summary><p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/assurance/">View each check’s provenance and history.</a></p></details>
 </section>
 {{end}}
 <div class="bb-grid">
 {{with .Snap}}{{$s := .Summary}}
 <section class="bb-panel" aria-labelledby="backups">
-  <div class="bb-section-head"><h2 id="backups">Backups</h2><a href="/monitor/drills/">Recovery drills</a></div>
+  <div class="bb-section-head"><h2 id="backups">Backups</h2><a href="/drills/">Recovery drills</a></div>
   {{if eq $s.BackupsStatus "measured"}}
   <div class="table-wrap bb-table-wrap">
   <table class="table bb-table">
@@ -77,7 +77,7 @@
 </section>
 {{end}}
 <section class="bb-panel" aria-labelledby="outside">
-  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/monitor/outside/">Check history{{template "icon-arrow"}}</a></div>
+  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/outside/">Check history{{template "icon-arrow"}}</a></div>
   {{with .Records}}{{with index . 0}}
   <dl class="bb-meta"><div><dt>Result</dt><dd>{{template "record-state" .}}</dd></div><div><dt>Last reported</dt><dd>{{template "record-when" .}}</dd></div>{{with measureOf .Measures "availability"}}<div><dt>{{.Label}}</dt><dd>{{measure .}}</dd></div>{{end}}</dl>
   {{end}}{{else}}<p class="bb-panel-note">The independent availability checker's history is not recorded yet.</p>{{end}}
@@ -86,11 +86,11 @@
 <section aria-labelledby="more">
   <h2 id="more">Explore the evidence</h2>
   <ul class="bb-links">
-    <li><a href="/monitor/load/">Load tests{{template "icon-arrow"}}</a></li>
-    <li><a href="/monitor/timeline/">Activity history{{template "icon-arrow"}}</a></li>
-    <li><a href="/monitor/security/">Data protection{{template "icon-arrow"}}</a></li>
-    <li><a href="/monitor/drills/">Recovery drills{{template "icon-arrow"}}</a></li>
-    <li><a href="/monitor/costs/">Costs{{template "icon-arrow"}}</a></li>
+    <li><a href="/load/">Load tests{{template "icon-arrow"}}</a></li>
+    <li><a href="/timeline/">Activity history{{template "icon-arrow"}}</a></li>
+    <li><a href="/security/">Data protection{{template "icon-arrow"}}</a></li>
+    <li><a href="/drills/">Recovery drills{{template "icon-arrow"}}</a></li>
+    <li><a href="/costs/">Costs{{template "icon-arrow"}}</a></li>
   </ul>
 </section>
 {{end}}{{end}}

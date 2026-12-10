@@ -28,7 +28,7 @@ func rvCostSnap(t *testing.T) *rvSnap {
 
 func TestReviewerCostTotals(t *testing.T) {
 	h := rvCostSnap(t).server()
-	page := rvMainOf(rvBody(t, h, "/monitor/costs/"))
+	page := rvMainOf(rvBody(t, h, "/costs/"))
 	text := rvTextOf(page)
 
 	// The complete month is totalled (the positive control).
@@ -84,7 +84,7 @@ func TestReviewerCostMonthWithNothingRecorded(t *testing.T) {
 	h := rvNewSnap(t).record(
 		rvCostRecord("cost-2026-08-vps", "2026-08", "vps", "ordinary", "Server rental August", nil, ""),
 	).server()
-	text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/costs/")))
+	text := rvTextOf(rvMainOf(rvBody(t, h, "/costs/")))
 	if !rvContainsFold(text, "not totalled") || !rvContainsFold(text, "not recorded") {
 		t.Error("a month with nothing recorded does not say so")
 	}

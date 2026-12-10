@@ -42,7 +42,7 @@ func rvControlAccepted(t *testing.T) {
 	h := rvNewSnap(t).record(rvEvRecord("cis-host-alpha"),
 		rvCostRecord("cost-2026-11-vps", "2026-11", "vps", "ordinary", "Server rental", 3.10, "USD")).server()
 	rvAccepted(t, h, "the control snapshot")
-	for _, path := range []string{"/api/monitor/v1/records/cis-host-alpha", "/monitor/records/cis-host-alpha/", "/api/monitor/v1/records/cost-2026-11-vps"} {
+	for _, path := range []string{"/api/monitor/v1/records/cis-host-alpha", "/records/cis-host-alpha/", "/api/monitor/v1/records/cost-2026-11-vps"} {
 		if w := get(h, path); w.Code != http.StatusOK {
 			t.Fatalf("control: %s answered %d", path, w.Code)
 		}
@@ -129,12 +129,12 @@ func TestReviewerUnknownFieldsNeverShown(t *testing.T) {
 	}())
 	h := s.server()
 	rvControlAccepted(t)
-	for _, path := range []string{"/monitor/costs/", "/monitor/timeline/", "/monitor/load/", "/monitor/security/"} {
+	for _, path := range []string{"/costs/", "/timeline/", "/load/", "/security/"} {
 		if w := get(h, path); w.Code != http.StatusOK {
 			t.Errorf("%s answered %d", path, w.Code)
 		}
 	}
-	for _, path := range []string{"/monitor/security/", "/monitor/records/cis-host-extra-fields/", "/monitor/costs/", "/monitor/timeline/", "/monitor/load/",
+	for _, path := range []string{"/security/", "/records/cis-host-extra-fields/", "/costs/", "/timeline/", "/load/",
 		"/api/monitor/v1/records?topic=security", "/api/monitor/v1/records/cis-host-extra-fields", "/api/monitor/v1/costs",
 		"/api/monitor/v1/timeline", "/api/monitor/v1/traffic", "/api/monitor/v1/records/cost-2026-11-extra"} {
 		if w := get(h, path); strings.Contains(w.Body.String(), mark) {
@@ -157,19 +157,19 @@ func TestReviewerPathParametersBounded(t *testing.T) {
 		"/api/monitor/v1/records/a%00bcd",
 		"/api/monitor/v1/records/abc%2fdef",
 		"/api/monitor/v1/records/abc.json%00",
-		"/monitor/records/" + long + "/",
-		"/monitor/records/ab/",
-		"/monitor/records/..%2fsummary/",
-		"/monitor/records/UPPER-case/",
+		"/records/" + long + "/",
+		"/records/ab/",
+		"/records/..%2fsummary/",
+		"/records/UPPER-case/",
 		"/api/monitor/v1/services/" + strings.Repeat("a", 300),
 		"/api/monitor/v1/services/..%2f..%2fetc%2fpasswd",
 		"/api/monitor/v1/services/web%2fsite",
-		"/monitor/services/" + strings.Repeat("a", 300) + "/",
-		"/monitor/services/..%2fsummary/",
+		"/services/" + strings.Repeat("a", 300) + "/",
+		"/services/..%2fsummary/",
 	}
 	rvControlAccepted(t)
 	withEvidence := rvNewSnap(t).record(rvEvRecord("cis-host-alpha")).server()
-	for _, path := range []string{"/api/monitor/v1/records/cis-host-alpha", "/monitor/records/cis-host-alpha/", "/monitor/services/monitor/", "/api/monitor/v1/services/monitor"} {
+	for _, path := range []string{"/api/monitor/v1/records/cis-host-alpha", "/records/cis-host-alpha/", "/services/monitor/", "/api/monitor/v1/services/monitor"} {
 		if w := get(withEvidence, path); w.Code != http.StatusOK {
 			t.Errorf("control: %s answered %d", path, w.Code)
 		}
@@ -183,7 +183,7 @@ func TestReviewerPathParametersBounded(t *testing.T) {
 		}
 		// Raw traversal is cleaned by the router into a redirect or a 404,
 		// never served.
-		for _, path := range []string{"/api/monitor/v1/records/../../manifest", "/monitor/records/../../current/manifest.json"} {
+		for _, path := range []string{"/api/monitor/v1/records/../../manifest", "/records/../../current/manifest.json"} {
 			if w := get(h, path); w.Code == http.StatusOK {
 				t.Errorf("%s: %s was served", name, path)
 			}
@@ -191,8 +191,8 @@ func TestReviewerPathParametersBounded(t *testing.T) {
 	}
 	// Ids that match the pattern but name nothing, or name the index file,
 	// are not found.
-	for _, path := range []string{"/api/monitor/v1/records/index", "/monitor/records/index/", "/api/monitor/v1/records/cis-host-nothing",
-		"/monitor/records/cis-host-nothing/", "/api/monitor/v1/services/nosuchapp", "/monitor/services/nosuchapp/"} {
+	for _, path := range []string{"/api/monitor/v1/records/index", "/records/index/", "/api/monitor/v1/records/cis-host-nothing",
+		"/records/cis-host-nothing/", "/api/monitor/v1/services/nosuchapp", "/services/nosuchapp/"} {
 		if w := get(withEvidence, path); w.Code != http.StatusNotFound {
 			t.Errorf("%s answered %d", path, w.Code)
 		}
@@ -224,7 +224,7 @@ func TestReviewerIndexCannotUpgradeOutcome(t *testing.T) {
 	if ans["data"] == nil {
 		return // refused: acceptable
 	}
-	for _, path := range []string{"/monitor/security/", "/monitor/records/cis-host-alpha/"} {
+	for _, path := range []string{"/security/", "/records/cis-host-alpha/"} {
 		page := rvMainOf(rvBody(t, h, path))
 		if rvSuccessStyled(page) {
 			t.Errorf("%s shows a failed record with the success style because the index said pass", path)

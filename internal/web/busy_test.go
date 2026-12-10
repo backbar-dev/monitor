@@ -21,7 +21,7 @@ func TestBusyPageNamesTheAppAndNeedsNoStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := httptest.NewRecorder()
-	srv.busy(w, httptest.NewRequest(http.MethodGet, "/monitor/", nil),
+	srv.busy(w, httptest.NewRequest(http.MethodGet, "/", nil),
 		"Monitor has more requests than it can answer at the moment. Please try again in a few seconds.")
 	body := w.Body.String()
 	if w.Code != http.StatusServiceUnavailable {

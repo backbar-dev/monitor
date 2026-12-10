@@ -67,9 +67,9 @@ var rvAnchorRe = regexp.MustCompile(`(?is)<a\b[^>]*>`)
 
 func TestReviewerUntrustedStringsAreText(t *testing.T) {
 	h := rvHostileSnap(t).server()
-	pages := []string{"/monitor/security/", "/monitor/drills/", "/monitor/outside/", "/monitor/load/", "/monitor/costs/", "/monitor/timeline/",
-		"/monitor/records/hostile-security/", "/monitor/records/hostile-drill/", "/monitor/records/hostile-outside/",
-		"/monitor/records/hostile-bench/", "/monitor/records/hostile-cost/"}
+	pages := []string{"/security/", "/drills/", "/outside/", "/load/", "/costs/", "/timeline/",
+		"/records/hostile-security/", "/records/hostile-drill/", "/records/hostile-outside/",
+		"/records/hostile-bench/", "/records/hostile-cost/"}
 	for _, path := range pages {
 		page := rvBody(t, h, path)
 		for _, raw := range []string{"<script>alert", "<img src=x", `" onmouseover="`, "</table><script>"} {
@@ -106,7 +106,7 @@ func TestReviewerUntrustedStringsAreText(t *testing.T) {
 
 	// On the record page the subject is shown as text, the https link is a
 	// link, and the other links are shown as text a reader can see.
-	page := rvBody(t, h, "/monitor/records/hostile-security/")
+	page := rvBody(t, h, "/records/hostile-security/")
 	text := rvTextOf(rvMainOf(page))
 	if !strings.Contains(text, rvHostileSubject) {
 		t.Error("the record page does not show the subject as text")

@@ -13,20 +13,20 @@ import (
 // from it, and the costs page totals only the complete ledger.
 func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
 	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
-	for _, p := range []string{"/monitor/", "/monitor/services/monitor/", "/monitor/services/website/", "/monitor/timeline/",
-		"/monitor/costs/", "/monitor/load/", "/monitor/drills/", "/monitor/security/", "/monitor/outside/",
-		"/monitor/records/fixture-drill-2026-12-03/", "/api/monitor/v1/costs", "/api/monitor/v1/records?topic=security"} {
+	for _, p := range []string{"/", "/services/monitor/", "/services/website/", "/timeline/",
+		"/costs/", "/load/", "/drills/", "/security/", "/outside/",
+		"/records/fixture-drill-2026-12-03/", "/api/monitor/v1/costs", "/api/monitor/v1/records?topic=security"} {
 		if w := get(h, p); w.Code != 200 {
 			t.Errorf("%s answered %d", p, w.Code)
 		}
 	}
-	costs := rvTextOf(rvMainOf(get(h, "/monitor/costs/").Body.String()))
+	costs := rvTextOf(rvMainOf(get(h, "/costs/").Body.String()))
 	// November's ordinary ledger has a line not recorded, so it is not
 	// totalled; the demonstration ledger has one recorded line in EUR.
 	if !strings.Contains(costs, "Not totalled") || !strings.Contains(costs, "2.13 EUR") {
 		t.Errorf("costs page: %q", costs)
 	}
-	sec := rvTextOf(rvMainOf(get(h, "/monitor/security/").Body.String()))
+	sec := rvTextOf(rvMainOf(get(h, "/security/").Body.String()))
 	for _, c := range categories {
 		if !strings.Contains(sec, c.Title) {
 			t.Errorf("the security page does not list %s", c.Title)
@@ -35,7 +35,7 @@ func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
 	if !strings.Contains(sec, "Passed, but out of date") || !strings.Contains(sec, "A different release") {
 		t.Errorf("the stale and other-release claims are not marked: %q", sec)
 	}
-	drills := rvTextOf(rvMainOf(get(h, "/monitor/drills/").Body.String()))
+	drills := rvTextOf(rvMainOf(get(h, "/drills/").Body.String()))
 	if !strings.Contains(drills, "failed at the restore stage") || !strings.Contains(drills, "Time to recover: Not measured") {
 		t.Errorf("drills page: %q", drills)
 	}
@@ -46,17 +46,17 @@ func TestObservatoryPagesFromTheDemonstrationSnapshot(t *testing.T) {
 // when it was last seen, never "refused".
 func TestObservatoryFixtureTimelineTrafficAndStoppedApp(t *testing.T) {
 	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
-	tl := rvTextOf(rvMainOf(get(h, "/monitor/timeline/").Body.String()))
+	tl := rvTextOf(rvMainOf(get(h, "/timeline/").Body.String()))
 	for _, want := range []string{"Backup", "Failed", "Rolled back to the previous release", "A person retried a host update that had failed."} {
 		if !strings.Contains(tl, want) {
 			t.Errorf("the timeline does not show %q", want)
 		}
 	}
-	load := rvTextOf(rvMainOf(get(h, "/monitor/load/").Body.String()))
+	load := rvTextOf(rvMainOf(get(h, "/load/").Body.String()))
 	if !strings.Contains(load, "All requests") || strings.Contains(load, "Live traffic is not measured yet") {
 		t.Errorf("the load page: %q", load)
 	}
-	gw := rvTextOf(rvMainOf(get(h, "/monitor/services/gateway/").Body.String()))
+	gw := rvTextOf(rvMainOf(get(h, "/services/gateway/").Body.String()))
 	if !strings.Contains(gw, "main container is not running") || !strings.Contains(gw, "Last seen running") || strings.Contains(gw, "not in the expected format") {
 		t.Errorf("the stopped gateway: %q", gw)
 	}
@@ -78,7 +78,7 @@ func TestStoppedAppWithStartTimeIsNotRunning(t *testing.T) {
 		}
 	}
 	s.put("services.json", v)
-	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/services/monitor/")))
+	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/services/monitor/")))
 	if strings.Contains(text, "Running since") || !strings.Contains(text, "Last seen running") {
 		t.Errorf("a stopped app: %q", text)
 	}
@@ -90,7 +90,7 @@ func TestStateCellOfAStoppedApp(t *testing.T) {
 	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
 	cell := regexp.MustCompile(`<div class="(fact[^"]*)"><dt>[^<]*<svg[^>]*>.*?</svg>State</dt>`)
 	for app, want := range map[string]bool{"gateway": true, "monitor": false} {
-		m := cell.FindStringSubmatch(get(h, "/monitor/services/"+app+"/").Body.String())
+		m := cell.FindStringSubmatch(get(h, "/services/"+app+"/").Body.String())
 		if m == nil {
 			t.Fatalf("%s: no State cell", app)
 		}
@@ -107,11 +107,11 @@ func TestStateCellOfAStoppedApp(t *testing.T) {
 // showed no figure.
 func TestOverviewShowsTheAvailabilityFigureOfARealFetcherRecord(t *testing.T) {
 	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
-	overview := rvMainOf(get(h, "/monitor/").Body.String())
+	overview := rvMainOf(get(h, "/").Body.String())
 	if !regexp.MustCompile(`<dt>Share of expected checks answered</dt>\s*<dd>100%</dd>`).MatchString(overview) {
 		t.Errorf("the overview does not show the availability figure: %q", overview)
 	}
-	record := rvTextOf(rvMainOf(get(h, "/monitor/records/fixture-availability-2026-12/").Body.String()))
+	record := rvTextOf(rvMainOf(get(h, "/records/fixture-availability-2026-12/").Body.String()))
 	for _, want := range []string{"The checks are run from one place only: GitHub's hosted runners.",
 		"Checks with status 200 but without the expected text", "Gaps the checker recorded in its history"} {
 		if !strings.Contains(record, want) {
