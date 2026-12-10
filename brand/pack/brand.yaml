@@ -1,0 +1,46 @@
+# Backbar: the platform's own identity, drawn from the theatre monitor, where
+# each colour already means a channel. Screen black ground with CO2 yellow as
+# the brand colour; cyan, green and coral are the saturation, ECG and
+# pressure channels. Instrument Sans for text and JetBrains Mono for figures.
+# For Monitor and the other dashboards Backbar shows.
+#
+# A version 2 pack: it declares choices, and the generator derives every
+# colour in light and in dark. This is Backbar's own identity, not a fictional
+# demonstration. Run go run ./cmd/packgen . after changing it.
+contract: 2
+name: backbar
+organisation: Backbar
+short_name: Backbar
+colour:
+  primary: "#0b1220"
+  highlight: "#f2d14b"
+  accents: ["#4fd1e8", "#5be08a", "#ff7a6b"]
+  neutral: "#2c3c5a"
+  neutral_chroma: 0.008
+  footer: surface-2
+  light_ground: 0.972
+  dark_ground: 0.172
+type:
+  heading: Instrument Sans
+  body: Atkinson Hyperlegible Next
+  figures: "IBM Plex Mono"
+  body_size: 16
+  heading_weight: 700
+  heading_tracking: -0.03
+shape:
+  layer: 10
+  control: 6
+  small: 2
+  border: 1
+density: compact
+motion: productive
+material: paper
+navigation: sidebar
+texture: edge
+states: shapes
+units: si
+dark: true
+# For a static site's header band: plain, pinstripes or dots.
+motif: plain
+section_colours: ["#0b1220", "#4fd1e8", "#5be08a", "#ff7a6b"]
+line_colours: ["#0b1220"]

@@ -23,8 +23,8 @@ then open `http://127.0.0.1:8080/`. To see the evidence pages
 cope?, the drills, How the club's data is protected and Checked from
 outside the server) with fixture records of every kind, run with
 `EVIDENCE_DIR=internal/evidence/testdata/observatory` instead. Every record
-in that folder is a fixture, named `fixture-…`, and describes no real check. The theme is dark unless your
-system asks for light; `TestThemeContrast` checks both themes against WCAG
+in that folder is a fixture, named `fixture-…`, and describes no real check. The theme follows your
+device, light or dark; `TestThemeContrast` checks both themes against WCAG
 2.2 AA.
 
 The app was started from

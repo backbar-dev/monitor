@@ -13,14 +13,9 @@ import (
 // pair of text and background the pages use, and 3:1 for the marks that
 // carry meaning without text (link underlines, the focus ring, chart lines
 // and the freshness tick). The light values come from brand/brand.css's
-// :root block, and the dark values from the dark theme in app.css, laid
-// over the light ones.
+// :root block, and the dark values from its dark block, laid over the light ones.
 func TestThemeContrast(t *testing.T) {
 	brandCSS, err := os.ReadFile("../../brand/brand.css")
-	if err != nil {
-		t.Fatal(err)
-	}
-	appCSS, err := os.ReadFile("static/app.css")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +24,7 @@ func TestThemeContrast(t *testing.T) {
 	for k, v := range light {
 		dark[k] = v
 	}
-	for k, v := range vars(block(string(appCSS), "@media not all and (prefers-color-scheme: light)")) {
+	for k, v := range vars(block(string(brandCSS), "@media (prefers-color-scheme: dark)")) {
 		dark[k] = v
 	}
 	if len(light) < 30 || len(dark) < 30 || dark["ground"] == light["ground"] {
@@ -53,7 +48,7 @@ func TestThemeContrast(t *testing.T) {
 			t.Errorf("dark theme: text %s on %s is %.2f:1, below 4.5:1", p[0], p[1], r)
 		}
 	}
-	if r := ratio(t, dark, "accent-3", "surface"); r < 3 {
+	if r := ratio(t, dark, "accent-1", "surface"); r < 3 {
 		t.Errorf("dark theme: chart line on surface is %.2f:1, below 3:1", r)
 	}
 	for name, theme := range map[string]map[string]string{"light": light, "dark": dark} {

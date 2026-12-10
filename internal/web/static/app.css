@@ -703,56 +703,16 @@ section + section { margin-top: 2.5rem; }
 .chart-line { fill: none; stroke: var(--brand-highlight); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 
 /* ---- Monitor's dark theme ----
-   The brief: dark navy and graphite, restrained cyan and amber signals,
-   tabular numerals, an instrument panel rather than a wall of gauges. Dark
-   is the default; a reader whose system asks for light gets the brand's
-   light palette from brand/brand.css unchanged. The values sit on body, so
-   they win over brand.css's :root values without touching that generated
-   file. TestThemeContrast checks every pair below against WCAG 2.2 AA. */
-@media not all and (prefers-color-scheme: light) {
-  :root { color-scheme: dark; }
-  body {
-    --brand-ground: #14212b;
-    --brand-surface: #1a2a36;
-    --brand-ink: #e6edf2;
-    --brand-muted: #a9b7c2;
-    --brand-rule: #2a3b49;
-    --brand-shadow: #0a1218;
-    --brand-primary: #3fb6c8;
-    --brand-on-primary: #0b1720;
-    --brand-primary-tint: #223442;
-    --brand-highlight: #3fb6c8;
-    --brand-on-highlight: #0b1720;
-    --brand-highlight-tint: #1d3a46;
-    --brand-accent-1: #2a3b49;
-    --brand-on-accent-1: #e6edf2;
-    --brand-accent-1-tint: #1d2d39;
-    --brand-accent-2: #e6edf2;
-    --brand-on-accent-2: #14212b;
-    --brand-accent-2-tint: #2a3b49;
-    --brand-accent-3: #3fb6c8;
-    --brand-on-accent-3: #0b1720;
-    --brand-accent-3-tint: #173943;
-    --brand-success: #3fb6c8;
-    --brand-success-ink: #a6e6ef;
-    --brand-success-tint: #163640;
-    --brand-warning: #e8a93a;
-    --brand-warning-ink: #f6d593;
-    --brand-warning-tint: #3a2d12;
-    --brand-danger: #ef7d70;
-    --brand-on-danger: #1a0a08;
-    --brand-danger-ink: #f8bcb4;
-    --brand-danger-tint: #3d1d1d;
-    --brand-band: #0f1a22;
-    --brand-on-band: #e6edf2;
-    --brand-motif: none;
-    --brand-line: #3fb6c8;
-  }
+   Light and dark are both first-class and follow the reader's device. The
+   colours come from the brand pack through brand/brand.css; only the
+   layout rules that differ in dark sit here. TestThemeContrast checks every
+   pair in both themes against WCAG 2.2 AA. */
+@media (prefers-color-scheme: dark) {
   /* Panels and cards are drawn with graphite rules rather than ink, so the
      page reads as one instrument panel. */
   .card, .fact { border-color: var(--brand-rule); }
   .masthead { background: var(--brand-band); }
-  .chart-line { stroke: var(--brand-accent-3); }
+  .chart-line { stroke: var(--brand-accent-1); }
   .footer { background: var(--brand-band); color: var(--brand-on-band); border-top: 1px solid var(--brand-rule); }
 }
 

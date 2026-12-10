@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"regexp"
 	"strings"
 
 	brands "github.com/uppertoe/vps-site-brands"
@@ -45,11 +46,12 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 		return Output{}, err
 	}
 	var (
-		palette []string
-		lead    = i.Lead
-		pack    brands.Info
-		font    headingFont
-		err     error
+		palette                              []string
+		lead                                 = i.Lead
+		pack                                 brands.Info
+		font                                 headingFont
+		lightGround, darkGround, darkSurface string
+		err                                  error
 	)
 	if i.Pack.Name != "" {
 		pack, err = readPackInfo(packFS)
@@ -67,6 +69,13 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 		if font, err = packHeadingFont(packFS, pack.HeadingFont); err != nil {
 			return Output{}, err
 		}
+		if m, err := packCSS(packFS, false); err == nil && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-ground"]) {
+			lightGround = strings.ToLower(m["brand-ground"])
+		}
+		hexRe := regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+		if m, err := packCSS(packFS, true); err == nil && hexRe.MatchString(m["brand-ground"]) && hexRe.MatchString(m["brand-surface"]) {
+			darkGround, darkSurface = strings.ToLower(m["brand-ground"]), strings.ToLower(m["brand-surface"])
+		}
 	} else {
 		palette, err = ParsePalette(string(i.Palette))
 		if err != nil {
@@ -76,9 +85,24 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 			lead = 1
 		}
 	}
-	th, err := Derive(palette, lead)
+	th, err := DeriveOn(palette, lead, lightGround, darkGround, darkSurface)
 	if err != nil {
 		return Output{}, err
+	}
+	if darkGround != "" {
+		// The pack's own dark main colour, so the current tab and the main
+		// button wear the identity rather than a lightened copy of the
+		// light one.
+		if m, err := packCSS(packFS, true); err == nil && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-accent"]) && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-accent-ink"]) {
+			for k, t := range th.Dark {
+				switch t.Name {
+				case "primary":
+					th.Dark[k].Value = strings.ToLower(m["brand-accent"])
+				case "on-primary":
+					th.Dark[k].Value = strings.ToLower(m["brand-accent-ink"])
+				}
+			}
+		}
 	}
 	dark := i.DarkMode == nil || *i.DarkMode
 	out := Output{Files: map[string][]byte{}, Notes: th.Notes}

@@ -1,0 +1,10 @@
+# Copied by make pack from the release below. Do not edit: run make pack.
+module github.com/uppertoe/vps-site-brands
+version v0.4.1-0.20261210105007-64f5d3409873
+pack backbar
+sum h1:sF4/PZR8gVI0RQeP+F8fWFu2+zrF9nCoOrtZaEUTZ38=
+file brand.css 02909874b4add314ca5a22854cd0e1407e1195393022ab9e6b70594e4d936854
+file brand.yaml 8173af3ea0666b17970187bd8b6f5ac72e450818415e8219db5342ebaf544e6f
+file icon.svg 1b9bb784e2650ceadd165d8b647b6d9fae8266a70604831d4fbd5c7788630227
+file logo-on-band.svg 2e9bcddd443fe0fc0d1d23abb2e191a19c4d53c7beeb5f63682db23fe0765772
+file logo.svg f3d03865329e5a6f668d250883a79461d770d4ad10d167e27e5fa250b0c9d844
