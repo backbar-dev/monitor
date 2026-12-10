@@ -1,8 +1,27 @@
-# Strings awaiting the owner's approval
+# Monitor wording and approval record
 
-Every user-facing string Monitor adds to the Gas template is listed below, with the strings the collector (backbar-dev/monitor-collector) publishes that Monitor shows. All of them are drafts until the owner says yes.
+Every user-facing string Monitor adds to the Gas template is listed below, with the strings the collector (backbar-dev/monitor-collector) publishes that Monitor shows. Each section records its approval; unapproved wording remains a draft.
 
-Status: **draft, not approved.**
+The engineering dashboard wording below was accepted by the owner on 10 December
+2026. Earlier sections retain their own approval records.
+
+## Engineering dashboard, approved 10 December 2026
+
+This section supersedes the wording of the layout, overview and resource
+summaries listed below for the accepted design. The owner requested structured
+engineering displays and accepted the resulting visual design and wording.
+
+| Area | Accepted wording |
+|---|---|
+| Navigation | Server; Evidence; Reference; Availability; Public server evidence; View the JSON API; Measurement method; Skip to content; Contact. |
+| Overview | Server telemetry; Overview; Resources, backups and the latest checks.; Resource history; Latest measurements; Sources and definitions. |
+| Snapshot | Snapshot current; Collected …; the timestamp remains visible. Existing stale and unavailable warnings stay in full. |
+| Metrics | CPU busy; Response time · p95; CPU capacity; Sample interval; Previous collection · CPU; Previous collection · peak memory; Collector cost; Not yet measured; available from the second run. |
+| Measurement details | About these measurements; Every figure is measured on the shared server. Missing values remain explicit. CPU is the busy share of all cores together, so 100% means every core was busy. The collector's own cost is published from its second run onwards. |
+| Audits | Audit results; All runs; Freshness; Failed: … · Errors: …; Result categories and provenance; A current run can contain failing checks.; View each check’s provenance and history. |
+| Availability | External availability; Check history; Result; Last reported. The real measurement's label and value are preserved. |
+| Evidence links | Explore the evidence; Load tests; Activity history; Data protection; Recovery drills; Costs. |
+| Resources | Capacity and utilisation; Memory, CPU, load, swap, disk and containers over time.; Latest; Lowest; Highest; Sampling method. Existing missing-sample and aggregation explanations remain. |
 
 ## `internal/web/templates/layout.html`
 

@@ -1,15 +1,15 @@
 {{define "content"}}{{with .Data}}
-<h1>Assurance</h1>
-<p class="lede">Each check below ran against a named target, at a recorded time. The checks are kept apart, each with its own results, and are never added into a single score.</p>
+<div class="bb-page-head"><div><h1>Assurance</h1>
+<p class="lede">Each check below ran against a named target, at a recorded time. The checks are kept apart, each with its own results, and are never added into a single score.</p></div></div>
 {{template "freshness" .}}
 {{range .Suites}}
-<section class="card suite" aria-labelledby="suite-{{.Suite}}">
-  <div class="suite-head">
+<section class="card suite bb-panel" aria-labelledby="suite-{{.Suite}}">
+  <div class="suite-head bb-panel-head">
     <h2 id="suite-{{.Suite}}">{{.Title}}</h2>
     {{template "suite-state" .}}
   </div>
   {{if .LastSuccess}}
-  <dl class="provenance">
+  <dl class="provenance bb-provenance">
     <div><dt>Checked:</dt><dd>{{targetText .TargetClass}}</dd></div>
     <div><dt>Last completed:</dt><dd>{{whenp .LastSuccess.Completed}} ({{ago .AgeSeconds}})</dd></div>
     {{with .LastAttempt}}<div><dt>Last collected:</dt><dd>{{when .At}}</dd></div>{{end}}
@@ -18,7 +18,7 @@
   {{if .Mismatch}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
   {{if eq .State "stale"}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>This check is expected at least every {{.ExpectedEvery}} seconds, and its last completed run is older than that.</p></div>{{end}}
   {{if .AttemptRefused}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>The newest results for this check were refused when they were collected. {{.LastAttempt.Reason}} The last run that was accepted is shown instead.</p></div>{{end}}
-  <p><a class="button" href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">See every result in this run{{template "icon-arrow"}}</a></p>
+  <p><a class="button bb-button" href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">See every result in this run{{template "icon-arrow"}}</a></p>
   {{if gt (len .Runs) 1}}
   <details class="runs">
     <summary>Earlier runs ({{len .Runs}} in all)</summary>

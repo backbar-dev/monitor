@@ -1,12 +1,12 @@
 {{define "content"}}{{with .Data}}
-<h1>Deployments</h1>
-<p class="lede">This page lists each time a new release went live on the server, with the outcome its deploy recorded.</p>
+<div class="bb-page-head"><div><h1>Deployments</h1>
+<p class="lede">This page lists each time a new release went live on the server, with the outcome its deploy recorded.</p></div></div>
 {{template "freshness" .}}
 {{with .Snap}}{{$d := .Deployments}}
 {{if eq $d.Status "measured"}}
 {{if $d.Deployments}}
-<div class="table-wrap">
-<table class="table">
+<div class="table-wrap bb-table-wrap">
+<table class="table bb-table">
   <thead><tr><th scope="col">Went live</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th><th scope="col">Interruption</th></tr></thead>
   <tbody>
   {{range $d.Deployments}}

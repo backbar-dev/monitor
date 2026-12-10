@@ -107,8 +107,8 @@ func TestStateCellOfAStoppedApp(t *testing.T) {
 // showed no figure.
 func TestOverviewShowsTheAvailabilityFigureOfARealFetcherRecord(t *testing.T) {
 	h := newServer(t, Site{}, opts{dir: filepath.Join("..", "evidence", "testdata", "observatory")})
-	overview := rvTextOf(rvMainOf(get(h, "/monitor/").Body.String()))
-	if !strings.Contains(overview, "Share of expected checks answered: 100%") {
+	overview := rvMainOf(get(h, "/monitor/").Body.String())
+	if !regexp.MustCompile(`<dt>Share of expected checks answered</dt>\s*<dd>100%</dd>`).MatchString(overview) {
 		t.Errorf("the overview does not show the availability figure: %q", overview)
 	}
 	record := rvTextOf(rvMainOf(get(h, "/monitor/records/fixture-availability-2026-12/").Body.String()))

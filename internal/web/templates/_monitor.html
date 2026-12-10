@@ -4,7 +4,7 @@
      reader never takes old figures for current ones. */}}
 {{define "freshness"}}
 {{if eq .Freshness.State "fresh"}}
-<p class="freshness freshness--fresh">{{template "icon-check"}}<span>These figures were collected {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}.</span></p>
+<div class="bb-statusbar"><span>{{template "icon-clock"}}Snapshot current</span><span>Collected {{ago .Freshness.AgeSeconds}}</span><span><time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time></span></div>
 {{else if eq .Freshness.State "stale"}}
 <div class="message message--warning" role="status">{{template "icon-alert"}}<p>These figures are out of date. The collector last published them {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}, and new figures are expected every {{.Snap.Summary.SampleInterval}} seconds. Monitor shows the last figures it has rather than estimates.</p></div>
 {{else}}
@@ -16,9 +16,9 @@
 {{/* One fact in the fixed grid: an icon, a label and a value, with the
      value marked when it is missing. */}}
 {{define "fact"}}
-<div class="fact{{if not .M.OK}} fact--missing{{end}}">
+<div class="fact bb-stat{{if not .M.OK}} fact--missing bb-stat--missing{{end}}">
   <dt>{{template "fact-icon" .Icon}}{{.Label}}</dt>
-  <dd><span class="fact-value">{{metric .M}}</span>{{if .Of}}<span class="fact-of"> of {{.Of}}</span>{{end}}</dd>
+  <dd><span class="fact-value bb-value">{{metric .M}}</span>{{if .Of}}<span class="fact-of bb-unit"> of {{.Of}}</span>{{end}}</dd>
 </div>
 {{end}}
 
@@ -26,7 +26,7 @@
 
 {{/* The six result categories, always in the same cells and order. */}}
 {{define "counts"}}
-<dl class="counts">
+<dl class="counts bb-counts">
 {{range resultsOf}}
   <div class="count count--{{.}}{{if eq (count $.C .) 0}} count--zero{{end}}"><dt>{{result .}}</dt><dd>{{count $.C .}}</dd></div>
 {{end}}
@@ -34,7 +34,7 @@
 {{end}}
 
 {{define "suite-state"}}
-{{if eq .State "current"}}<span class="badge badge--success">Current</span>
+{{if eq .State "current"}}<span class="badge">Current</span>
 {{else if eq .State "stale"}}<span class="badge badge--warning">Out of date</span>
 {{else}}<span class="badge">Not yet checked</span>{{end}}
 {{end}}

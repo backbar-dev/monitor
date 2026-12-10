@@ -1,6 +1,6 @@
 {{define "content"}}
-<h1>How the figures are measured</h1>
-<p class="lede">Monitor reads one folder that a small collector on the server writes. Monitor cannot reach the server's own files, start a check or run a command.</p>
+<div class="bb-page-head"><div><h1>How the figures are measured</h1>
+<p class="lede">Monitor reads one folder that a small collector on the server writes. Monitor cannot reach the server's own files, start a check or run a command.</p></div></div>
 <h2>Collection</h2>
 <p>The collector runs every 30 seconds at the lowest priority. It reads the kernel's memory, CPU and load figures, measures each disk, and reads each container's memory from the kernel's control groups. It never uses the Docker socket. It then reads the results that the server's own scheduled checks have already written. It writes a new snapshot of the figures, and Monitor checks every file in the snapshot against its recorded hash before using it.</p>
 <p>A snapshot counts as current for three collection intervals. After that, every page says the figures are out of date and shows the last ones it has. If the newest snapshot fails its check, Monitor keeps showing the previous one and says so.</p>

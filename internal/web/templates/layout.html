@@ -12,40 +12,52 @@
 <link rel="preload" href="{{brand "fonts/atkinson-hyperlegible-next.woff2"}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{brand "brand.css"}}">
 <link rel="stylesheet" href="{{asset "app.css"}}">
+<link rel="stylesheet" href="{{brand "common.css"}}">
+<link rel="stylesheet" href="{{brand "engineering.css"}}">
 <script src="{{asset "js/app.js"}}" defer></script>
 <script src="{{asset "js/ux.js"}}" defer></script>
 <script src="{{asset "js/vendor/htmx.min.js"}}" defer></script>
 <script src="{{asset "js/vendor/alpine-csp.min.js"}}" defer></script>
 </head>
-<body class="layout{{if .Site.Pack}} layout--pack{{end}}">
+<body class="bb-engineering">
+<a class="bb-skip" href="#main">Skip to content</a>
 {{if .Site.HealthUnattested}}
 <div class="banner" role="alert">This is a prototype. It is not yet approved to hold the sensitive information it is built for, so please do not enter any real details.</div>
 {{end}}
-<header class="masthead">
-  <a class="masthead-name" href="/monitor/"><img src="{{brand "logo.svg"}}" alt="" width="32" height="32"> {{.Site.Title}}</a>
-  <nav class="masthead-nav" aria-label="Main" x-data="menu">
-    <button type="button" class="menu-button" x-on:click="toggle" x-bind:aria-expanded="expanded">{{template "icon-menu"}}Menu</button>
-    <ul class="menu" x-bind:class="menuClass">
-      <li><a href="/monitor/"{{if eq .Path "/monitor/"}} aria-current="page"{{end}}>Overview</a></li>
-      <li><a href="/monitor/resources/"{{if eq .Path "/monitor/resources/"}} aria-current="page"{{end}}>Resources</a></li>
-      <li><a href="/monitor/services/"{{if eq .Path "/monitor/services/"}} aria-current="page"{{end}}>Apps</a></li>
-      <li><a href="/monitor/assurance/"{{if hasPrefix .Path "/monitor/assurance/"}} aria-current="page"{{end}}>Assurance</a></li>
-      <li><a href="/monitor/load/"{{if eq .Path "/monitor/load/"}} aria-current="page"{{end}}>Load</a></li>
-      <li><a href="/monitor/timeline/"{{if eq .Path "/monitor/timeline/"}} aria-current="page"{{end}}>At work</a></li>
-      <li><a href="/monitor/security/"{{if eq .Path "/monitor/security/"}} aria-current="page"{{end}}>Protection</a></li>
-      <li><a href="/monitor/drills/"{{if eq .Path "/monitor/drills/"}} aria-current="page"{{end}}>Drills</a></li>
-      <li><a href="/monitor/costs/"{{if eq .Path "/monitor/costs/"}} aria-current="page"{{end}}>Costs</a></li>
-      <li><a href="/monitor/deployments/"{{if eq .Path "/monitor/deployments/"}} aria-current="page"{{end}}>Deployments</a></li>
-      <li><a href="/monitor/method/"{{if eq .Path "/monitor/method/"}} aria-current="page"{{end}}>Method</a></li>
-    </ul>
+<aside class="bb-rail">
+  <a class="bb-brand" href="/monitor/"><img src="{{brand "logo.svg"}}" alt="" width="28" height="28"><span>{{.Site.Title}}<small>{{.Site.Organisation}}</small></span></a>
+  <nav class="bb-nav" aria-label="Main">
+    <div><p class="bb-nav-label">Server</p><ul>
+      <li><a href="/monitor/"{{if eq .Path "/monitor/"}} aria-current="page"{{end}}>{{template "icon-box"}}Overview</a></li>
+      <li><a href="/monitor/resources/"{{if eq .Path "/monitor/resources/"}} aria-current="page"{{end}}>{{template "icon-cpu"}}Resources</a></li>
+      <li><a href="/monitor/services/"{{if hasPrefix .Path "/monitor/services/"}} aria-current="page"{{end}}>{{template "icon-box"}}Apps</a></li>
+      <li><a href="/monitor/deployments/"{{if eq .Path "/monitor/deployments/"}} aria-current="page"{{end}}>{{template "icon-box"}}Deployments</a></li>
+      <li><a href="/monitor/timeline/"{{if eq .Path "/monitor/timeline/"}} aria-current="page"{{end}}>{{template "icon-clock"}}At work</a></li>
+    </ul></div>
+    <div><p class="bb-nav-label">Evidence</p><ul>
+      <li><a href="/monitor/assurance/"{{if hasPrefix .Path "/monitor/assurance/"}} aria-current="page"{{end}}>{{template "icon-check"}}Assurance</a></li>
+      <li><a href="/monitor/load/"{{if eq .Path "/monitor/load/"}} aria-current="page"{{end}}>{{template "icon-traffic"}}Load</a></li>
+      <li><a href="/monitor/security/"{{if eq .Path "/monitor/security/"}} aria-current="page"{{end}}>{{template "icon-check"}}Protection</a></li>
+      <li><a href="/monitor/drills/"{{if eq .Path "/monitor/drills/"}} aria-current="page"{{end}}>{{template "icon-disk"}}Drills</a></li>
+      <li><a href="/monitor/outside/"{{if eq .Path "/monitor/outside/"}} aria-current="page"{{end}}>{{template "icon-traffic"}}Availability</a></li>
+      <li><a href="/monitor/costs/"{{if eq .Path "/monitor/costs/"}} aria-current="page"{{end}}>{{template "icon-clock"}}Costs</a></li>
+    </ul></div>
+    <div><p class="bb-nav-label">Reference</p><ul>
+      <li><a href="/monitor/method/"{{if eq .Path "/monitor/method/"}} aria-current="page"{{end}}>{{template "icon-info"}}Method</a></li>
+    </ul></div>
   </nav>
+  <div class="bb-rail-foot">Public server evidence<br><a href="/api/monitor/v1/summary">View the JSON API ↗</a></div>
+</aside>
+<header class="bb-topbar bb-topbar--glass">
+  <div class="bb-breadcrumb"><span>{{.Site.Organisation}}</span><span aria-hidden="true">/</span><span>{{.Site.Title}}</span>{{if .Title}}<span aria-hidden="true">/</span><strong>{{.Title}}</strong>{{end}}</div>
+  <a href="/monitor/method/">Measurement method</a>
 </header>
-<main class="page" id="main">
+<main class="bb-page" id="main" tabindex="-1">
 {{template "content" .}}
 </main>
-<footer class="footer">
-  <p>{{.Site.Organisation}}. For help, you can contact <a href="mailto:{{.Site.ContactEmail}}">{{.Site.ContactEmail}}</a>.</p>
-  <p><a href="/monitor/method/">How the figures are measured</a> · <a href="/api/monitor/v1/summary">The evidence as JSON</a> · <a href="/privacy">Privacy</a></p>
+<footer class="bb-footer">
+  <p>{{.Site.Organisation}} · {{.Site.Title}}</p>
+  <p><a href="/monitor/method/">Method</a> · <a href="/api/monitor/v1/summary">JSON API</a> · <a href="mailto:{{.Site.ContactEmail}}">Contact</a> · <a href="/privacy">Privacy</a></p>
 </footer>
 </body>
 </html>{{end}}

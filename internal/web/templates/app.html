@@ -1,25 +1,25 @@
 {{define "content"}}{{with .Data}}
 <p class="crumbs"><a href="/monitor/services/">Apps</a></p>
-{{with .App}}<h1>{{.App.Title}}</h1>{{else}}<h1>App</h1>{{end}}
-<p class="lede">This page shows what the app uses, what it runs, what it declares it may do and the evidence recorded about it.</p>
+<div class="bb-page-head"><div>{{with .App}}<h1>{{.App.Title}}</h1>{{else}}<h1>App</h1>{{end}}
+<p class="lede">This page shows what the app uses, what it runs, what it declares it may do and the evidence recorded about it.</p></div></div>
 {{template "freshness" .}}
 {{with .App}}{{$a := .App}}
 <section aria-labelledby="running">
   <h2 id="running">Running</h2>
-  <dl class="facts">
-    <div class="fact{{if ne $a.Status "running"}} fact--edge{{end}}"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
-    {{if and $a.StartedAt (eq $a.Status "running")}}<div class="fact"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">{{when (deref $a.StartedAt)}}</span></dd></div>
-    {{else if $a.LastSeen}}<div class="fact fact--edge"><dt>{{template "lucide-history"}}Last seen running</dt><dd><span class="fact-value">{{when (deref $a.LastSeen)}}</span></dd></div>
-    {{else}}<div class="fact fact--missing"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value">Not recorded</span></dd></div>{{end}}
+  <dl class="facts bb-metrics">
+    <div class="fact bb-stat{{if ne $a.Status "running"}} fact--edge{{end}}"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value bb-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of bb-unit"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
+    {{if and $a.StartedAt (eq $a.Status "running")}}<div class="fact bb-stat"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value bb-value">{{when (deref $a.StartedAt)}}</span></dd></div>
+    {{else if $a.LastSeen}}<div class="fact bb-stat fact--edge"><dt>{{template "lucide-history"}}Last seen running</dt><dd><span class="fact-value bb-value">{{when (deref $a.LastSeen)}}</span></dd></div>
+    {{else}}<div class="fact bb-stat fact--missing bb-stat--missing"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value bb-value">Not recorded</span></dd></div>{{end}}
     {{if and $a.Limits $a.Limits.MemoryMiB.OK}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
     {{template "fact" (fact "Restarts" "load" $a.Restarts "")}}
     {{template "fact" (fact "Stopped for lack of memory" "alert" $a.OOMKills "")}}
-    <div class="fact{{if not $a.Version.Revision}} fact--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Version</dt><dd><span class="fact-value">{{if $a.Version.Revision}}<code>{{deref $a.Version.Revision}}</code>{{else if eq $a.Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</span>{{if $a.Version.Image}}<span class="fact-of"> image <code>{{deref $a.Version.Image}}</code></span>{{end}}</dd></div>
+    <div class="fact bb-stat{{if not $a.Version.Revision}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Version</dt><dd><span class="fact-value bb-value">{{if $a.Version.Revision}}<code>{{deref $a.Version.Revision}}</code>{{else if eq $a.Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</span>{{if $a.Version.Image}}<span class="fact-of bb-unit"> image <code>{{deref $a.Version.Image}}</code></span>{{end}}</dd></div>
     {{template "identity-check" $a.IdentityCheck}}
     {{with .Backup}}
-    <div class="fact{{if not .AgeHours.OK}} fact--missing{{end}}{{if and .Fresh (not (deref2 .Fresh))}} fact--edge{{end}}"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value">{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{metric .AgeHours}}{{end}}</span><span class="fact-of"> limit {{.LimitHours}} h</span></dd></div>
+    <div class="fact bb-stat{{if not .AgeHours.OK}} fact--missing bb-stat--missing{{end}}{{if and .Fresh (not (deref2 .Fresh))}} fact--edge{{end}}"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value">{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{metric .AgeHours}}{{end}}</span><span class="fact-of bb-unit"> limit {{.LimitHours}} h</span></dd></div>
     {{else}}
-    <div class="fact fact--missing"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value">Not recorded</span></dd></div>
+    <div class="fact bb-stat fact--missing bb-stat--missing"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value">Not recorded</span></dd></div>
     {{end}}
   </dl>
 </section>
@@ -28,14 +28,14 @@
   <h2 id="declared">What the app declares</h2>
   {{with $a.Declaration}}{{if eq .Status "declared"}}
   <p class="hint">The app's image carries this declaration, and the server checks it before the app is deployed.</p>
-  <dl class="facts">
-    <div class="fact"><dt>{{template "lucide-shield-check"}}Data the app holds</dt><dd><span class="fact-value">{{dataClass .DataClass}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-globe"}}Outside services</dt><dd><span class="fact-value">{{if .Outbound}}{{len .Outbound}}{{else}}None{{end}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-mail"}}Sends email</dt><dd><span class="fact-value">{{yesNo .SMTP}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-users"}}Roles</dt><dd><span class="fact-value">{{countText .Roles}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-users"}}Groups it reads</dt><dd><span class="fact-value">{{countText .MemberGroups}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-file-text"}}Pages open to anyone</dt><dd><span class="fact-value">{{countText .PublicPaths}}</span></dd></div>
-    <div class="fact"><dt>{{template "lucide-receipt"}}Signed deliveries accepted</dt><dd><span class="fact-value">{{countText .Webhooks}}</span></dd></div>
+  <dl class="facts bb-metrics">
+    <div class="fact bb-stat"><dt>{{template "lucide-shield-check"}}Data the app holds</dt><dd><span class="fact-value bb-value">{{dataClass .DataClass}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-globe"}}Outside services</dt><dd><span class="fact-value bb-value">{{if .Outbound}}{{len .Outbound}}{{else}}None{{end}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-mail"}}Sends email</dt><dd><span class="fact-value bb-value">{{yesNo .SMTP}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-users"}}Roles</dt><dd><span class="fact-value bb-value">{{countText .Roles}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-users"}}Groups it reads</dt><dd><span class="fact-value bb-value">{{countText .MemberGroups}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-file-text"}}Pages open to anyone</dt><dd><span class="fact-value bb-value">{{countText .PublicPaths}}</span></dd></div>
+    <div class="fact bb-stat"><dt>{{template "lucide-receipt"}}Signed deliveries accepted</dt><dd><span class="fact-value bb-value">{{countText .Webhooks}}</span></dd></div>
   </dl>
   {{if .Outbound}}<p>The app may call these outside services, and the server refuses any other:</p>
   <ul class="links">{{range .Outbound}}<li><code>{{.}}</code></li>{{end}}</ul>
@@ -54,12 +54,12 @@
 <section aria-labelledby="limits">
   <h2 id="limits">Limits</h2>
   {{with $a.Limits}}
-  <dl class="facts">
+  <dl class="facts bb-metrics">
     {{template "fact" (fact "Memory limit" "memory" .MemoryMiB "")}}
     {{template "fact" (fact "Process limit" "cpu" .Pids "")}}
-    <div class="fact{{if not .ReadOnlyRoot}} fact--missing{{else if not (deref2 .ReadOnlyRoot)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Read-only file system</dt><dd><span class="fact-value">{{yesNo .ReadOnlyRoot}}</span></dd></div>
-    <div class="fact{{if not .NoNewPrivileges}} fact--missing{{else if not (deref2 .NoNewPrivileges)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Cannot gain privileges</dt><dd><span class="fact-value">{{yesNo .NoNewPrivileges}}</span></dd></div>
-    <div class="fact{{if not .AllCapabilitiesDropped}} fact--missing{{else if not (deref2 .AllCapabilitiesDropped)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Every capability dropped</dt><dd><span class="fact-value">{{yesNo .AllCapabilitiesDropped}}</span></dd></div>
+    <div class="fact bb-stat{{if not .ReadOnlyRoot}} fact--missing bb-stat--missing{{else if not (deref2 .ReadOnlyRoot)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Read-only file system</dt><dd><span class="fact-value bb-value">{{yesNo .ReadOnlyRoot}}</span></dd></div>
+    <div class="fact bb-stat{{if not .NoNewPrivileges}} fact--missing bb-stat--missing{{else if not (deref2 .NoNewPrivileges)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Cannot gain privileges</dt><dd><span class="fact-value bb-value">{{yesNo .NoNewPrivileges}}</span></dd></div>
+    <div class="fact bb-stat{{if not .AllCapabilitiesDropped}} fact--missing bb-stat--missing{{else if not (deref2 .AllCapabilitiesDropped)}} fact--edge{{end}}"><dt>{{template "lucide-shield-check"}}Every capability dropped</dt><dd><span class="fact-value bb-value">{{yesNo .AllCapabilitiesDropped}}</span></dd></div>
   </dl>
   {{else}}
   <div class="message" role="status">{{template "icon-info"}}<p>The collector that published these figures does not record limits.</p></div>
@@ -69,7 +69,7 @@
 <section aria-labelledby="updates">
   <h2 id="updates">Update history</h2>
   {{with $.Data.Items}}
-  <div class="table-wrap"><table class="table">
+  <div class="table-wrap bb-table-wrap"><table class="table bb-table">
     <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
     <tbody>{{range .}}{{template "timeline-row" .}}{{end}}</tbody>
   </table></div>

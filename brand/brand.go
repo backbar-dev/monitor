@@ -1,8 +1,8 @@
 // Package brand holds the app's branding: names, the palette, fonts, the
 // logo and the icons. The template ships a default palette with every slot
 // filled, so an unbranded app builds and deploys. brand.css is generated
-// from the palette in brand.yaml by make generate; the other files are
-// replaced by hand.
+// from the palette in brand.yaml by make generate. The same command copies
+// common.css and engineering.css from the pinned Label release.
 package brand
 
 import (
@@ -15,7 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed brand.css logo.svg icon.svg icon-32.png icon-180.png fonts
+//go:embed brand.css common.css engineering.css logo.svg icon.svg icon-32.png icon-180.png fonts
 var files embed.FS
 
 //go:embed brand.yaml

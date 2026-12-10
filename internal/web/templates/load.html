@@ -1,16 +1,16 @@
 {{define "content"}}{{with .Data}}
-<h1>Can one small server cope?</h1>
-<p class="lede">Two kinds of evidence answer this, and they are kept apart. Benchmark runs put a measured, synthetic load on an identical disposable server. Live traffic is the real use of the club's own server.</p>
+<div class="bb-page-head"><div><h1>Can one small server cope?</h1>
+<p class="lede">Two kinds of evidence answer this, and they are kept apart. Benchmark runs put a measured, synthetic load on an identical disposable server. Live traffic is the real use of the club's own server.</p></div></div>
 {{template "freshness" .}}
 <section aria-labelledby="bench">
   <h2 id="bench">Benchmark runs on a disposable server</h2>
   <p class="hint">Each run used synthetic members on a disposable server built like the club's, never the club's own server. Each run's record names its request mix, think time, duration and hardware.</p>
   {{if .Records}}
   {{range .Records}}
-  <div class="card">
+  <div class="card bb-panel">
     <p><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a> {{template "record-state" .}}</p>
     <p class="hint">{{template "record-when" .}}. {{if .Scope}}{{envLabel .Scope.Environment}}, {{trafficLabel .Scope.Traffic}}{{else}}Where it ran is not recorded{{end}}.</p>
-    <dl class="facts">{{range .Measures}}<div class="fact{{if not .OK}} fact--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value">{{measure .}}</span></dd></div>{{end}}</dl>
+    <dl class="facts bb-metrics">{{range .Measures}}<div class="fact bb-stat{{if not .OK}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value bb-value">{{measure .}}</span></dd></div>{{end}}</dl>
   </div>
   {{end}}
   {{else}}
@@ -22,8 +22,8 @@
   {{with .Snap}}{{with .Traffic}}
   {{if eq .Status "measured"}}{{with $.Data.TrafficWindow}}
   <p class="hint">Requests through the server's proxy over the last 24 hours, up to {{when .To}}. An app with fewer than {{$.Data.Snap.Traffic.LowVolumeThreshold}} requests in the window is counted with other requests, and a figure from fewer requests than that is not published.</p>
-  <div class="table-wrap">
-  <table class="table">
+  <div class="table-wrap bb-table-wrap">
+  <table class="table bb-table">
     <thead><tr><th scope="col">App</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Per minute</th><th scope="col" class="num">Failed</th><th scope="col" class="num">p50</th><th scope="col" class="num">p95</th><th scope="col" class="num">p99</th></tr></thead>
     <tbody>
     {{range .Apps}}{{template "traffic-row" .}}{{end}}

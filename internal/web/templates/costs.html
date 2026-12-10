@@ -1,6 +1,6 @@
 {{define "content"}}{{with .Data}}
-<h1>What this costs</h1>
-<p class="lede">Each line comes from billing data, a spend ledger or a published price, as its source says. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.</p>
+<div class="bb-page-head"><div><h1>What this costs</h1>
+<p class="lede">Each line comes from billing data, a spend ledger or a published price, as its source says. The ordinary cost of running the club is kept apart from the extra cost of testing it in public, so the testing never makes an ordinary installation look dearer than it is.</p></div></div>
 {{template "freshness" .}}
 {{if .Months}}
 {{range .Months}}
@@ -18,8 +18,8 @@
 
 {{define "cost-ledger"}}
 <h3>{{if eq .Ledger "ordinary"}}Running the club{{else}}Testing the demonstration in public{{end}}</h3>
-<div class="table-wrap">
-<table class="table">
+<div class="table-wrap bb-table-wrap">
+<table class="table bb-table">
   <thead><tr><th scope="col">Line</th><th scope="col" class="num">Amount</th><th scope="col">Source</th></tr></thead>
   <tbody>
   {{range .Lines}}
