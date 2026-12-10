@@ -131,6 +131,12 @@ var roleNames = []string{"the main colour", "the highlight", "accent 1", "accent
 // (1 to 5) names the colour that leads; the others follow in palette order,
 // so apps sharing a palette can each lead with a different colour.
 func Derive(palette []string, lead int) (Theme, error) {
+	return DeriveOn(palette, lead, "", "", "", false)
+}
+
+// DeriveOn is Derive with a pack that supplies signal tokens (packSignals), which carry the thin marks, so the highlight stays a fill; and with a light page colour of the pack's own, as #rrggbb.
+// An empty ground keeps the default white page. Cards stay white.
+func DeriveOn(palette []string, lead int, pageHex, darkPageHex, darkCardHex string, packSignals bool) (Theme, error) {
 	if len(palette) != 5 {
 		return Theme{}, fmt.Errorf("the palette needs five colours, not %d", len(palette))
 	}
@@ -143,6 +149,10 @@ func Derive(palette []string, lead int) (Theme, error) {
 		p := (lead - 1 + i) % 5
 		raw[i] = parseHex(palette[p][1:])
 		pos[i] = p + 1
+	}
+	lightGround := white
+	if pageHex != "" {
+		lightGround = parseHex(pageHex[1:])
 	}
 	var th Theme
 	note := func(format string, a ...any) { th.Notes = append(th.Notes, fmt.Sprintf(format, a...)) }
@@ -175,6 +185,18 @@ func Derive(palette []string, lead int) (Theme, error) {
 		if b != raw[i] {
 			note("Colour %d (%s), %s, is darkened to %s in light mode so that text on it reaches 4.5:1.", pos[i], raw[i].hex(), roleNames[i], b.hex())
 		}
+		if i == 1 && !packSignals {
+			// The highlight also draws link underlines, the current tab and
+			// the focus ring, so on the light page it must reach 3:1.
+			h := b
+			for n := 0; n < 40 && (contrast(h, lightGround) < minFill || math.Max(contrast(h, white), contrast(h, ink)) < MinText); n++ {
+				h = h.mix(black, 0.06)
+			}
+			if h != b {
+				note("Colour %d (%s), %s, is darkened to %s in light mode so that its underlines and rings reach 3:1 on the page.", pos[i], b.hex(), roleNames[i], h.hex())
+			}
+			b = h
+		}
 		return b
 	}
 	tint := func(c rgb) rgb { return c.mix(white, 0.88) }
@@ -205,9 +227,9 @@ func Derive(palette []string, lead int) (Theme, error) {
 	for i := range 5 {
 		tints[i] = tint(raw[i])
 	}
-	muted := readable(ink, white, 0.22, tints[0])
+	muted := readable(ink, white, 0.22, tints[0], lightGround)
 	th.Light = []Token{
-		{"ground", white.hex()},
+		{"ground", lightGround.hex()},
 		{"surface", white.hex()},
 		{"ink", ink.hex()},
 		{"muted", muted.hex()},
@@ -235,6 +257,12 @@ func Derive(palette []string, lead int) (Theme, error) {
 	// and its text reaches 4.5:1.
 	ground := ink.mix(black, 0.6)
 	surface := ground.mix(white, 0.07)
+	if darkPageHex != "" {
+		ground = parseHex(darkPageHex[1:])
+	}
+	if darkCardHex != "" {
+		surface = parseHex(darkCardHex[1:])
+	}
 	text := raw[0].mix(white, 0.92)
 	donor := func(bg rgb) rgb {
 		if contrast(bg, ground) >= contrast(bg, white) {

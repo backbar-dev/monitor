@@ -13,14 +13,9 @@ import (
 // pair of text and background the pages use, and 3:1 for the marks that
 // carry meaning without text (link underlines, the focus ring, chart lines
 // and the freshness tick). The light values come from brand/brand.css's
-// :root block, and the dark values from the dark theme in app.css, laid
-// over the light ones.
+// :root block, and the dark values from its dark block, laid over the light ones.
 func TestThemeContrast(t *testing.T) {
 	brandCSS, err := os.ReadFile("../../brand/brand.css")
-	if err != nil {
-		t.Fatal(err)
-	}
-	appCSS, err := os.ReadFile("static/app.css")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +24,7 @@ func TestThemeContrast(t *testing.T) {
 	for k, v := range light {
 		dark[k] = v
 	}
-	for k, v := range vars(block(string(appCSS), "@media not all and (prefers-color-scheme: light)")) {
+	for k, v := range vars(block(string(brandCSS), "@media (prefers-color-scheme: dark)")) {
 		dark[k] = v
 	}
 	if len(light) < 30 || len(dark) < 30 || dark["ground"] == light["ground"] {
@@ -44,17 +39,15 @@ func TestThemeContrast(t *testing.T) {
 		{"success-ink", "success-tint"}, {"warning-ink", "warning-tint"}, {"danger-ink", "danger-tint"},
 	}
 	marks := [][2]string{
-		{"highlight", "ground"}, {"highlight", "surface"}, // link underlines, the current tab, light chart lines
+		{"signal-highlight", "ground"}, {"signal-highlight", "surface"}, // link underlines, the focus ring, the current tab
+		{"signal-accent-1", "ground"}, {"signal-accent-1", "surface"}, // chart lines
 		{"success", "ground"}, // the freshness tick
 	}
-	// Dark only: the masthead sits on the band, and chart lines are cyan.
+	// Dark only: the masthead sits on the band.
 	for _, p := range [][2]string{{"ink", "band"}} {
 		if r := ratio(t, dark, p[0], p[1]); r < 4.5 {
 			t.Errorf("dark theme: text %s on %s is %.2f:1, below 4.5:1", p[0], p[1], r)
 		}
-	}
-	if r := ratio(t, dark, "accent-3", "surface"); r < 3 {
-		t.Errorf("dark theme: chart line on surface is %.2f:1, below 3:1", r)
 	}
 	for name, theme := range map[string]map[string]string{"light": light, "dark": dark} {
 		for _, p := range text {
@@ -63,6 +56,11 @@ func TestThemeContrast(t *testing.T) {
 			}
 		}
 		for _, p := range marks {
+			// A pack without signal tokens has the fill itself drawn as the
+			// mark, as the generator keeps it at 3:1.
+			if _, ok := theme[p[0]]; !ok {
+				p[0] = map[string]string{"signal-highlight": "highlight", "signal-accent-1": "highlight"}[p[0]]
+			}
 			if r := ratio(t, theme, p[0], p[1]); r < 3 {
 				t.Errorf("%s theme: mark %s on %s is %.2f:1, below 3:1", name, p[0], p[1], r)
 			}

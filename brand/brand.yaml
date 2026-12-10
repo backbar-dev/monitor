@@ -12,9 +12,9 @@ contact_email: maintainers@example.invalid
 # not used. Leave name empty to use the app's own palette. Run make pack and
 # then make generate after changing it.
 pack:
-  name: ""
+  name: backbar
   module: github.com/uppertoe/vps-site-brands
-  version: v0.2.0
+  version: v0.5.0
 
 # The app's five colours: paste a Coolors link (https://coolors.co), or give
 # five hex values in quotes, on one line or as a list:

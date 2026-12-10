@@ -10,7 +10,7 @@
   <div class="card bb-panel">
     <p><a href="/records/{{.ID}}/">{{.Subject}}</a> {{template "record-state" .}}</p>
     <p class="hint">{{template "record-when" .}}. {{if .Scope}}{{envLabel .Scope.Environment}}, {{trafficLabel .Scope.Traffic}}{{else}}Where it ran is not recorded{{end}}.</p>
-    <dl class="facts bb-metrics">{{range .Measures}}<div class="fact bb-stat{{if not .OK}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value bb-value">{{measure .}}</span></dd></div>{{end}}</dl>
+    <dl class="facts bb-metrics">{{range .Measures}}<div class="fact bb-stat{{if not .OK}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-timer"}}{{.Label}}</dt><dd><span class="fact-value bb-value metric-figure">{{measure .}}</span></dd></div>{{end}}</dl>
   </div>
   {{end}}
   {{else}}

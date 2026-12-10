@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"regexp"
 	"strings"
 
 	brands "github.com/uppertoe/vps-site-brands"
@@ -45,11 +46,12 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 		return Output{}, err
 	}
 	var (
-		palette []string
-		lead    = i.Lead
-		pack    brands.Info
-		font    headingFont
-		err     error
+		palette                              []string
+		lead                                 = i.Lead
+		pack                                 brands.Info
+		font                                 headingFont
+		lightGround, darkGround, darkSurface string
+		err                                  error
 	)
 	if i.Pack.Name != "" {
 		pack, err = readPackInfo(packFS)
@@ -67,6 +69,13 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 		if font, err = packHeadingFont(packFS, pack.HeadingFont); err != nil {
 			return Output{}, err
 		}
+		if m, err := packCSS(packFS, false); err == nil && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-ground"]) {
+			lightGround = strings.ToLower(m["brand-ground"])
+		}
+		hexRe := regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+		if m, err := packCSS(packFS, true); err == nil && hexRe.MatchString(m["brand-ground"]) && hexRe.MatchString(m["brand-surface"]) {
+			darkGround, darkSurface = strings.ToLower(m["brand-ground"]), strings.ToLower(m["brand-surface"])
+		}
 	} else {
 		palette, err = ParsePalette(string(i.Palette))
 		if err != nil {
@@ -76,12 +85,70 @@ func GenerateFrom(brandYAML []byte, packFS fs.FS) (Output, error) {
 			lead = 1
 		}
 	}
-	th, err := Derive(palette, lead)
+	var signals [2]map[string]string // light, dark: the pack's signal tokens, if it has them
+	if i.Pack.Name != "" {
+		for k, dark := range []bool{false, true} {
+			if m, err := packCSS(packFS, dark); err == nil && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-signal-highlight"]) {
+				signals[k] = m
+			}
+		}
+	}
+	th, err := DeriveOn(palette, lead, lightGround, darkGround, darkSurface, signals[0] != nil)
 	if err != nil {
 		return Output{}, err
 	}
+	// A pack's signal tokens colour thin marks only: chart lines, the focus
+	// ring, the current tab and small state shapes. The app's own derivation
+	// keeps the large fills, and the focus ring takes the highlight's signal.
+	for k, m := range signals {
+		if m == nil {
+			continue
+		}
+		set := &th.Light
+		if k == 1 {
+			set = &th.Dark
+		}
+		for _, n := range []string{"highlight", "accent-1", "accent-2", "accent-3"} {
+			if v := strings.ToLower(m["brand-signal-"+n]); regexp.MustCompile(`^#[0-9a-f]{6}$`).MatchString(v) {
+				*set = append(*set, Token{"signal-" + n, v})
+			}
+		}
+		*set = append(*set, Token{"focus", strings.ToLower(m["brand-signal-highlight"])})
+	}
+	if darkGround != "" {
+		// The pack's own dark main colour, so the current tab and the main
+		// button wear the identity rather than a lightened copy of the
+		// light one.
+		if m, err := packCSS(packFS, true); err == nil && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-accent"]) && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(m["brand-accent-ink"]) {
+			kept := th.Notes[:0:0]
+			for _, n := range th.Notes {
+				if !strings.Contains(n, "the main colour, is lightened") {
+					kept = append(kept, n)
+				}
+			}
+			th.Notes = kept
+			for k, t := range th.Dark {
+				switch t.Name {
+				case "primary":
+					th.Dark[k].Value = strings.ToLower(m["brand-accent"])
+				case "on-primary":
+					th.Dark[k].Value = strings.ToLower(m["brand-accent-ink"])
+				}
+			}
+		}
+	}
 	dark := i.DarkMode == nil || *i.DarkMode
 	out := Output{Files: map[string][]byte{}, Notes: th.Notes}
+	if i.Pack.Name != "" {
+		// The app's mark and icon are the pack's, so that the two cannot
+		// drift: mark.svg when the pack has one, and its icon.svg.
+		if b, err := fs.ReadFile(packFS, "mark.svg"); err == nil {
+			out.Files["logo.svg"] = b
+		}
+		if b, err := fs.ReadFile(packFS, "icon.svg"); err == nil {
+			out.Files["icon.svg"] = b
+		}
+	}
 
 	var b bytes.Buffer
 	b.WriteString("/* Generated from brand.yaml by make generate. Change brand.yaml, not this\n   file: CI fails when the two disagree.\n\n")
