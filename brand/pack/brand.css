@@ -58,9 +58,8 @@
 @import url("../fonts/fonts.css");
 
 :root {
-  --brand-font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --brand-font-heading: "Instrument Sans", var(--brand-font-body);
-  --brand-font-figures: "JetBrains Mono", ui-monospace, monospace;
+  --brand-font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --brand-font-heading: "Figtree", var(--brand-font-body);
   --brand-ground: #f4f6f9;
   --brand-surface: #ffffff;
   --brand-surface-2: #eff4fc;

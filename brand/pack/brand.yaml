@@ -1,7 +1,7 @@
 # Backbar: the platform's own identity, drawn from the theatre monitor, where
 # each colour already means a channel. Screen black ground with CO2 yellow as
 # the brand colour; cyan, green and coral are the saturation, ECG and
-# pressure channels. Instrument Sans for text and JetBrains Mono for figures.
+# pressure channels. Figtree for headings and tabular figures, Atkinson Hyperlegible Next for body text.
 # For Monitor and the other dashboards Backbar shows. Light and dark are both
 # first-class. mark.svg is the mark alone (navy on light, yellow when the
 # device is dark); logo-dark.svg is the logo for a dark ground.
@@ -42,9 +42,9 @@ colour:
     signal_accent_2_dark: "#5be08a"
     signal_accent_3_dark: "#ff7a6b"
 type:
-  heading: Instrument Sans
-  body: Instrument Sans
-  figures: "JetBrains Mono"
+  heading: Figtree
+  body: Atkinson Hyperlegible Next
+  figures: ""
   body_size: 16
   heading_weight: 700
   heading_tracking: -0.03

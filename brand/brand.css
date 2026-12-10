@@ -2,7 +2,7 @@
    file: CI fails when the two disagree.
 
    Pack: backbar (Backbar),
-   from github.com/uppertoe/vps-site-brands v0.4.1-0.20261210110701-09abc7fbfa04. The pack sets the palette,
+   from github.com/uppertoe/vps-site-brands v0.4.1-0.20261210123142-253ba399b1d3. The pack sets the palette,
    the heading font and the header band; brand.yaml's palette and lead are
    not used.
    Palette: #0b1220 #f2d14b #4fd1e8 #5be08a #eff4fc. Lead colour: 1.
@@ -10,8 +10,8 @@
 */
 
 @font-face {
-  font-family: "Instrument Sans";
-  src: url("/brand/fonts/pack/InstrumentSans-Variable.woff2?v=__ASSET_V__") format("woff2");
+  font-family: "Figtree";
+  src: url("/brand/fonts/pack/Figtree-Variable.woff2?v=__ASSET_V__") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -25,7 +25,7 @@
 :root {
   color-scheme: light dark;
   --brand-font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --brand-font-heading: "Instrument Sans", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --brand-font-heading: "Figtree", "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --brand-ground: #f4f6f9;
   --brand-surface: #ffffff;
   --brand-ink: #0b1220;

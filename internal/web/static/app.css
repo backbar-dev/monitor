@@ -728,3 +728,23 @@ section + section { margin-top: 2.5rem; }
 .links li + li { margin-top: 0.25rem; }
 .excerpt { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.75rem 1rem; border: 1px solid var(--brand-rule); border-radius: 6px; background: var(--brand-surface); }
 .fact code { font-size: 0.95em; overflow-wrap: anywhere; }
+
+/* The shared engineering layout supplies the grid and spacing. Use the
+   pack's heading and figures faces for titles and measured values. */
+body.bb-engineering :is(h1, h2, h3),
+body.bb-engineering .bb-brand > span {
+  font-family: var(--brand-font-heading);
+}
+body.bb-engineering .bb-brand small,
+body.bb-engineering pre.excerpt {
+  font-family: var(--brand-font-body);
+}
+body.bb-engineering :is(.bb-nav-label, .bb-eyebrow) {
+  text-transform: none;
+  letter-spacing: normal;
+}
+body.bb-engineering .bb-stat:not(.bb-stat--missing) .metric-figure,
+body.bb-engineering :is(td.num, .bb-counts dd, .bb-chart .bb-meta dd, time, code) {
+  font-family: var(--brand-font-figures, var(--brand-font-heading));
+  font-variant-numeric: tabular-nums;
+}
