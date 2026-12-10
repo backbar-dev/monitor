@@ -52,6 +52,8 @@ Every form works without JavaScript: give it `method` and `action` as well as
 
 ## Layout
 
-Pages are a single column, readable at phone width. The masthead menu folds
-behind a Menu button below 640 pixels. Check a new page at 390 pixels wide;
-the browser check fails on any page that scrolls sideways.
+Monitor uses a sidebar on wide screens and a horizontally scrolling navigation
+row on narrow screens. Panels become a single column at phone width. Check a new page at
+390 pixels wide; the browser check fails on any page that scrolls sideways.
+Tables may scroll within their own container. See `docs/DESIGN.md` for the
+shared Label layout and review guidance.

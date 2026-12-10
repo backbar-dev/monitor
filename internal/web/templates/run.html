@@ -1,14 +1,14 @@
 {{define "content"}}{{with .Data}}
 {{if .Run}}{{$r := .Run}}
 <p><a href="/monitor/assurance/">Back to every check</a></p>
-<h1>{{$.Title}}</h1>
-<p class="lede">This run's results are published exactly as the collector recorded them. The run never changes once published, and its address stays the same.</p>
+<div class="bb-page-head"><div><h1>{{$.Title}}</h1>
+<p class="lede">This run's results are published exactly as the collector recorded them. The run never changes once published, and its address stays the same.</p></div></div>
 {{template "freshness" .}}
 {{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
 {{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
 <section aria-labelledby="provenance">
 <h2 id="provenance">Where the results come from</h2>
-<dl class="provenance">
+<dl class="provenance bb-provenance">
   <div><dt>Run:</dt><dd><code>{{$r.RunID}}</code></dd></div>
   <div><dt>Checked:</dt><dd>{{targetText $r.TargetClass}}</dd></div>
   <div><dt>Tool:</dt><dd>{{$r.Tool.Name}}{{if $r.Tool.Version}} {{deref $r.Tool.Version}}{{end}}</dd></div>
@@ -26,12 +26,12 @@
 <h2 id="results">Results</h2>
 {{template "counts" (countsOf $r.Counts)}}
 {{with $r.Score}}<p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>{{end}}
-<ul class="tabs" aria-label="Show results">
+<ul class="tabs bb-tabs" aria-label="Show results">
   <li><a href="?"{{if eq $.Data.Filter ""}} aria-current="page"{{end}}>Every result</a></li>
   {{range resultsOf}}{{if gt (count $r.Counts .) 0}}<li><a href="?result={{.}}"{{if eq $.Data.Filter .}} aria-current="page"{{end}}>{{result .}} ({{count $r.Counts .}})</a></li>{{end}}{{end}}
 </ul>
-<div class="table-wrap">
-<table class="table">
+<div class="table-wrap bb-table-wrap">
+<table class="table bb-table">
   <thead><tr><th scope="col">Rule or check</th><th scope="col">Result</th><th scope="col">Why it is accepted</th></tr></thead>
   <tbody>
   {{range .Rows}}

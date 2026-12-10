@@ -7,8 +7,8 @@
 
 {{define "record-table"}}
 {{if .}}
-<div class="table-wrap">
-<table class="table">
+<div class="table-wrap bb-table-wrap">
+<table class="table bb-table">
   <thead><tr><th scope="col">Claim</th><th scope="col">Outcome</th><th scope="col">Results</th><th scope="col">Observed</th><th scope="col">Where</th><th scope="col">Release</th></tr></thead>
   <tbody>
   {{range .}}
@@ -55,9 +55,9 @@
      enforce is a pass; warn and off are failing cells, and an app that has
      not reported its mode is a missing cell, never a pass. */}}
 {{define "identity-check"}}
-{{if and . (eq .Mode "enforce")}}<div class="fact"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Enforced</span></dd></div>
-{{else if and . (eq .Mode "warn")}}<div class="fact fact--edge"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Warns only</span><span class="fact-of"> The app logs an unsigned identity but still accepts it.</span></dd></div>
-{{else if and . (eq .Mode "off")}}<div class="fact fact--edge"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Off</span><span class="fact-of"> The app does not check the sign-in service's signature.</span></dd></div>
-{{else}}<div class="fact fact--missing"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value">Not reported</span></dd></div>
+{{if and . (eq .Mode "enforce")}}<div class="fact bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Enforced</span></dd></div>
+{{else if and . (eq .Mode "warn")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Warns only</span><span class="fact-of bb-unit"> The app logs an unsigned identity but still accepts it.</span></dd></div>
+{{else if and . (eq .Mode "off")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Off</span><span class="fact-of bb-unit"> The app does not check the sign-in service's signature.</span></dd></div>
+{{else}}<div class="fact fact--missing bb-stat bb-stat--missing"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Not reported</span></dd></div>
 {{end}}
 {{end}}

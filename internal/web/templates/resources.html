@@ -1,23 +1,22 @@
 {{define "content"}}{{with .Data}}
-<h1>Resources</h1>
-<p class="lede">These charts show the server's memory, CPU, load, swap, disk and containers over time, from the collector's own samples.</p>
+<div class="bb-page-head"><div><p class="bb-eyebrow">Capacity and utilisation</p><h1>Resources</h1><p class="bb-subtitle">Memory, CPU, load, swap, disk and containers over time.</p></div></div>
 {{template "freshness" .}}
-<ul class="tabs" aria-label="Time window">
+<ul class="tabs bb-tabs" aria-label="Time window">
   <li><a href="?window=1h"{{if eq .Window "1h"}} aria-current="page"{{end}}>Last hour</a></li>
   <li><a href="?window=24h"{{if eq .Window "24h"}} aria-current="page"{{end}}>Last day</a></li>
   <li><a href="?window=7d"{{if eq .Window "7d"}} aria-current="page"{{end}}>Last week</a></li>
 </ul>
 {{if .Snap}}
 {{if .Charts}}
-<div class="charts">
+<div class="charts bb-chart-grid">
 {{range .Charts}}
-<figure class="card chart">
+<figure class="card chart bb-panel bb-chart">
   <figcaption>
-    <h2 class="chart-title">{{.Label}}</h2>
+    <h2 class="chart-title bb-chart-title">{{.Label}}</h2>
     {{if .Lines}}
-    <p class="chart-figures">Latest {{.Latest}}. Lowest {{.Min}}, highest {{.Max}}.</p>
+    <dl class="bb-meta"><div><dt>Latest</dt><dd>{{.Latest}}</dd></div><div><dt>Lowest</dt><dd>{{.Min}}</dd></div><div><dt>Highest</dt><dd>{{.Max}}</dd></div></dl>
     {{else}}
-    <p class="chart-figures">No sample in this window has a value.</p>
+    <p class="chart-figures bb-chart-empty">No sample in this window has a value.</p>
     {{end}}
   </figcaption>
   {{if .Lines}}
@@ -25,7 +24,9 @@
     <line class="chart-axis" x1="0" y1="120" x2="600" y2="120"/>
     {{range .Lines}}<polyline class="chart-line" points="{{.}}"/>{{end}}
   </svg>
-  <p class="hint">{{.From}} to {{.To}}. {{if eq .Aggregation "mean"}}Each point is the mean of the samples taken {{.StepText}}.{{else}}Each point is one sample, taken {{.StepText}}.{{end}}{{if .Missing}} {{.Missing}} of {{.Points}} points have no sample, and are left as gaps.{{end}}</p>
+  <p class="bb-panel-note">{{.From}} → {{.To}}</p>
+  {{if .Missing}}<p class="bb-panel-note">{{.Missing}} of {{.Points}} points have no sample, and are left as gaps.</p>{{end}}
+  <details class="bb-details"><summary>Sampling method</summary><p>{{if eq .Aggregation "mean"}}Each point is the mean of the samples taken {{.StepText}}.{{else}}Each point is one sample, taken {{.StepText}}.{{end}}</p></details>
   {{end}}
 </figure>
 {{end}}

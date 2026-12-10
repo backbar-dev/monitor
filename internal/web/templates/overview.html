@@ -1,34 +1,62 @@
 {{define "content"}}{{with .Data}}
-<div class="page-head">
-  <div>
-    <h1>The server, as measured</h1>
-    <p class="lede">Every figure on these pages was measured on the shared server itself, and each one shows when it was measured. A figure that nothing measures yet is shown as not yet measured, never as an estimate.</p>
-  </div>
+<div class="bb-page-head">
+  <div><p class="bb-eyebrow">Server telemetry</p><h1>Overview</h1><p class="bb-subtitle">Resources, backups and the latest checks.</p></div>
+  <a class="bb-button" href="/monitor/resources/">Resource history{{template "icon-arrow"}}</a>
 </div>
 {{template "freshness" .}}
 {{with .Snap}}{{$s := .Summary}}
 <section aria-labelledby="now">
-  <h2 id="now">Now</h2>
-  <dl class="facts">
+  <div class="bb-section-head"><h2 id="now">Latest measurements</h2><a href="/monitor/method/">Sources and definitions</a></div>
+  <dl class="facts bb-metrics">
     {{template "fact" (fact "Memory available" "memory" $s.MemoryAvailableMiB (metric $s.MemoryTotalMiB))}}
-    {{template "fact" (fact "CPU busy, all cores" "cpu" $s.CPUBusyShare "")}}
+    {{template "fact" (fact "CPU busy" "cpu" $s.CPUBusyShare "")}}
     {{template "fact" (fact "Load per core" "load" $s.Load1PerCore "")}}
     {{template "fact" (fact "Containers running" "box" $s.ContainersRunning "")}}
     {{range $s.Disks}}{{template "fact" (fact (print "Disk in use, " .Label) "disk" .UsedShare (metric .TotalGiB))}}{{end}}
     {{template "fact" (fact "Requests per second" "traffic" $s.RequestRate "")}}
-    {{template "fact" (fact "Response time, 95th percentile" "clock" $s.LatencyP95 "")}}
+    {{template "fact" (fact "Response time · p95" "clock" $s.LatencyP95 "")}}
     {{template "fact" (fact "Requests that failed" "traffic" $s.ErrorShare "")}}
   </dl>
-  <p class="hint">The server has {{metric $s.CPUCores}}. CPU is the busy share of all cores together, so 100% means every core was busy. <a href="/monitor/resources/">The resources page shows the last hour, day and week.</a></p>
-  {{with $s.Collector.Cost}}<p class="hint">On its previous run, the collector that gathers these figures used {{.CPUMillis}} ms of CPU time and at most {{.MaxRSSMiB}} MiB of memory.</p>{{else}}<p class="hint">The collector's own cost is published from its second run onwards.</p>{{end}}
+  <dl class="bb-meta">
+    <div><dt>CPU capacity</dt><dd>{{metric $s.CPUCores}}</dd></div>
+    <div><dt>Sample interval</dt><dd>{{$s.SampleInterval}} s</dd></div>
+    {{with $s.Collector.Cost}}<div><dt>Previous collection · CPU</dt><dd>{{.CPUMillis}} ms</dd></div><div><dt>Previous collection · peak memory</dt><dd>{{.MaxRSSMiB}} MiB</dd></div>{{else}}<div><dt>Collector cost</dt><dd>Not yet measured; available from the second run.</dd></div>{{end}}
+  </dl>
+  <details class="bb-details"><summary>About these measurements</summary><p>Every figure is measured on the shared server. Missing values remain explicit. CPU is the busy share of all cores together, so 100% means every core was busy. The collector's own cost is published from its second run onwards.</p></details>
 </section>
 {{end}}
+{{if .Suites}}
+<section class="bb-panel" aria-labelledby="checks">
+  <div class="bb-section-head"><h2 id="checks">Audit results</h2><a href="/monitor/assurance/">All runs{{template "icon-arrow"}}</a></div>
+  <div class="table-wrap bb-table-wrap">
+  <table class="table bb-table">
+    <thead><tr><th scope="col">Check</th><th scope="col">Freshness</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
+    <tbody>
+    {{range .Suites}}
+    <tr>
+      <th scope="row">{{if .LastSuccess}}<a href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{with .LastSuccess.Counts}}{{if or .Fail .Error}}<span class="bb-row-detail bb-finding">Failed: {{.Fail}} · Errors: {{.Error}}</span>{{end}}{{end}}{{else}}{{.Title}}{{end}}</th>
+      <td>{{template "suite-state" .}}</td>
+      {{if .LastSuccess}}{{$c := .LastSuccess.Counts}}
+      <td>{{ago .AgeSeconds}}</td>
+      <td class="num">{{$c.Pass}}</td><td class="num{{if $c.Fail}} bb-finding{{end}}">{{$c.Fail}}</td><td class="num{{if $c.Error}} bb-finding{{end}}">{{$c.Error}}</td><td class="num">{{$c.NotChecked}}</td><td class="num">{{$c.NotApplicable}}</td><td class="num">{{$c.AcceptedException}}</td>
+      {{else}}
+      <td>No run yet</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td>
+      {{end}}
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  <details class="bb-details"><summary>Result categories and provenance</summary><p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/monitor/assurance/">View each check’s provenance and history.</a></p></details>
+</section>
+{{end}}
+<div class="bb-grid">
 {{with .Snap}}{{$s := .Summary}}
-<section aria-labelledby="backups">
-  <h2 id="backups">Backups</h2>
+<section class="bb-panel" aria-labelledby="backups">
+  <div class="bb-section-head"><h2 id="backups">Backups</h2><a href="/monitor/drills/">Recovery drills</a></div>
   {{if eq $s.BackupsStatus "measured"}}
-  <div class="table-wrap">
-  <table class="table">
+  <div class="table-wrap bb-table-wrap">
+  <table class="table bb-table">
     <thead><tr><th scope="col">Service</th><th scope="col">Last successful backup</th><th scope="col">Within its limit</th></tr></thead>
     <tbody>
     {{range $s.Backups}}
@@ -48,49 +76,21 @@
   {{end}}
 </section>
 {{end}}
-{{if .Suites}}
-<section aria-labelledby="checks">
-  <h2 id="checks">Checks run against the server</h2>
-  <p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score.</p>
-  <div class="table-wrap">
-  <table class="table">
-    <thead><tr><th scope="col">Check</th><th scope="col">State</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
-    <tbody>
-    {{range .Suites}}
-    <tr>
-      <th scope="row">{{if .LastSuccess}}<a href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{else}}{{.Title}}{{end}}</th>
-      <td>{{template "suite-state" .}}</td>
-      {{if .LastSuccess}}{{$c := .LastSuccess.Counts}}
-      <td>{{ago .AgeSeconds}}</td>
-      <td class="num">{{$c.Pass}}</td><td class="num">{{$c.Fail}}</td><td class="num">{{$c.Error}}</td><td class="num">{{$c.NotChecked}}</td><td class="num">{{$c.NotApplicable}}</td><td class="num">{{$c.AcceptedException}}</td>
-      {{else}}
-      <td>No run yet</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td>
-      {{end}}
-    </tr>
-    {{end}}
-    </tbody>
-  </table>
-  </div>
-  <p><a class="button" href="/monitor/assurance/">See each check's provenance and history{{template "icon-arrow"}}</a></p>
-</section>
-{{end}}
-<section aria-labelledby="outside">
-  <h2 id="outside">Checked from outside the server</h2>
+<section class="bb-panel" aria-labelledby="outside">
+  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/monitor/outside/">Check history{{template "icon-arrow"}}</a></div>
   {{with .Records}}{{with index . 0}}
-  <p>{{template "record-state" .}} An independent availability checker last reported {{template "record-when" .}}.{{with measureOf .Measures "availability"}} {{.Label}}: {{measure .}}.{{end}}</p>
-  {{end}}{{else}}
-  <p>The independent availability checker's history is not recorded yet.</p>
-  {{end}}
-  <p><a href="/monitor/outside/">See the checker's history</a></p>
+  <dl class="bb-meta"><div><dt>Result</dt><dd>{{template "record-state" .}}</dd></div><div><dt>Last reported</dt><dd>{{template "record-when" .}}</dd></div>{{with measureOf .Measures "availability"}}<div><dt>{{.Label}}</dt><dd>{{measure .}}</dd></div>{{end}}</dl>
+  {{end}}{{else}}<p class="bb-panel-note">The independent availability checker's history is not recorded yet.</p>{{end}}
 </section>
+</div>
 <section aria-labelledby="more">
-  <h2 id="more">More evidence</h2>
-  <ul class="links">
-    <li><a href="/monitor/load/">Can one small server cope?</a></li>
-    <li><a href="/monitor/timeline/">Backbar at work</a></li>
-    <li><a href="/monitor/security/">How the club's data is protected</a></li>
-    <li><a href="/monitor/drills/">Could the club survive losing its server?</a></li>
-    <li><a href="/monitor/costs/">What this costs</a></li>
+  <h2 id="more">Explore the evidence</h2>
+  <ul class="bb-links">
+    <li><a href="/monitor/load/">Load tests{{template "icon-arrow"}}</a></li>
+    <li><a href="/monitor/timeline/">Activity history{{template "icon-arrow"}}</a></li>
+    <li><a href="/monitor/security/">Data protection{{template "icon-arrow"}}</a></li>
+    <li><a href="/monitor/drills/">Recovery drills{{template "icon-arrow"}}</a></li>
+    <li><a href="/monitor/costs/">Costs{{template "icon-arrow"}}</a></li>
   </ul>
 </section>
 {{end}}{{end}}

@@ -6,10 +6,12 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
 	"github.com/backbar-dev/monitor/brand"
+	brands "github.com/uppertoe/vps-site-brands"
 )
 
 func main() {
@@ -23,6 +25,17 @@ func main() {
 	}
 	if err := os.WriteFile("brand/brand.css", out.CSS, 0o644); err != nil {
 		fail(err)
+	}
+	// Label owns the reusable appearance; the app serves an exact, fingerprinted
+	// copy. No CSS is fetched at runtime and make check-generated detects drift.
+	for _, name := range []string{"common.css", "engineering.css"} {
+		css, err := fs.ReadFile(brands.Files(), "ui/"+name)
+		if err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile("brand/"+name, css, 0o644); err != nil {
+			fail(err)
+		}
 	}
 	// The pack folder holds only what the current pack needs.
 	if err := os.RemoveAll("brand/fonts/pack"); err != nil {

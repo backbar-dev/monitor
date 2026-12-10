@@ -18,6 +18,8 @@ github.com/uppertoe/vps-app-kit v0.28.0 h1:ZSGkbItdr7N9TpijDyKSAS4Bi3XYZKpWT0ceb
 github.com/uppertoe/vps-app-kit v0.28.0/go.mod h1:deZOmDfyCoERuN/o3xp1fM+73c+BXQakLdXVMtMmLPo=
 github.com/uppertoe/vps-site-brands v0.2.0 h1:6sEh/s4TKf+xri+R7ztsITlX+DxOZ9hXqudQP/GZESc=
 github.com/uppertoe/vps-site-brands v0.2.0/go.mod h1:BQlYxo7U+L5IGpCO8OqgUQJKrXMLU5GOkQci/DZlvBs=
+github.com/uppertoe/vps-site-brands v0.4.0 h1:v9AqagMxiKIeleDIsFGx2i5gLF1VdSytECqS/d8W44g=
+github.com/uppertoe/vps-site-brands v0.4.0/go.mod h1:BQlYxo7U+L5IGpCO8OqgUQJKrXMLU5GOkQci/DZlvBs=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=
 golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=

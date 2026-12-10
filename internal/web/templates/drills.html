@@ -1,10 +1,10 @@
 {{define "content"}}{{with .Data}}
-<h1>Could the club survive losing its server?</h1>
-<p class="lede">A recovery drill rebuilds the club's server on a disposable machine from its backups and checks that the apps work. Every attempt is listed, including the attempts that failed.</p>
+<div class="bb-page-head"><div><h1>Could the club survive losing its server?</h1>
+<p class="lede">A recovery drill rebuilds the club's server on a disposable machine from its backups and checks that the apps work. Every attempt is listed, including the attempts that failed.</p></div></div>
 {{template "freshness" .}}
 {{if .Records}}
-<div class="table-wrap">
-<table class="table">
+<div class="table-wrap bb-table-wrap">
+<table class="table bb-table">
   <thead><tr><th scope="col">Drill</th><th scope="col">Outcome</th><th scope="col">Run</th><th scope="col">Figures</th></tr></thead>
   <tbody>
   {{range .Records}}
