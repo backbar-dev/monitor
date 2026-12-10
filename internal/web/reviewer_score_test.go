@@ -38,7 +38,7 @@ func TestReviewerAllEightCategoriesAlways(t *testing.T) {
 				checked = 3
 			}
 			h := s.server()
-			text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/security/")))
+			text := rvTextOf(rvMainOf(rvBody(t, h, "/security/")))
 			for _, c := range rvCategories {
 				if !rvContainsFold(text, c.words...) {
 					t.Errorf("the security page does not list %s", c.slug)
@@ -84,9 +84,9 @@ func TestReviewerNoSingleScore(t *testing.T) {
 	s := rvNewSnap(t).record(rvScoreRecords()...)
 	rvServicesWithRelease(t, s, rvMonitorPublished)
 	h := s.server()
-	for _, path := range []string{"/monitor/security/", "/monitor/"} {
+	for _, path := range []string{"/security/", "/"} {
 		text := rvTextOf(rvMainOf(rvBody(t, h, path)))
-		if path == "/monitor/security/" {
+		if path == "/security/" {
 			if m := rvPercentRe.FindString(text); m != "" {
 				t.Errorf("%s shows a percentage %q", path, m)
 			}
@@ -94,7 +94,7 @@ func TestReviewerNoSingleScore(t *testing.T) {
 		if m := rvOutOfRe.FindString(text); m != "" {
 			t.Errorf("%s shows a score %q", path, m)
 		}
-		if m := rvSumRe.FindString(text); m != "" && path == "/monitor/security/" {
+		if m := rvSumRe.FindString(text); m != "" && path == "/security/" {
 			t.Errorf("%s shows a sum of counts across categories %q", path, m)
 		}
 	}

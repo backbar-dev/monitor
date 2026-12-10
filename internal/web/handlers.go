@@ -15,10 +15,6 @@ import (
 // could misread takes /api/monitor/v2 and a new schema.
 const APISchema = "backbar.monitor.api/1"
 
-func (s *Server) home(w http.ResponseWriter, r *http.Request) {
-	http.Redirect(w, r, "/monitor/", http.StatusSeeOther)
-}
-
 func (s *Server) privacy(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, http.StatusOK, "privacy.html", "Privacy", nil)
 }

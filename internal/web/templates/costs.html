@@ -24,7 +24,7 @@
   <tbody>
   {{range .Lines}}
   <tr{{if ne .Status "recorded"}} class="row--missing"{{end}}>
-    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+    <th scope="row"><a href="/records/{{.ID}}/">{{.Subject}}</a></th>
     <td class="num">{{costValue .}}</td>
     <td>{{costSource .}}</td>
   </tr>

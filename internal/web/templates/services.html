@@ -10,7 +10,7 @@
   <tbody>
   {{range $v.Apps}}
   <tr>
-    <th scope="row"><a href="/monitor/services/{{.Name}}/">{{.Title}}</a></th>
+    <th scope="row"><a href="/services/{{.Name}}/">{{.Title}}</a></th>
     <td>{{if eq .Status "running"}}<span class="badge badge--success">Running</span>{{else if eq .Status "not running"}}<span class="badge badge--danger">Not running</span>{{else}}<span class="badge">Not on this server</span>{{end}}</td>
     <td class="num">{{.ContainersRunning}} of {{.ContainersTotal}}</td>
     <td class="num">{{metric .MemoryMiB}}</td>

@@ -1,6 +1,6 @@
 {{define "content"}}{{with .Data}}
 {{if .Run}}{{$r := .Run}}
-<p><a href="/monitor/assurance/">Back to every check</a></p>
+<p><a href="/assurance/">Back to every check</a></p>
 <div class="bb-page-head"><div><h1>{{$.Title}}</h1>
 <p class="lede">This run's results are published exactly as the collector recorded them. The run never changes once published, and its address stays the same.</p></div></div>
 {{template "freshness" .}}

@@ -39,7 +39,7 @@ func TestReviewerBenchmarkAndLiveStayApart(t *testing.T) {
 	s.put("traffic.json", rvTrafficFile(t, rvTrafficOpts{}))
 	h := s.server()
 
-	page := rvMainOf(rvBody(t, h, "/monitor/load/"))
+	page := rvMainOf(rvBody(t, h, "/load/"))
 	text := rvTextOf(page)
 	if !strings.Contains(text, "4321") && !strings.Contains(text, "4,321") {
 		t.Fatal("the load page does not show the benchmark")
@@ -90,7 +90,7 @@ func TestReviewerBenchmarkAndLiveStayApart(t *testing.T) {
 	if rvHasNumber(sum["data"], rvBenchmarkRPS) {
 		t.Error("the summary holds a benchmark figure")
 	}
-	if strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/monitor/"))), "4321") {
+	if strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/"))), "4321") {
 		t.Error("the overview shows a benchmark figure")
 	}
 }
@@ -115,7 +115,7 @@ func TestReviewerEnvironmentsAreLabelled(t *testing.T) {
 	}
 	h := s.server()
 	for i, r := range recs {
-		text := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/records/"+rvFmtID("auth-check", i)+"/")))
+		text := rvTextOf(rvMainOf(rvBody(t, h, "/records/"+rvFmtID("auth-check", i)+"/")))
 		if !rvHasWord(text, r.words...) {
 			t.Errorf("the %s record is not labelled with any of %q", r.env, r.words)
 		}
@@ -123,7 +123,7 @@ func TestReviewerEnvironmentsAreLabelled(t *testing.T) {
 			t.Errorf("the %s record's synthetic traffic is not labelled", r.env)
 		}
 	}
-	list := rvTextOf(rvMainOf(rvBody(t, h, "/monitor/security/")))
+	list := rvTextOf(rvMainOf(rvBody(t, h, "/security/")))
 	for i, r := range recs {
 		row := rvAfter(list, "Sign-in check number "+string(rune('A'+i)), 300)
 		for j := range recs {

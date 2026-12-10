@@ -8,7 +8,7 @@
   <p>{{template "record-state" .}} {{template "record-when" .}}</p>
   {{if .Stale}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The checker has not reported within its expected interval, so this record is out of date. Its last figures are shown, not current ones.</p></div>{{end}}
   <dl class="facts bb-metrics">{{range .Measures}}<div class="fact bb-stat{{if not .OK}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-radar"}}{{.Label}}</dt><dd><span class="fact-value bb-value">{{measure .}}</span>{{if not .OK}}<span class="fact-of bb-unit"> {{.Reason}}</span>{{end}}</dd></div>{{end}}</dl>
-  <p><a href="/monitor/records/{{.ID}}/">The full record, with its method and evidence</a></p>
+  <p><a href="/records/{{.ID}}/">The full record, with its method and evidence</a></p>
 </section>
 {{end}}
 <section aria-labelledby="history">

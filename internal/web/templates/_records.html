@@ -13,7 +13,7 @@
   <tbody>
   {{range .}}
   <tr{{if or .Stale .OtherRelease .ReleaseUnconfirmed}} class="row--edge"{{end}}>
-    <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+    <th scope="row"><a href="/records/{{.ID}}/">{{.Subject}}</a></th>
     <td>{{template "record-state" .}}</td>
     <td>{{with .Counts}}{{.Pass}} passed, {{.Fail}} failed, {{.Error}} errors{{else}}Not counted{{end}}</td>
     <td>{{template "record-when" .}}</td>
@@ -44,7 +44,7 @@
   <td>{{.Evidence.Kind}}{{if .Evidence.Ref}} <code>{{deref .Evidence.Ref}}</code>{{end}}{{if .Release}}<br><span class="hint-inline">release <code>{{deref .Release}}</code></span>{{end}}</td>
   {{end}}
   {{with .Record}}
-  <th scope="row"><a href="/monitor/records/{{.ID}}/">{{.Subject}}</a></th>
+  <th scope="row"><a href="/records/{{.ID}}/">{{.Subject}}</a></th>
   <td>{{template "record-state" .}}</td>
   <td>{{if eq .Topic "drill"}}Drill record{{else}}Rejected build record{{end}}</td>
   {{end}}

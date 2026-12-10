@@ -22,18 +22,18 @@ from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
 PAGES = [
-    ("/monitor/", None),
-    ("/monitor/resources/", None),
-    ("/monitor/resources/?window=1h", None),
-    ("/monitor/services/", None),
-    ("/monitor/assurance/", None),
-    ("/monitor/deployments/", None),
-    ("/monitor/method/", None),
+    ("/", None),
+    ("/resources/", None),
+    ("/resources/?window=1h", None),
+    ("/services/", None),
+    ("/assurance/", None),
+    ("/deployments/", None),
+    ("/method/", None),
     ("/privacy", None),
     ("/elements", None),
 ]
 # Pages that must refuse, and show the app's error page while doing so.
-REFUSED = {("/monitor/assurance/cis-host/not-a-run/", None): 404}
+REFUSED = {("/assurance/cis-host/not-a-run/", None): 404}
 PAGES += list(REFUSED)
 WIDTHS = [1280, 390]
 

@@ -18,12 +18,12 @@
   {{if .Mismatch}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
   {{if eq .State "stale"}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>This check is expected at least every {{.ExpectedEvery}} seconds, and its last completed run is older than that.</p></div>{{end}}
   {{if .AttemptRefused}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>The newest results for this check were refused when they were collected. {{.LastAttempt.Reason}} The last run that was accepted is shown instead.</p></div>{{end}}
-  <p><a class="button bb-button" href="/monitor/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">See every result in this run{{template "icon-arrow"}}</a></p>
+  <p><a class="button bb-button" href="/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">See every result in this run{{template "icon-arrow"}}</a></p>
   {{if gt (len .Runs) 1}}
   <details class="runs">
     <summary>Earlier runs ({{len .Runs}} in all)</summary>
     <ul>
-    {{$suite := .Suite}}{{range .Runs}}<li><a href="/monitor/assurance/{{$suite}}/{{.RunID}}/">{{whenp .Completed}}</a>{{if .Superseded}} <span class="badge">Superseded</span>{{end}}</li>{{end}}
+    {{$suite := .Suite}}{{range .Runs}}<li><a href="/assurance/{{$suite}}/{{.RunID}}/">{{whenp .Completed}}</a>{{if .Superseded}} <span class="badge">Superseded</span>{{end}}</li>{{end}}
     </ul>
   </details>
   {{end}}

@@ -18,7 +18,7 @@ func TestReviewerCurrentMatchingPassIsGreen(t *testing.T) {
 	s := rvNewSnap(t).record(rvEvRecord("cis-host-current"))
 	rvServicesWithRelease(t, s, rvMonitorPublished)
 	h := s.server()
-	page := rvMainOf(rvBody(t, h, "/monitor/records/cis-host-current/"))
+	page := rvMainOf(rvBody(t, h, "/records/cis-host-current/"))
 	if !rvSuccessStyled(page) {
 		t.Error("a current pass for the deployed release is not shown with the success style")
 	}
@@ -79,7 +79,7 @@ func TestReviewerStaleIsNeverGreen(t *testing.T) {
 			rvServicesWithRelease(t, s, c.version)
 			h := s.server(c.now)
 			id := c.rec["id"].(string)
-			page := rvMainOf(rvBody(t, h, "/monitor/records/"+id+"/"))
+			page := rvMainOf(rvBody(t, h, "/records/"+id+"/"))
 			text := rvTextOf(page)
 			if !rvContainsFold(text, c.want...) {
 				t.Errorf("the record page says none of %q", c.want)
@@ -92,7 +92,7 @@ func TestReviewerStaleIsNeverGreen(t *testing.T) {
 			}
 			// The list pages show it the same way.
 			topic := c.rec["topic"].(string)
-			list := map[string]string{"security": "/monitor/security/", "rejected-build": "/monitor/timeline/"}[topic]
+			list := map[string]string{"security": "/security/", "rejected-build": "/timeline/"}[topic]
 			if list != "" {
 				lp := rvMainOf(rvBody(t, h, list))
 				if !strings.Contains(rvTextOf(lp), c.rec["subject"].(string)) {
@@ -110,7 +110,7 @@ func TestReviewerStaleIsNeverGreen(t *testing.T) {
 func TestReviewerStaleShowsAge(t *testing.T) {
 	s := rvNewSnap(t).record(rvEvRecord("cis-host-stale", rvSet("observed_at", "2026-11-01T09:00:00Z")))
 	rvServicesWithRelease(t, s, rvMonitorPublished)
-	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/records/cis-host-stale/")))
+	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/records/cis-host-stale/")))
 	if !rvContainsFold(text, "35 days", "1 November 2026") {
 		t.Error("the stale record does not show its age or date")
 	}
@@ -123,7 +123,7 @@ func TestReviewerDeliberateDefectRefused(t *testing.T) {
 		rvSet("subject", "Build with a planted key"))
 	s := rvNewSnap(t).record(rec)
 	rvServicesWithRelease(t, s, rvMonitorPublished)
-	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/monitor/records/rejected-build-refused/")))
+	text := rvTextOf(rvMainOf(rvBody(t, s.server(), "/records/rejected-build-refused/")))
 	if !rvContainsFold(text, "refused as intended") {
 		t.Error("an expected refusal does not read as refused as intended")
 	}
@@ -138,7 +138,7 @@ func TestReviewerStaleSnapshotMarksLiveFigures(t *testing.T) {
 	rvServicesWithRelease(t, s, rvMonitorPublished)
 	s.put("traffic.json", rvTrafficFile(t, rvTrafficOpts{}))
 	h := s.server(fixtureGen.Add(10 * time.Minute))
-	for _, path := range []string{"/monitor/load/", "/monitor/services/monitor/", "/monitor/services/website/", "/monitor/outside/"} {
+	for _, path := range []string{"/load/", "/services/monitor/", "/services/website/", "/outside/"} {
 		page := rvBody(t, h, path)
 		if !strings.Contains(page, "These figures are out of date") {
 			t.Errorf("%s does not say a ten-minute-old snapshot is out of date", path)
