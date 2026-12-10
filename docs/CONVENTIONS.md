@@ -52,8 +52,8 @@ Every form works without JavaScript: give it `method` and `action` as well as
 
 ## Layout
 
-Monitor uses a sidebar on wide screens and a wrapping navigation row on narrow
-screens. Panels become a single column at phone width. Check a new page at
+Monitor uses a sidebar on wide screens and a horizontally scrolling navigation
+row on narrow screens. Panels become a single column at phone width. Check a new page at
 390 pixels wide; the browser check fails on any page that scrolls sideways.
 Tables may scroll within their own container. See `docs/DESIGN.md` for the
 shared Label layout and review guidance.
