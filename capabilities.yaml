@@ -1,0 +1,36 @@
+schema: 1
+component: Monitor
+slug: monitor
+roots: [internal/evidence/, internal/web/]
+
+capabilities:
+  - id: monitor.verified-evidence
+    name: Verified evidence snapshots
+    kind: capability
+    summary: Reads published evidence snapshots, checks them against their manifests and retains the last verified snapshot when a replacement is refused.
+    aka: [snapshot verification, last verified evidence]
+    code: [internal/evidence/source.go, internal/evidence/fresh.go]
+    tests: [internal/evidence/source_test.go]
+    docs: [design-docs/_index.md]
+
+  - id: monitor.operational-status
+    name: Public operational status
+    kind: capability
+    summary: Shows reported resource use, service state, and backup and deployment history in public pages and a versioned JSON API.
+    aka: [server status dashboard, service health, deployment timeline]
+    code: [internal/web/handlers.go, internal/web/evidence_pages.go, internal/web/observatory.go]
+    tests: [internal/web/web_test.go, internal/web/observatory_test.go]
+    docs: [README.md, design-docs/_index.md]
+
+  - id: monitor.review-evidence
+    name: Public evidence review
+    kind: capability
+    summary: Shows recorded security checks, recovery drills and costs with their sources, flags stale or other-release check results, and withholds incomplete cost totals.
+    aka: [assurance evidence, security check results, restore drill evidence, cost ledger]
+    code: [internal/web/observatory.go, internal/web/records.go, internal/evidence/records.go]
+    tests:
+      - internal/web/reviewer_stale_test.go
+      - internal/web/reviewer_failures_test.go
+      - internal/web/reviewer_costs_test.go
+      - internal/web/cost_sources_test.go
+    docs: [README.md]
