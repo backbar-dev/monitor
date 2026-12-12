@@ -25,7 +25,7 @@ Each command that runs Monitor creates an internal network without host ports. T
 
 ## Interpret the response
 
-The first run exports the committed test fixture into a temporary directory. Expect HTTP 200 and stale evidence. The snapshot was generated on 6 December 2026 at 21:45:43 UTC and becomes stale after 90 seconds. The check compares the JSON data with a fixed digest and evaluates the reported age against the provider's clock. It checks the fixture revision, API schema, snapshot identity, age and payload. A stale reading is historical.
+The first run exports the committed test fixture into a temporary directory. Expect HTTP 200 and stale evidence. The snapshot was generated on 6 December 2026 at 21:45:43 UTC and becomes stale after 90 seconds. At exactly 90 seconds it is still fresh. Just afterwards Monitor reports a stale state while the whole-second age still reads 90. The check compares the JSON data with a fixed digest and evaluates the reported age against the provider's clock. It checks the fixture revision, API schema, snapshot identity, age and payload. A stale reading is historical.
 
 The second run gives Monitor an empty directory. Expect HTTP 200, an unavailable snapshot and no data. Missing evidence cannot establish a measured zero. A connection failure or an unexpected HTTP status fails either run. Curl can retry during startup.
 

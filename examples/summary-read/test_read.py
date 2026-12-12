@@ -31,6 +31,22 @@ class SummaryRead(unittest.TestCase):
     def test_matches_committed_summary(self):
         self.assertIn("stale", read.check(self.reply(), False))
 
+    def test_stale_between_whole_seconds(self):
+        # The exact cutoff and 1 ms later have identical published timestamps.
+        self.doc["served_at"] = "2026-12-06T21:47:13Z"
+        fresh = self.doc["snapshot"]["freshness"]
+        fresh.update(state="fresh", age_seconds=90)
+        with self.assertRaises(ValueError):
+            read.check(self.reply(), False)
+        fresh["state"] = "stale"
+        self.assertIn("stale", read.check(self.reply(), False))
+        self.doc["served_at"] = "2026-12-06T21:47:12Z"
+        with self.assertRaises(ValueError):
+            read.check(self.reply(), False)
+        fresh["age_seconds"] = 89
+        with self.assertRaises(ValueError):
+            read.check(self.reply(), False)
+
     def test_changed_payload(self):
         self.doc["data"]["kind"] = "different"
         with self.assertRaises(ValueError):

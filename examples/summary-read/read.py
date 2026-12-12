@@ -37,8 +37,10 @@ def check(raw, empty):
     if snap["id"] != SNAPSHOT or fresh["generated_at"] != GENERATED:
         raise ValueError("Unexpected fixture snapshot")
     elapsed = (served - datetime.fromisoformat(GENERATED.replace("Z", "+00:00"))).total_seconds()
+    # Monitor judges expiry before reporting whole seconds. This fixture
+    # starts on a whole second, so its reported age and elapsed time agree.
     if (fresh["state"] != "stale" or fresh["stale_after_seconds"] != 90
-            or type(age) is not int or age <= 90 or abs(elapsed - age) > 1):
+            or type(age) is not int or age < 90 or elapsed != age):
         raise ValueError("Expected stale evidence. Check the provider clock and fixture.")
     payload = json.dumps(doc["data"], sort_keys=True, separators=(",", ":")).encode()
     if hashlib.sha256(payload).hexdigest() != DIGEST:
