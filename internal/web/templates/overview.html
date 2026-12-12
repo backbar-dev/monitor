@@ -63,7 +63,11 @@
     <tr>
       <th scope="row">{{.Service}}</th>
       <td>{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{.AgeHours.Reason}}{{end}}</td>
-      <td>{{if and .Fresh (deref2 .Fresh)}}<span class="badge badge--success">Yes, within {{.LimitHours}} h</span>{{else}}<span class="badge badge--danger">No, the limit is {{.LimitHours}} h</span>{{end}}</td>
+      <td>
+        {{if not (and .AgeHours.OK .Fresh)}}<span class="badge badge--danger">Unknown. The limit is {{.LimitHours}} h.</span>
+        {{else if deref2 .Fresh}}<span class="badge badge--success">Yes, within {{.LimitHours}} h</span>
+        {{else}}<span class="badge badge--danger">No, the limit is {{.LimitHours}} h</span>{{end}}
+      </td>
     </tr>
     {{end}}
     </tbody>

@@ -416,3 +416,48 @@ func TestBackupsAndReleasesShown(t *testing.T) {
 		t.Error("the deployments page does not show the published release")
 	}
 }
+
+func TestOverviewBackupLimitUnknown(t *testing.T) {
+	age := 15.0
+	overdue := false
+	for _, tc := range []struct {
+		name        string
+		age         evidence.Metric
+		fresh       *bool
+		lastSuccess string
+	}{
+		{
+			name:        "missing age",
+			age:         evidence.Metric{Status: evidence.Unavailable, Unit: "hours", Reason: "No successful backup is recorded."},
+			fresh:       &overdue,
+			lastSuccess: "No successful backup is recorded.",
+		},
+		{
+			name:        "missing decision",
+			age:         evidence.Metric{Value: &age, Status: evidence.Measured, Unit: "hours, rounded down"},
+			lastSuccess: "15 h ago",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			snap := rvNewSnap(t)
+			var summary evidence.Summary
+			if err := json.Unmarshal(snap.files["summary.json"], &summary); err != nil {
+				t.Fatal(err)
+			}
+			summary.Backups = []evidence.Backup{{Service: "monitor", AgeHours: tc.age, Fresh: tc.fresh, LimitHours: 26}}
+			w := get(newServer(t, Site{}, opts{dir: snap.put("summary.json", summary).write()}), "/")
+			if w.Code != http.StatusOK {
+				t.Fatalf("overview status = %d", w.Code)
+			}
+			page := w.Body.String()
+			for _, want := range []string{tc.lastSuccess, `class="badge badge--danger">Unknown. The limit is 26 h.</span>`} {
+				if !strings.Contains(page, want) {
+					t.Errorf("overview lacks %q", want)
+				}
+			}
+			if strings.Contains(page, "No, the limit is 26 h") || strings.Contains(page, "Yes, within 26 h") {
+				t.Error("overview states a backup freshness decision it cannot confirm")
+			}
+		})
+	}
+}

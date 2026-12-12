@@ -247,6 +247,7 @@ Draft wording for the open-tab freshness correction.
 - … h ago
 - Yes, within … h
 - No, the limit is … h
+- Unknown. The limit is … h.
 - This server does not publish its backup times.
 - The collector could not read the backup records on its last run.
 
