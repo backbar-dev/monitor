@@ -1,3 +1,38 @@
+// Update a completed response in place. Static markup remains valid before
+// this deferred asset runs and if it never arrives.
+(function () {
+  const snapshot = document.querySelector("[data-fresh-for-ms]");
+  if (!snapshot) return;
+  const notice = snapshot.querySelector('[role="status"]');
+  const freshFor = Number(snapshot.dataset.freshForMs);
+  if (!notice || !Number.isFinite(freshFor) || freshFor < 0) return;
+
+  // The server owns the age and cutoff. A different or corrected device
+  // clock cannot affect elapsed browser time since the response arrived.
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const deadline = (navigation?.responseStart || 0) + freshFor;
+  const listeners = new AbortController();
+  let timer;
+
+  function check() {
+    clearTimeout(timer);
+    const left = deadline - performance.now();
+    if (left < 0) {
+      listeners.abort();
+      snapshot.dataset.expired = "";
+      notice.textContent = "These figures are out of date. Refresh this view to check for a newer snapshot.";
+      return;
+    }
+    timer = setTimeout(check, Math.min(Math.ceil(left) + 1, 2147483647));
+  }
+
+  const options = { signal: listeners.signal };
+  document.addEventListener("visibilitychange", check, options);
+  window.addEventListener("pageshow", check, options);
+  window.addEventListener("focus", check, options);
+  check();
+})();
+
 // The app's behaviour. Alpine's CSP build cannot evaluate expressions written
 // in the HTML, so every component is defined here with Alpine.data and the
 // templates refer to it by name (x-data="counter"). Attributes may name a

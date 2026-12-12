@@ -293,6 +293,46 @@ func TestStaleAndUnavailable(t *testing.T) {
 	}
 }
 
+func TestSnapshotStatusAndRefresh(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		age        time.Duration
+		wantStatus string
+		freshFor   string
+	}{
+		{"before cutoff", 89*time.Second + 250*time.Millisecond, "This snapshot was current when Monitor served this page.", "750"},
+		{"at cutoff", 90 * time.Second, "This snapshot was current when Monitor served this page.", "0"},
+		{"after cutoff", 90*time.Second + time.Millisecond, "These figures are out of date.", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newServer(t, Site{}, opts{now: fixtureGen.Add(tc.age)})
+			res := get(h, "/resources/?window=1h&example=a%2Bb")
+			if res.Code != http.StatusOK || res.Header().Get("Cache-Control") != "no-cache" {
+				t.Fatalf("unexpected status or caching: %d %q", res.Code, res.Header().Get("Cache-Control"))
+			}
+			body := res.Body.String()
+			for _, want := range []string{tc.wantStatus, "Memory available", fixtureGen.Format(time.RFC3339),
+				`href="/resources/?window=1h&amp;example=a%2Bb">Refresh this view</a>`} {
+				if !strings.Contains(body, want) {
+					t.Errorf("missing %q", want)
+				}
+			}
+			if tc.freshFor == "" {
+				if strings.Contains(body, "data-fresh-for-ms") {
+					t.Error("a stale response should not start a freshness timer")
+				}
+			} else if !strings.Contains(body, `data-fresh-for-ms="`+tc.freshFor+`"`) {
+				t.Errorf("missing the remaining server freshness of %s ms", tc.freshFor)
+			}
+		})
+	}
+	none := newServer(t, Site{}, opts{dir: t.TempDir()})
+	body := get(none, "/?check=again").Body.String()
+	if !strings.Contains(body, `href="/?check=again">Refresh this view</a>`) || strings.Contains(body, "data-fresh-for-ms") {
+		t.Error("an unavailable page should offer a native refresh and no freshness timer")
+	}
+}
+
 func TestHealthBanner(t *testing.T) {
 	banner := "It is not yet approved to hold the sensitive information it is built for"
 	if strings.Contains(get(newServer(t, Site{}), "/").Body.String(), banner) {

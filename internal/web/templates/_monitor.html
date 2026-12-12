@@ -4,11 +4,15 @@
      reader never takes old figures for current ones. */}}
 {{define "freshness"}}
 {{if eq .Freshness.State "fresh"}}
-<div class="bb-statusbar"><span>{{template "icon-clock"}}Snapshot current</span><span>Collected {{ago .Freshness.AgeSeconds}}</span><span><time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time></span></div>
+<div class="bb-statusbar" data-fresh-for-ms="{{.FreshForMillis}}">
+  <span>{{template "icon-clock"}}Collected at <time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time></span>
+  <span role="status">This snapshot was current when Monitor served this page.</span>
+  <a href="{{.RefreshURL}}">Refresh this view</a>
+</div>
 {{else if eq .Freshness.State "stale"}}
-<div class="message message--warning" role="status">{{template "icon-alert"}}<p>These figures are out of date. The collector last published them {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}, and new figures are expected every {{.Snap.Summary.SampleInterval}} seconds. Monitor shows the last figures it has rather than estimates.</p></div>
+<div class="message message--warning">{{template "icon-alert"}}<p><span role="status">These figures are out of date. The collector last published them at <time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time>, and new figures are expected every {{.Snap.Summary.SampleInterval}} seconds. Monitor shows the last figures it has rather than estimates.</span> <a href="{{.RefreshURL}}">Refresh this view</a></p></div>
 {{else}}
-<div class="message message--danger" role="status">{{template "icon-alert"}}<p>Monitor has no evidence to show at the moment. {{.Problem}}</p></div>
+<div class="message message--danger">{{template "icon-alert"}}<p><span role="status">Monitor has no evidence to show at the moment. {{.Problem}}</span> <a href="{{.RefreshURL}}">Refresh this view</a></p></div>
 {{end}}
 {{if and .Snap .Problem}}<div class="message" role="status">{{template "icon-info"}}<p>{{.Problem}}</p></div>{{end}}
 {{end}}

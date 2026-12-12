@@ -206,14 +206,15 @@ func (s *Server) apiRun(w http.ResponseWriter, r *http.Request) {
 
 type pageData struct {
 	state
-	Suites []evidence.SuiteView
-	Window string
-	Run    *evidence.Run
-	Filter string
-	Rows   []evidence.Result
-	Charts []chart
-	App    *appData
-	Record *evidence.RecordView
+	RefreshURL string
+	Suites     []evidence.SuiteView
+	Window     string
+	Run        *evidence.Run
+	Filter     string
+	Rows       []evidence.Result
+	Charts     []chart
+	App        *appData
+	Record     *evidence.RecordView
 	// The evidence pages.
 	Records       []evidence.RecordView
 	Categories    []categoryView
@@ -222,7 +223,15 @@ type pageData struct {
 	TrafficWindow *evidence.TrafficWindow
 }
 
+// FreshForMillis is the remaining time at the server's freshness check. Using
+// the same timestamp and cutoff as SnapshotFreshness preserves its boundary.
+func (d pageData) FreshForMillis() float64 {
+	remaining := evidence.StaleAfter(d.Snap) - d.Now.Sub(d.Snap.GeneratedAt)
+	return float64(remaining) / float64(time.Millisecond)
+}
+
 func (s *Server) page(w http.ResponseWriter, r *http.Request, tmpl, title string, d pageData) {
+	d.RefreshURL = r.URL.RequestURI()
 	w.Header().Set("Cache-Control", "no-cache")
 	s.render(w, r, http.StatusOK, tmpl, title, d)
 }

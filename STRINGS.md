@@ -44,6 +44,14 @@ engineering displays and accepted the resulting visual design and wording.
 
 `…` marks a value filled in when the page is drawn.
 
+Draft wording for the open-tab freshness correction.
+
+- Collected at …
+- This snapshot was current when Monitor served this page.
+- Refresh this view
+- These figures are out of date. Refresh this view to check for a newer snapshot.
+- These figures are out of date. The collector last published them at …, and new figures are expected every … seconds. Monitor shows the last figures it has rather than estimates.
+
 - These figures were collected …, at ….
 - These figures are out of date. The collector last published them …, at …, and new figures are expected every … seconds. Monitor shows the last figures it has rather than estimates.
 - Monitor has no evidence to show at the moment. …

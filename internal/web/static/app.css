@@ -637,6 +637,8 @@ h2:hover > .copy-link, h3:hover > .copy-link, .copy-link:focus-visible { opacity
 /* ---- Monitor ---- */
 
 .message--warning { background: var(--brand-warning-tint); color: var(--brand-warning-ink); }
+.bb-engineering .bb-statusbar[data-expired] { background: var(--brand-warning-tint); color: var(--brand-warning-ink); }
+.bb-statusbar > a { min-height: 24px; display: inline-flex; align-items: center; }
 .freshness { display: flex; gap: 0.5rem; align-items: center; color: var(--brand-muted); margin: 0 0 1.5rem; }
 .freshness svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--brand-success); }
 section + section { margin-top: 2.5rem; }
