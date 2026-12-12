@@ -1,0 +1,32 @@
+x-base: &base
+  pull_policy: never
+  cap_drop: [ALL]
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  pids_limit: 80
+  mem_limit: 128m
+  networks: [local]
+services:
+  monitor:
+    <<: *base
+    platform: linux/amd64
+    image: ghcr.io/backbar-dev/monitor@sha256:97d6092139e633d848d4fe2680f52000baaa0797c25224451fadf29a9af5505b
+    environment:
+      PUBLIC_URL: https://monitor.invalid
+      EMAIL_BACKEND: "off"
+      EVIDENCE_DIR: /evidence
+    tmpfs: [/tmp, "/data:uid=65532,gid=65532,mode=0700"]
+    volumes:
+      - type: bind
+        source: ${FIXTURE_DIR:?Use read.py to prepare the test input}
+        target: /evidence
+        read_only: true
+        bind:
+          create_host_path: false
+  reader:
+    <<: *base
+    image: curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    command: ["--silent","--show-error","--retry","4","--retry-connrefused","--max-time","3","--write-out","HTTP %{http_code}","http://monitor:8080/api/monitor/v1/summary"]
+networks:
+  local:
+    internal: true
