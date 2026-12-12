@@ -203,7 +203,7 @@ Draft wording for the open-tab freshness correction.
 - Monitor reads one folder that a small collector on the server writes. Monitor cannot reach the server's own files, start a check or run a command.
 - Collection
 - The collector runs every 30 seconds at the lowest priority. It reads the kernel's memory, CPU and load figures, measures each disk, and reads each container's memory from the kernel's control groups. It never uses the Docker socket. It then reads the results that the server's own scheduled checks have already written. It writes a new snapshot of the figures, and Monitor checks every file in the snapshot against its recorded hash before using it.
-- A snapshot counts as current for three collection intervals. After that, every page says the figures are out of date and shows the last ones it has. If the newest snapshot fails its check, Monitor keeps showing the previous one and says so.
+- Monitor checks the snapshot time when you load the page. If that time is ahead of Monitor’s clock, it withholds the figures. A snapshot counts as current for three collection intervals, with a minimum of one minute. Older figures are marked out of date. If a file check fails, Monitor can show the previous verified snapshot with a warning.
 - Units
 - Memory is in mebibytes. Available memory is the kernel's estimate, which counts reclaimable cache as available. An app's memory is what its containers use, less the file cache the kernel would reclaim first, as
 - docker stats
@@ -264,8 +264,9 @@ Draft wording for the open-tab freshness correction.
 - Chart steps: every … seconds · every … minutes · every … hours
 - API refusals (JSON): window must be 1h, 24h or 7d · no such run
 
-## `internal/evidence/source.go` (shown in the freshness message)
+## Snapshot notices (`internal/evidence/source.go` and `internal/web/handlers.go`)
 
+- The snapshot timestamp is ahead of the Monitor clock.
 - No evidence folder is configured.
 - The collector has not published any evidence yet.
 - The newest evidence could not be verified, so the previous snapshot is still shown.

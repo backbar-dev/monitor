@@ -31,14 +31,11 @@ func StaleAfter(s *Snapshot) time.Duration {
 // SnapshotFreshness judges the snapshot as a whole, from the time the
 // collector wrote it.
 func SnapshotFreshness(s *Snapshot, now time.Time) Freshness {
-	if s == nil {
+	if s == nil || now.Before(s.GeneratedAt) {
 		return Freshness{State: None}
 	}
 	after := StaleAfter(s)
 	age := int64(now.Sub(s.GeneratedAt).Seconds())
-	if age < 0 {
-		age = 0
-	}
 	f := Freshness{State: Fresh, GeneratedAt: s.GeneratedAt.UTC().Format(time.RFC3339), AgeSeconds: &age, StaleAfterSeconds: int(after.Seconds())}
 	if now.Sub(s.GeneratedAt) > after {
 		f.State = Stale

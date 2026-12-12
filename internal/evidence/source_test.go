@@ -194,6 +194,12 @@ func TestFreshness(t *testing.T) {
 		t.Fatal(err)
 	}
 	gen := s.GeneratedAt
+	if f := SnapshotFreshness(s, gen.Add(-time.Nanosecond)); f.State != None || f.AgeSeconds != nil {
+		t.Errorf("before generation: %+v", f)
+	}
+	if f := SnapshotFreshness(s, gen); f.State != Fresh || f.AgeSeconds == nil || *f.AgeSeconds != 0 {
+		t.Errorf("at generation: %+v", f)
+	}
 	if f := SnapshotFreshness(s, gen.Add(89*time.Second)); f.State != Fresh || *f.AgeSeconds != 89 || f.StaleAfterSeconds != 90 {
 		t.Errorf("at 89 s: %+v", f)
 	}

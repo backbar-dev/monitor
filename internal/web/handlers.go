@@ -29,12 +29,16 @@ type state struct {
 }
 
 func (s *Server) state() state {
-	now := s.now().UTC()
 	snap, problem, err := s.evidence.Current()
+	now := s.now().UTC()
 	if err != nil {
 		return state{Freshness: evidence.Freshness{State: evidence.None}, Problem: problem, Now: now}
 	}
-	return state{Snap: snap, Freshness: evidence.SnapshotFreshness(snap, now), Problem: problem, Now: now}
+	freshness := evidence.SnapshotFreshness(snap, now)
+	if freshness.State == evidence.None {
+		return state{Freshness: evidence.Freshness{State: evidence.None}, Problem: "The snapshot timestamp is ahead of the Monitor clock.", Now: now}
+	}
+	return state{Snap: snap, Freshness: freshness, Problem: problem, Now: now}
 }
 
 // ---- The API ----

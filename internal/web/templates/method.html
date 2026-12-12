@@ -3,7 +3,7 @@
 <p class="lede">Monitor reads one folder that a small collector on the server writes. Monitor cannot reach the server's own files, start a check or run a command.</p></div></div>
 <h2>Collection</h2>
 <p>The collector runs every 30 seconds at the lowest priority. It reads the kernel's memory, CPU and load figures, measures each disk, and reads each container's memory from the kernel's control groups. It never uses the Docker socket. It then reads the results that the server's own scheduled checks have already written. It writes a new snapshot of the figures, and Monitor checks every file in the snapshot against its recorded hash before using it.</p>
-<p>A snapshot counts as current for three collection intervals. After that, every page says the figures are out of date and shows the last ones it has. If the newest snapshot fails its check, Monitor keeps showing the previous one and says so.</p>
+<p>Monitor checks the snapshot time when you load the page. If that time is ahead of Monitor’s clock, it withholds the figures. A snapshot counts as current for three collection intervals, with a minimum of one minute. Older figures are marked out of date. If a file check fails, Monitor can show the previous verified snapshot with a warning.</p>
 <h2>Units</h2>
 <p>Memory is in mebibytes. Available memory is the kernel's estimate, which counts reclaimable cache as available. An app's memory is what its containers use, less the file cache the kernel would reclaim first, as <code>docker stats</code> reports it.</p>
 <p>CPU is the busy share of all cores together over the interval between two readings, so 100% means every core was busy. Load is divided by the number of cores, so 1 per core means as much work was waiting as the cores could run.</p>
