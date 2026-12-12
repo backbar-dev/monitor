@@ -1,21 +1,21 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><h1>Checked from outside the server</h1>
-<p class="lede">An independent availability checker, which runs away from the club's server, asks the club's site for a page at a fixed interval and records whether it answered. The server cannot hide its own outages from this record.</p></div></div>
+<p class="lede">Monitor shows published availability observations. Open a record to see what was checked, when and how.</p></div></div>
 {{template "freshness" .}}
 {{with .Records}}{{with index . 0}}
 <section aria-labelledby="latest">
   <h2 id="latest">The latest record</h2>
   <p>{{template "record-state" .}} {{template "record-when" .}}</p>
-  {{if .Stale}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The checker has not reported within its expected interval, so this record is out of date. Its last figures are shown, not current ones.</p></div>{{end}}
+  {{if .Stale}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>This record is past its freshness limit. It shows the last published observation.</p></div>{{end}}
   <dl class="facts bb-metrics">{{range .Measures}}<div class="fact bb-stat{{if not .OK}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-radar"}}{{.Label}}</dt><dd><span class="fact-value bb-value metric-figure">{{measure .}}</span>{{if not .OK}}<span class="fact-of bb-unit"> {{.Reason}}</span>{{end}}</dd></div>{{end}}</dl>
   <p><a href="/records/{{.ID}}/">The full record, with its method and evidence</a></p>
 </section>
 {{end}}
 <section aria-labelledby="history">
-  <h2 id="history">Earlier records</h2>
+  <h2 id="history">Published records</h2>
   {{template "record-table" .}}
 </section>
 {{else}}
-<div class="message" role="status">{{template "icon-info"}}<p>The independent availability checker's history is not recorded yet.</p></div>
+<div class="message" role="status">{{template "icon-info"}}<p>Outside check results are not recorded here yet.</p></div>
 {{end}}
 {{end}}{{end}}

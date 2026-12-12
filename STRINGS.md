@@ -522,13 +522,16 @@ These pages read the evidence records, the operational timeline and the traffic 
 
 ### `internal/web/templates/outside.html`
 
+The outside check wording below is a draft for development review.
+
 - Checked from outside the server
-- An independent availability checker, which runs away from the club's server, asks the club's site for a page at a fixed interval and records whether it answered. The server cannot hide its own outages from this record.
+- Monitor shows published availability observations. Open a record to see what was checked, when and how.
 - The latest record
-- The checker has not reported within its expected interval, so this record is out of date. Its last figures are shown, not current ones.
+- This record is past its freshness limit. It shows the last published observation.
 - The full record, with its method and evidence
-- Earlier records
-- The independent availability checker's history is not recorded yet.
+- Published records
+- Outside check results are not recorded here yet. The Overview uses the same message.
+- Outside check records. This is the Overview link to this page.
 
 ### The pages' headings in the menu and on the overview (`layout.html`, `overview.html`)
 

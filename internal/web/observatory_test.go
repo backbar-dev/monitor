@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The Observatory demonstration snapshot (internal/evidence/testdata/
@@ -117,5 +118,48 @@ func TestOverviewShowsTheAvailabilityFigureOfARealFetcherRecord(t *testing.T) {
 		if !strings.Contains(record, want) {
 			t.Errorf("the record page lacks %q: %q", want, record)
 		}
+	}
+}
+
+func TestOutsideReportsPublishedObservations(t *testing.T) {
+	observatory := filepath.Join("..", "evidence", "testdata", "observatory")
+	for _, tc := range []struct {
+		name, dir, want string
+		now             time.Time
+		hasRecord       bool
+	}{
+		{"no records", fixtureDir, "Outside check results are not recorded here yet.", reviewerNow, false},
+		{"current record", observatory, "Share of expected checks answered", reviewerNow, true},
+		{"stale record", observatory, "This record is past its freshness limit.", fixtureGen.Add(10 * time.Minute), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newServer(t, Site{}, opts{dir: tc.dir, now: tc.now})
+			outside := get(h, "/outside/")
+			overview := get(h, "/")
+			if outside.Code != 200 || overview.Code != 200 {
+				t.Fatalf("outside and overview returned %d and %d", outside.Code, overview.Code)
+			}
+			body := rvTextOf(rvMainOf(outside.Body.String()))
+			for _, want := range []string{"Monitor shows published availability observations.", tc.want} {
+				if !strings.Contains(body, want) {
+					t.Errorf("outside page is missing %q", want)
+				}
+			}
+			for _, claim := range []string{"at a fixed interval", "cannot hide its own outages", "has not reported", "Earlier records"} {
+				if strings.Contains(body, claim) {
+					t.Errorf("outside page contains unsupported wording %q", claim)
+				}
+			}
+			if strings.Contains(body, "Published records") != tc.hasRecord {
+				t.Error("the records table heading should appear only when records are listed")
+			}
+			overviewBody := rvMainOf(overview.Body.String())
+			if !strings.Contains(overviewBody, `href="/outside/">Outside check records`) {
+				t.Error("overview does not link to the outside records")
+			}
+			if !tc.hasRecord && !strings.Contains(overviewBody, tc.want) {
+				t.Error("overview does not describe missing outside results")
+			}
+		})
 	}
 }

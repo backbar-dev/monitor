@@ -77,10 +77,10 @@
 </section>
 {{end}}
 <section class="bb-panel" aria-labelledby="outside">
-  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/outside/">Check history{{template "icon-arrow"}}</a></div>
+  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/outside/">Outside check records{{template "icon-arrow"}}</a></div>
   {{with .Records}}{{with index . 0}}
   <dl class="bb-meta"><div><dt>Result</dt><dd>{{template "record-state" .}}</dd></div><div><dt>Last reported</dt><dd>{{template "record-when" .}}</dd></div>{{with measureOf .Measures "availability"}}<div><dt>{{.Label}}</dt><dd>{{measure .}}</dd></div>{{end}}</dl>
-  {{end}}{{else}}<p class="bb-panel-note">The independent availability checker's history is not recorded yet.</p>{{end}}
+  {{end}}{{else}}<p class="bb-panel-note">Outside check results are not recorded here yet.</p>{{end}}
 </section>
 </div>
 <section aria-labelledby="more">
