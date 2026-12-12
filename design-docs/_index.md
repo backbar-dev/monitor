@@ -23,6 +23,26 @@ verifies every snapshot against its manifest before using it, keeps the last
 verified snapshot when a newer one is refused, and shows stale or missing
 evidence as such rather than substituting a figure.
 
+## Reading an open page
+
+On pages with a snapshot banner, Monitor judges freshness when it serves
+the page. A snapshot becomes stale once its age exceeds three sample
+intervals or one minute, whichever is longer. When a snapshot is available,
+its collection time stays visible. Each measurement or check can have its
+own earlier observation time.
+
+On a page that opened with a current snapshot, the browser uses the time
+remaining at the server and elapsed time since the response started to
+show a warning when the snapshot expires. It checks again when the page
+regains focus or visibility. Time between the server check and the
+first response byte can delay the warning. So can a device that pauses its
+clock during sleep. Without JavaScript the page keeps the assessment made
+when Monitor served it.
+
+Choose **Refresh this view** to request the same page and filters again.
+Monitor may still have the same snapshot. Keeping a page open does not
+poll the server or ask the collector to take a measurement.
+
 ## Who does what
 
 | Role | Held by | Does in the app |
