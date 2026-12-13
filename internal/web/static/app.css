@@ -748,3 +748,126 @@ body.bb-engineering :is(td.num, .bb-counts dd, .bb-chart .bb-meta dd, time, code
   font-family: var(--brand-font-figures, var(--brand-font-heading));
   font-variant-numeric: tabular-nums;
 }
+
+/* The table is the text equivalent of the recent measurement plots. */
+.monitor-feed-group > h3 {
+  margin-block: 0 0.25rem;
+}
+.monitor-feed-group + .monitor-feed-group {
+  border-block-start: 1px solid var(--brand-rule);
+  padding-block-start: 1rem;
+}
+.monitor-feed-charts {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin-block: 1rem;
+}
+.monitor-feed-chart {
+  min-inline-size: 0;
+  margin: 0;
+}
+.monitor-feed-chart figcaption {
+  margin-block-start: 0.25rem;
+  color: var(--brand-muted);
+  overflow-wrap: anywhere;
+}
+:is([data-club-window], [data-sse-cost]),
+.monitor-feed-chart[data-monitor-metric="club_gets_per_second"] figcaption {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  :is([data-club-window], [data-sse-cost]) {
+    margin-inline: -0.25rem;
+  }
+}
+.monitor-feed-chart .chart-svg {
+  block-size: 5rem;
+}
+.monitor-feed-point {
+  fill: var(--brand-signal-accent-1, var(--brand-highlight));
+}
+.monitor-feed-values {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.monitor-feed [hidden],
+.monitor-feed[hidden] {
+  display: none;
+}
+
+[data-apps-summary] {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+[data-apps-summary] .bb-button {
+  white-space: normal;
+  max-inline-size: 100%;
+}
+
+
+/* The backup panel can be narrow even on a wide screen at large text sizes. */
+.backup-readings { container-type: inline-size; }
+.backup-label { display: none; }
+.bb-engineering .backup-readings .badge { white-space: normal; }
+@container (width < 19.5rem) {
+  .backup-readings thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .backup-readings :is(table, tbody, tbody tr) { display: block; }
+  .backup-readings tbody tr { padding-block: .25rem; }
+  .backup-readings .bb-table tbody :is(th, td) {
+    display: block;
+    padding: .25rem;
+    overflow-wrap: anywhere;
+    border: 0;
+  }
+  .backup-label { display: block; font-weight: 550; line-height: 1.2; }
+}
+.backup-readings tr:target {
+  scroll-margin-block: 3rem;
+  outline: 3px solid var(--brand-ink);
+  outline-offset: -3px;
+}
+
+/* Let the fixed rail grow with text, keeping the pack's normal widths. */
+@media (width > 800px) {
+  .bb-engineering .bb-page-head { flex-wrap: wrap; }
+  body.bb-engineering { --bb-rail-width: max(196px, 10.5rem); }
+}
+@media (width > 1200px) {
+  body.bb-engineering { --bb-rail-width: max(224px, 10.5rem); }
+}
+
+/* Keep overview notices at their default size and respect enlarged type. */
+.overview-heading ~ .message {
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+.backup-hours { display: inline-block; max-width: 100%; }
+
+.inventory-wrap { min-width: 0; max-width: 100%; }
+table.inventory-table { width: 100%; min-width: 0; table-layout: fixed; }
+.inventory-table th:first-child { width: 38%; }
+.inventory-table :is(th, td) { vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
+.inventory-table tr:target { outline: 2px solid currentColor; outline-offset: -2px; }
+.inventory-group, .inventory-purpose, .inventory-sites { display: block; margin-block: .35em 0; }
+.inventory-purpose, .inventory-sites { font-weight: normal; }
+.inventory-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .65rem 1rem;
+  margin: 0;
+}
+.inventory-readings dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 36rem) {
+  .inventory-table :is(th, td) { padding-inline: .35rem; }
+}
+
+[data-snapshot-part] { display: contents; }
+[data-age] { font-variant-numeric: tabular-nums; }

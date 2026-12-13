@@ -1,6 +1,7 @@
 package web
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"html/template"
 	"math"
@@ -15,9 +16,15 @@ import (
 // invents a figure: a metric without a measured value reads as its status.
 func funcs() template.FuncMap {
 	f := template.FuncMap{
-		"metric": metricText,
-		"share":  shareText,
-		"when":   whenText,
+		"inventory": inventory, "serviceAnchor": serviceAnchor, "attention": attention,
+		"changes": changes, "changeTime": changeTime,
+		"firstOverdue": firstOverdue,
+		"metric":       metricText,
+		"share":        shareText,
+		"when":         whenText,
+
+		"inventoryTotals": inventoryTotals,
+
 		"whenp": func(s *string) string {
 			if s == nil {
 				return ""
@@ -363,4 +370,37 @@ func stepText(sec int) string {
 		return fmt.Sprintf("every %d minutes", sec/60)
 	}
 	return fmt.Sprintf("every %d hours", sec/3600)
+}
+
+type backupWarning struct {
+	evidence.Backup
+	Anchor string
+}
+
+// A saved fragment must never select the next occupant of a row position.
+// Only link a unique named service in the snapshot that supplied the warning.
+func firstOverdue(s *evidence.Snapshot) *backupWarning {
+	if s == nil || s.Summary.BackupsStatus != "measured" {
+		return nil
+	}
+	for _, b := range s.Summary.Backups {
+		if !b.AgeHours.OK() || b.Fresh == nil || *b.Fresh {
+			continue
+		}
+		w := &backupWarning{Backup: b}
+		if strings.TrimSpace(b.Service) == "" {
+			return w
+		}
+		count := 0
+		for _, row := range s.Summary.Backups {
+			if row.Service == b.Service {
+				count++
+			}
+		}
+		if count == 1 {
+			w.Anchor = fmt.Sprintf("backup-%x", sha256.Sum256([]byte(s.ID+"\x00"+b.Service)))
+		}
+		return w
+	}
+	return nil
 }
