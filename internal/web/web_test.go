@@ -33,8 +33,9 @@ var (
 )
 
 type opts struct {
-	dir string
-	now time.Time
+	dir   string
+	now   time.Time
+	clock func() time.Time
 }
 
 func newServer(t *testing.T, site Site, o ...opts) http.Handler {
@@ -56,6 +57,9 @@ func newServer(t *testing.T, site Site, o ...opts) http.Handler {
 		now = fixtureGen.Add(20 * time.Second)
 	}
 	src := &evidence.Source{Dir: dir, Now: func() time.Time { return now }}
+	if o[0].clock != nil {
+		src.Now = o[0].clock
+	}
 	srv, err := New(Deps{Config: config.Config{PublicURL: origin, SiteOrigin: siteOrigin}, Store: st,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Site: site, Evidence: src})
 	if err != nil {
@@ -374,5 +378,102 @@ func TestBackupsAndReleasesShown(t *testing.T) {
 	}
 	if dep := get(h, "/deployments/").Body.String(); !strings.Contains(dep, "333333333333") {
 		t.Error("the deployments page does not show the published release")
+	}
+}
+
+func TestOverviewOverdueBackup(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		seconds int
+		want    bool
+	}{
+		{"current", 20, true}, {"stale", 91, true}, {"healthy", 20, false}, {"unknown", 20, false}, {"missing age", 20, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			snap := rvNewSnap(t)
+			var s evidence.Summary
+			if err := json.Unmarshal(snap.files["summary.json"], &s); err != nil {
+				t.Fatal(err)
+			}
+			switch tc.name {
+			case "healthy":
+				s.Backups = s.Backups[:1]
+			case "unknown":
+				s.Backups[1].Fresh = nil
+			case "missing age":
+				s.Backups[1].AgeHours = evidence.Metric{Status: evidence.Unavailable, Unit: "hours", Reason: "No successful backup is recorded."}
+			}
+			w := get(newServer(t, Site{}, opts{dir: snap.put("summary.json", s).write(), now: fixtureGen.Add(time.Duration(tc.seconds) * time.Second)}), "/")
+			page := w.Body.String()
+			head, _, ok := strings.Cut(page, "Latest measurements")
+			if w.Code != 200 || !ok || !strings.Contains(page, "50 h ago") && tc.want {
+				t.Fatal("missing overview measurements")
+			}
+			if strings.Contains(head, "out of date") != (tc.name == "stale") {
+				t.Fatal("snapshot freshness changed")
+			}
+			if strings.Contains(head, `href="#backups"`) != tc.want {
+				t.Fatal("unexpected backup link state")
+			}
+			if tc.want && (!strings.Contains(head, "website backup overdue") || !strings.Contains(head, "50 h") || !strings.Contains(head, "26 h") || !strings.Contains(page, `id="backups" tabindex="-1"`)) {
+				t.Fatal("missing backup evidence or destination")
+			}
+		})
+	}
+}
+
+func TestBackupDestination(t *testing.T) {
+	page := func(change string) string {
+		snap := rvNewSnap(t)
+		var s evidence.Summary
+		if err := json.Unmarshal(snap.files["summary.json"], &s); err != nil {
+			t.Fatal(err)
+		}
+		healthy, late := s.Backups[0], s.Backups[1]
+		switch change {
+		case "reordered":
+			s.Backups = []evidence.Backup{late, healthy}
+		case "replaced":
+			s.Backups[1].Service = "other"
+		case "removed":
+			s.Backups = s.Backups[:1]
+		case "duplicate":
+			s.Backups[0].Service = late.Service
+		case "unnamed":
+			s.Backups[1].Service = ""
+		}
+		w := get(newServer(t, Site{}, opts{dir: snap.put("summary.json", s).write(), now: fixtureGen.Add(20 * time.Second)}), "/")
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Latest measurements") {
+			t.Fatal(change)
+		}
+		return w.Body.String()
+	}
+	link := regexp.MustCompile(`href="#(backup-[a-f0-9]+)"`)
+	for _, change := range []string{"original", "reordered", "replaced"} {
+		body := page(change)
+		a := link.FindAllStringSubmatch(body, -1)
+		if len(a) != 1 {
+			t.Fatalf("%s: want one direct link", change)
+		}
+		id := `id="` + a[0][1] + `"`
+		service := "website"
+		if change == "replaced" {
+			service = "other"
+		}
+		if strings.Count(body, id) != 1 || !strings.Contains(body, id+" tabindex=\"-1\">\n      <th scope=\"row\">"+service+"</th>") {
+			t.Fatal("wrong row", change)
+		}
+		if change == "original" && strings.Contains(page("replaced"), id) {
+			t.Fatal("replacement inherited destination")
+		}
+	}
+	for _, change := range []string{"duplicate", "unnamed", "removed"} {
+		body := page(change)
+		if link.MatchString(body) || strings.Contains(body, `id="backup-`) {
+			t.Fatal("ambiguous target", change)
+		}
+		if change != "removed" && !strings.Contains(body, `href="#backups"`) {
+			t.Fatal("missing section fallback")
+		}
 	}
 }

@@ -589,3 +589,57 @@ and note above. `<date>` is each record's read time, such as 8 December 2026.
 - Subject: The public pages, checked from outside the server.
 - Method: An independent availability checker, run away from the server, asks for the public pages at a fixed interval and records whether every one answered. The figures cover the period shown, at most the last 30 days; a check that is missing from the checker's history counts as not checked, never as answered.
 - Measures: Period covered; Checks expected; Checks made; Checks not answered; Share of expected checks made; Share of expected checks answered; Longest run of checks not answered; Check interval.
+
+## Local measurement panels on Overview and Apps
+
+These panels appear only on loopback with `?live=1`. The following wording
+covers the local demonstration.
+
+- Live measurements. Monitoring traffic. Club activity. Monitor process.
+- Recent measurement values. Recent live measurements, newest first. Measurement time (UTC).
+- Successful Club GETs. Club rate. Mean handling time. Interval. Monitor process CPU. Go runtime memory. All live streams.
+- Live measurements are off. Connecting to live measurements. Live measurements are connected. Measurements are updating by periodic refresh.
+- Live measurements are [stale, unavailable, disconnected or paused]. Any values shown are previous measurements.
+- Club measurements unavailable. Waiting for a complete interval. No requests to time. Handling time unavailable. Stream traffic unavailable.
+
+- Live activity. Start live measurements. Stop live measurements.
+- The app inventory above is a collector snapshot. Refresh the page to check for a newer inventory.
+- Last sample [measurement time] UTC.
+- Successful Club GET requests. The rate includes public assets and excludes Monitor requests.
+- Monitor stream traffic. This counts event data only. It excludes headers and transport overhead.
+- [Rate] GETs/s over [interval] ms. Mean handling time [duration] ms.
+- [Rate] B/s across all live streams. [Count] bytes written over [interval] ms.
+
+## Dashboard and Apps inventory
+
+- Age at page load [seconds] s. Latest recorded container [start or stop] · [service] · [time].
+- [Service] was not running at collection. Check [service] in Apps.
+- [Service] backup overdue at collection. Last success [age] earlier. Limit [hours]. View backups.
+- The collector groups containers by service. Each row shows the state and resources of one group.
+- Example sites in this group. The collector reports resources for their shared service.
+- Containers outside the catalogue are counted together. Sites sharing a service share its resource figures.
+- State, containers running, memory, restarts, stopped for lack of memory and signed identity check. Other containers show only containers running and combined memory.
+
+### Running at collection
+
+- [Count] containers · [count] in named services and [count] in Other containers.
+- Running service groups · [count]. Running applications in the catalogue · [count]. Each running application counts once, including when it uses several containers.
+- The collector counted every running service group as an app. An application-only count is unavailable.
+- The collector did not confirm how applications were counted.
+- These rows match the Overview total for this snapshot. Running state does not verify health. Other containers have no public breakdown.
+- Container totals could not be reconciled. Check the snapshot time, service rows and Overview before using the count.
+
+### What changed
+
+- Service readings from [earlier time] to [current time].
+- Containers running changed from [running] of [total] to [running] of [total]. The restart counter changed from [earlier value] to [current value].
+- The comparable container counts and restart counters were unchanged.
+- Some services or counters could not be compared. No service has two comparable readings.
+- Current service readings are unavailable. No comparable earlier service reading is available.
+- The snapshot is stale. Current changes are unknown.
+
+### Overview refresh
+
+- Sample age [seconds] s
+- Refresh unavailable. Monitor will try again at the next check.
+- Snapshot stale

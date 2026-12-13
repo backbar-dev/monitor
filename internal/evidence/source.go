@@ -35,13 +35,14 @@ var (
 
 // Snapshot is one verified snapshot, decoded.
 type Snapshot struct {
-	ID          string
-	GeneratedAt time.Time
-	Summary     Summary
-	History     History
-	Services    Services
-	Deployments Deployments
-	Index       Index
+	IncompleteServiceCounts bool
+	ID                      string
+	GeneratedAt             time.Time
+	Summary                 Summary
+	History                 History
+	Services                Services
+	Deployments             Deployments
+	Index                   Index
 	// Records is records/index.json, nil when the snapshot has none, and
 	// Recs every record it lists, by ID.
 	Records *Records
@@ -53,6 +54,8 @@ type Snapshot struct {
 	// SHA-256 from the manifest, for ETags.
 	Runs   map[string]*Run
 	Hashes map[string]string
+	// PriorServices is the adjacent verified collection for local comparisons.
+	PriorServices *Services `json:"-"`
 }
 
 // Run returns a run by suite and ID.
@@ -143,6 +146,7 @@ func (s *Source) refresh() {
 		s.refuse(id, err.Error())
 		return
 	}
+	snap.PriorServices = loadPriorServices(s.Dir, snap)
 	s.cur, s.problem, s.refusedID = snap, "", ""
 }
 
@@ -229,6 +233,28 @@ func Load(dir, id string) (*Snapshot, error) {
 			err = decode(data, &snap.History, KindLive)
 		case "services.json":
 			err = decode(data, &snap.Services, KindLive)
+			// Distinguish omitted counts from measured zero without changing the API.
+			var fields struct {
+				Apps *[]struct {
+					Running *int `json:"containers_running"`
+					Total   *int `json:"containers_total"`
+				} `json:"apps"`
+				Other struct {
+					Running *int `json:"containers_running"`
+				} `json:"other"`
+			}
+			if err == nil && snap.Services.Status == Measured {
+				if err = json.Unmarshal(data, &fields); err == nil {
+					snap.IncompleteServiceCounts = fields.Other.Running == nil || fields.Apps == nil
+					if fields.Apps != nil {
+						for _, a := range *fields.Apps {
+							if a.Running == nil || a.Total == nil {
+								snap.IncompleteServiceCounts = true
+							}
+						}
+					}
+				}
+			}
 		case "deployments.json":
 			err = decode(data, &snap.Deployments, KindDeployments)
 		case "assurance/index.json":

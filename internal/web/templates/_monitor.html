@@ -4,7 +4,7 @@
      reader never takes old figures for current ones. */}}
 {{define "freshness"}}
 {{if eq .Freshness.State "fresh"}}
-<div class="bb-statusbar"><span>{{template "icon-clock"}}Snapshot current</span><span>Collected {{ago .Freshness.AgeSeconds}}</span><span><time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time></span></div>
+<div class="bb-statusbar"><span>{{template "icon-clock"}}Snapshot current</span><span><span data-age-label>Age at page load</span> <span data-age>{{.Freshness.AgeSeconds}}</span> s</span><span><time datetime="{{.Freshness.GeneratedAt}}">{{when .Freshness.GeneratedAt}}</time></span></div>
 {{else if eq .Freshness.State "stale"}}
 <div class="message message--warning" role="status">{{template "icon-alert"}}<p>These figures are out of date. The collector last published them {{ago .Freshness.AgeSeconds}}, at {{when .Freshness.GeneratedAt}}, and new figures are expected every {{.Snap.Summary.SampleInterval}} seconds. Monitor shows the last figures it has rather than estimates.</p></div>
 {{else}}
