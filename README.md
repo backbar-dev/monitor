@@ -1,7 +1,7 @@
 # Monitor
 
 Monitor is the component of Backbar that reads and shows evidence, and never decides or changes anything. It is a Gas app, and
-[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
+Machine’s `design-docs/how-it-fits-together.md` describes the whole platform.
 
 Monitor shows what the shared server measures about itself, and the results
 of the checks run against it, each with the time it was measured and where it
@@ -28,10 +28,12 @@ device, light or dark; `TestThemeContrast` checks both themes against WCAG
 2.2 AA.
 
 The app was started from
-[vps-app-template](https://github.com/uppertoe/vps-app-template) and runs on
+vps-app-template and runs on
 the vps-scaffold platform. The shared parts come
-from [vps-app-kit](https://github.com/uppertoe/vps-app-kit), which Renovate
+from Circuit, which Renovate
 keeps up to date.
+
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide monitor` and `backbar guide engineering`.
 
 ## Working on the app
 
