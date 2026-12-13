@@ -26,7 +26,7 @@
 {{end}}
 <aside class="bb-rail">
   <a class="bb-brand" href="/"><img src="{{brand "logo.svg"}}" alt="" width="28" height="28"><span>{{.Site.Title}}<small>{{.Site.Organisation}}</small></span></a>
-  <nav class="bb-nav" aria-label="Main">
+  <nav class="bb-nav" aria-label="Main" x-data="monitorNav" x-on:focusin="reveal">
     <div><p class="bb-nav-label">Server</p><ul>
       <li><a href="/"{{if eq .Path "/"}} aria-current="page"{{end}}>{{template "icon-box"}}Overview</a></li>
       <li><a href="/resources/"{{if eq .Path "/resources/"}} aria-current="page"{{end}}>{{template "icon-cpu"}}Resources</a></li>

@@ -23,6 +23,34 @@ verifies every snapshot against its manifest before using it, keeps the last
 verified snapshot when a newer one is refused, and shows stale or missing
 evidence as such rather than substituting a figure.
 
+## Reading the dashboard
+
+With JavaScript enabled, the visible Overview checks `/` at the collector's
+sample interval (30 seconds if the interval falls outside 10 to 3,600 seconds).
+It advances the sample age between checks. If a refresh fails, the last
+figures stay on screen. Once the snapshot is stale, What changed reports
+that current changes are unknown.
+
+What changed compares service groups in the current and immediately
+preceding retained snapshots. Monitor checks both manifests, measurement
+times, target class and source. It reports gaps in the comparison. A change
+in a group's restart counter alone cannot tell us how many restarts took
+place because containers can join or leave the group.
+
+A change links to the Apps row for that service and snapshot. If Apps has
+a newer snapshot, the old link no longer selects a row. Check the collection
+time before comparing pages. Reload Apps to see a newer inventory.
+
+Apps reconciles the running container total with named services and a single
+aggregate for other containers. A service can run several containers. An
+application count requires a collector that identifies application roles.
+Example sites describe a shared service. They do not confirm which sites
+are installed. Running counts alone cannot establish health.
+
+The separate live measurement panels on Overview and Apps require a
+loopback URL with `?live=1` and a local sampler for readings. The public
+dashboard uses the collector snapshots. Its refresh does not open a stream.
+
 ## Who does what
 
 | Role | Held by | Does in the app |

@@ -94,15 +94,17 @@ type Summary struct {
 	Load15             Metric    `json:"load_15m"`
 	Load1PerCore       Metric    `json:"load_1m_per_core"`
 	ContainersRunning  Metric    `json:"containers_running"`
-	AppsRunning        Metric    `json:"apps_running"`
-	RequestRate        Metric    `json:"request_rate"`
-	LatencyP95         Metric    `json:"latency_p95_ms"`
-	ErrorShare         Metric    `json:"error_share"`
-	Disks              []Disk    `json:"disks"`
-	BackupsStatus      string    `json:"backups_status"`
-	Backups            []Backup  `json:"backups"`
-	MemoryAccounting   string    `json:"memory_accounting"`
-	CPUAccounting      string    `json:"cpu_accounting"`
+	// ApplicationRolesUsed is absent when the collector did not specify its counting rule.
+	ApplicationRolesUsed *bool    `json:"application_roles_used,omitempty"`
+	AppsRunning          Metric   `json:"apps_running"`
+	RequestRate          Metric   `json:"request_rate"`
+	LatencyP95           Metric   `json:"latency_p95_ms"`
+	ErrorShare           Metric   `json:"error_share"`
+	Disks                []Disk   `json:"disks"`
+	BackupsStatus        string   `json:"backups_status"`
+	Backups              []Backup `json:"backups"`
+	MemoryAccounting     string   `json:"memory_accounting"`
+	CPUAccounting        string   `json:"cpu_accounting"`
 }
 
 // Series is one downsampled series of [unix seconds, value] points.
