@@ -58,7 +58,7 @@ document.addEventListener("alpine:init", () => {
   }));
 });
 
-// The opt-in live view shares a single transport across the document.
+// The live view shares a single transport across the document.
 const monitorStreamPath = '/api/monitor/v1/live';
 const monitorLatestPath = '/api/monitor/v1/live/snapshot';
 const monitorFeeds = new WeakMap();
@@ -153,6 +153,7 @@ function monitorFeed(root, onSample, onState) {
       if (!running || source !== stream) return;
       try {
         accept(JSON.parse(event.data), 'live');
+        failures = 0;
         watch();
       } catch {
         failed();
@@ -237,22 +238,18 @@ function monitorFeed(root, onSample, onState) {
   visibility();
   return stop;
 }
-// Monitor's live display is opt-in. The transport owns the connection and its
+// Monitor's live display starts when visible. The transport owns the connection and its
 // freshness states. This component only keeps and renders received observations.
 document.addEventListener("alpine:init", () => {
   if (typeof monitorFeed !== "function") return;
 
   const limit = 60;
-  const club = { id: "club_requests", label: "Successful Club GETs" };
   const process = [
     { id: "cpu_percent", label: "Monitor process CPU", unit: "%" },
     { id: "memory_bytes", label: "Go runtime memory", unit: "bytes" },
   ];
-  const rate = { id: "club_gets_per_second", label: "Club rate", unit: "GETs/s" };
-  const latency = { id: "club_mean_handling_ms", label: "Mean handling time", unit: "ms" };
-  const span = { id: "club_window_ms", label: "Interval", unit: "ms" };
   const traffic = { id: "sse_body_bytes_per_second", label: "All live streams", unit: "B/s" };
-  const columns = [club, rate, latency, span, ...process, traffic];
+  const columns = [...process, traffic];
   const svgNS = "http://www.w3.org/2000/svg";
   const timeFormat = new Intl.DateTimeFormat("en-AU", {
     year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
@@ -290,15 +287,7 @@ document.addEventListener("alpine:init", () => {
     const iso = sample.measured_at;
     const time = Date.parse(iso);
     if (typeof iso !== "string" || !Number.isFinite(time)) return null;
-    const count = sample[club.id];
     const values = Object.fromEntries(process.map(({ id }) => [id, finite(sample[id])]));
-    values[club.id] = Number.isSafeInteger(count) ? finite(count) : null;
-    const elapsed = finite(sample[span.id]);
-    const perSecond = finite(sample[rate.id]);
-    const valid = values[club.id] !== null && elapsed > 0 && perSecond !== null;
-    values[span.id] = valid ? elapsed : null;
-    values[rate.id] = valid ? perSecond : null;
-    values[latency.id] = valid && perSecond > 0 ? finite(sample[latency.id]) : null;
     const bytes = sample.sse_body_bytes;
     const windowMs = finite(sample.sse_window_ms);
     const measured = Number.isSafeInteger(bytes) && bytes >= 0 && windowMs > 0;
@@ -313,20 +302,9 @@ document.addEventListener("alpine:init", () => {
     return n === null ? "Unavailable" : numberFormat.format(n);
   }
 
-  function handlingText(values) {
-    if (values[rate.id] === 0) return "No requests";
-    const ms = values[latency.id];
-    if (ms === null) return "Unavailable";
-    return ms > 0 && ms < 0.001 ? "<0.001" : valueText(ms);
-  }
-
   function windowText(values) {
-    if (values[club.id] === null) return "Club measurements unavailable.";
-    if (values[rate.id] === null) return "Waiting for a complete interval.";
-    const prefix = valueText(values[rate.id]) + "\u00a0GETs/s over " + valueText(values[span.id]) + "\u00a0ms. ";
-    if (values[rate.id] === 0) return prefix + "No requests to time.";
-    if (values[latency.id] === null) return prefix + "Handling time unavailable.";
-    return prefix + "Mean handling time " + handlingText(values) + "\u00a0ms.";
+    const cpu = values.cpu_percent === null ? "CPU pending" : valueText(values.cpu_percent) + " % CPU";
+    return cpu + " · " + valueText(values.memory_bytes / 1048576) + " MiB runtime memory";
   }
 
   function formatTime(ms) {
@@ -362,14 +340,11 @@ document.addEventListener("alpine:init", () => {
 
     const caption = doc.createElement("figcaption");
     const value = values.at(-1);
-    const time = formatTime(newest);
-    const unit = column.unit ? (column === rate ? "\u00a0" : " ") + column.unit : "";
-    const latest = value === null
-      ? "Unavailable at " + time + " UTC."
-      : valueText(value) + unit + " at " + time + " UTC.";
-    // At large text sizes the scale can wrap before its upper bound.
-    const scaleStart = column === rate ? " Scale 0–\u200b" : " Scale 0–";
-    caption.textContent = latest + scaleStart + valueText(top) + unit + ".";
+    const time = new Date(newest).toISOString().slice(11, 23);
+    const display = n => column.id === "memory_bytes"
+      ? (n / 1048576).toFixed(1) + " MiB" : valueText(n) + " %";
+    const latest = value === null ? "Unavailable" : display(value);
+    caption.textContent = latest + " · " + time + " UTC · scale 0–" + display(top);
     figure.append(caption);
     return figure;
   }
@@ -377,7 +352,6 @@ document.addEventListener("alpine:init", () => {
   function render(root, observations) {
     const history = root.querySelector("[data-monitor-feed-history]");
     const charts = root.querySelector("[data-monitor-feed-charts]");
-    const clubPlot = root.querySelector("[data-monitor-feed-club-plot]");
     const headings = root.querySelector("[data-monitor-feed-columns]");
     const body = root.querySelector("[data-monitor-feed-rows]");
     const doc = root.ownerDocument;
@@ -396,15 +370,13 @@ document.addEventListener("alpine:init", () => {
     clock.scope = "row";
     clock.append(timestamp);
     for (const { id } of columns) {
-      const text = id === latency.id ? handlingText(entry.values) : valueText(entry.values[id]);
+      const text = valueText(entry.values[id]);
       cell(row, "td", text).dataset.monitorMetric = id;
     }
     body.prepend(row);
     if (body.children.length > limit) body.lastElementChild.remove();
 
     root.querySelector("[data-sse-cost]").textContent = entry.cost;
-    root.querySelector("[data-club-window]").textContent = windowText(entry.values);
-    clubPlot.replaceChildren(makePlot(doc, club, observations), makePlot(doc, rate, observations));
     charts.replaceChildren(...process.map(column => makePlot(doc, column, observations)));
     history.hidden = false;
   }
@@ -433,20 +405,10 @@ document.addEventListener("alpine:init", () => {
     return {
       init() {
         root = this.$el;
-        const pageURL = new URL(root.ownerDocument.URL);
-        const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(pageURL.hostname);
-        if (!loopback || pageURL.searchParams.get("live") !== "1") return;
         summary = root.hasAttribute("data-apps-summary");
         root.hidden = false;
         this.toggle();
-        // Reserve the readings before the browser scrolls to this local fragment.
-        if (summary && pageURL.hash === "#apps-live-title") {
-          root.querySelector("time").textContent = "Unavailable";
-          root.querySelector("[data-club-window]").textContent = "Club measurements unavailable.";
-          root.querySelector("[data-sse-cost]").textContent = "Stream traffic unavailable.";
-          root.querySelector("[data-monitor-feed-history]").hidden = false;
-          root.scrollIntoView({ block: "start" });
-        }
+        if (summary && location.hash === "#apps-live-title") root.scrollIntoView({ block: "start" });
       },
       toggle() {
         const button = root.querySelector("[data-monitor-feed-toggle]");
@@ -462,10 +424,9 @@ document.addEventListener("alpine:init", () => {
           } else {
             root.querySelector("[data-monitor-feed-rows]").replaceChildren();
             root.querySelector("[data-monitor-feed-charts]").replaceChildren();
-            root.querySelector("[data-monitor-feed-club-plot]").replaceChildren();
           }
           root.querySelector("[data-sse-cost]").textContent = "";
-          root.querySelector("[data-club-window]").textContent = "";
+          if (summary) root.querySelector("[data-process-window]").textContent = "";
           root.querySelector("[data-monitor-feed-status]").textContent = "Live measurements are off.";
           return;
         }
@@ -482,7 +443,7 @@ document.addEventListener("alpine:init", () => {
             const clock = root.querySelector("time");
             clock.dateTime = next.iso;
             clock.textContent = formatTime(next.time) + " UTC";
-            root.querySelector("[data-club-window]").textContent = windowText(next.values);
+            root.querySelector("[data-process-window]").textContent = windowText(next.values);
             root.querySelector("[data-sse-cost]").textContent = next.cost;
             root.querySelector("[data-monitor-feed-history]").hidden = false;
             return;
@@ -520,13 +481,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (seconds > Number(readings.dataset.limit)) {
       const changes = document.getElementById("changes");
       const title = document.getElementById("change-title");
-      if (changes.contains(document.activeElement) && !title.contains(document.activeElement)) {
+      if (changes && title && changes.contains(document.activeElement) && !title.contains(document.activeElement)) {
         title.focus({ preventScroll: true });
       }
-      const note = document.createElement("p");
-      note.textContent = "The snapshot is stale. Current changes are unknown.";
-      while (title.nextSibling) title.nextSibling.remove();
-      changes.append(note);
+      if (changes && title) {
+        const note = document.createElement("p");
+        note.textContent = "The snapshot is stale. Current changes are unknown.";
+        while (title.nextSibling) title.nextSibling.remove();
+        changes.append(note);
+      }
       readings.querySelector(".bb-statusbar span").textContent = "Snapshot stale";
       readings.dataset.fresh = "stale";
       return;
@@ -550,9 +513,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const incoming = parts(fragment.content);
     const current = parts(document);
     const next = fragment.content.querySelector("#snapshot-poll");
-    if (!next || incoming.length !== 2 ||
+    if (!next || incoming.length !== current.length || !incoming.length ||
         incoming.some((part, i) => part.dataset.snapshotPart !== current[i].dataset.snapshotPart) ||
-        !incoming[0].querySelector("#changes")) return false;
+        (readings.dataset.snapshotPart === "readings" && !incoming[0].querySelector("#changes"))) return false;
 
     const active = document.activeElement;
     const top = active.getBoundingClientRect().top;
@@ -565,11 +528,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const match = replacement.querySelector("#" + CSS.escape(heading.id));
         if (match) match.replaceWith(heading);
       }
-      for (const item of part.querySelectorAll("details[open]")) {
-        const name = item.querySelector("summary").textContent;
-        for (const summary of replacement.querySelectorAll("summary")) {
-          if (summary.textContent === name) summary.parentNode.open = true;
-        }
+      // Resource charts can disappear or change order. Their summaries
+      // have the same visible name, so match them by series, never index.
+      const open = new Set([...part.querySelectorAll("details[open] > summary")]
+        .map(summary => summary.id || summary.textContent));
+      for (const summary of replacement.querySelectorAll("details > summary")) {
+        if (open.has(summary.id || summary.textContent)) summary.parentNode.open = true;
       }
       if (part.contains(active)) {
         focus = [...replacement.querySelectorAll("a,summary,[tabindex]")].find(node =>
@@ -582,7 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
     readings = incoming[0];
     problem.hidden = true;
     startAge();
-    if (!focus || !focus.isConnected) focus = document.getElementById("change-title");
+    if (!focus || !focus.isConnected) focus = document.getElementById("change-title") || document.getElementById("main");
     if (focus !== document.activeElement) focus.focus({ preventScroll: true });
     if (keepPosition) {
       window.scrollBy({ top: focus.getBoundingClientRect().top - top, behavior: "instant" });

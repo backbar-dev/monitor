@@ -1,6 +1,10 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><h1>Apps</h1>
-<p class="lede">The collector groups containers by service. Each row shows the state and resources of one group.</p></div></div>
+<p class="lede">Service groups, container counts and resource use.</p></div></div>
+<div hidden id="snapshot-poll" data-poll hx-get="/services/" hx-swap="none" hx-sync="this:drop"
+     hx-request='{"timeout":9000}' hx-trigger="every {{if and .Snap (ge .Snap.Summary.SampleInterval 10) (le .Snap.Summary.SampleInterval 3600)}}{{.Snap.Summary.SampleInterval}}{{else}}30{{end}}s, visible-again"></div>
+<p id="refresh-problem" class="hint" role="status" hidden>Refresh unavailable. Monitor will try again at the next check.</p>
+<div data-snapshot-part="inventory" data-generated="{{.Freshness.GeneratedAt}}" data-fresh="{{.Freshness.State}}" data-limit="{{.Freshness.StaleAfterSeconds}}">
 {{template "freshness" .}}
 {{with .Snap}}{{$snap := .}}{{$v := .Services}}
 {{if eq $v.Status "measured"}}
@@ -9,8 +13,11 @@
 <h2 id="inventory-summary">Running at collection</h2>
 {{if .Valid}}
 <p><strong>{{.Running}} containers</strong> · {{.Named}} in named services and {{.Other}} in Other containers.</p>
+{{with memoryLeader $snap}}<p><strong>Largest measured memory use</strong> · {{.}}</p>{{end}}
+<p>{{serviceState $snap}}.</p>
+<details class="bb-details"><summary>How the totals are counted</summary>
 <p>Running service groups · {{.Groups}}. {{if .Mapped}}Running applications in the catalogue · {{.Apps}}. Each running application counts once, including when it uses several containers.{{else if .Legacy}}The collector counted every running service group as an app. An application-only count is unavailable.{{else}}The collector did not confirm how applications were counted.{{end}}</p>
-<p class="hint">These rows match the Overview total for this snapshot. Running state does not verify health. Other containers have no public breakdown.</p>
+<p class="hint">These rows match the Overview total for this snapshot. Running state does not verify health. Other containers are outside the public catalogue. Their names stay private.</p></details>
 {{else}}<p class="message message--warning">Container totals could not be reconciled. Check the snapshot time, service rows and Overview before using the count.</p>{{end}}
 </section>
 {{end}}
@@ -28,7 +35,7 @@
       {{end}}
     </th>
     <td><dl class="inventory-readings">
-      <div><dt>State</dt><dd>{{if eq .Status "running"}}Running{{else if eq .Status "not running"}}Not running{{else if eq .Status "not found"}}Not on this server{{else}}Unavailable{{end}}</dd></div>
+      <div><dt>State</dt><dd>{{if eq .Status "running"}}{{if lt .ContainersRunning .ContainersTotal}}Partly running{{else}}Running{{end}}{{else if eq .Status "not running"}}Not running{{else if eq .Status "not found"}}Not on this server{{else}}Unavailable{{end}}</dd></div>
       <div><dt>Containers running</dt><dd>{{.ContainersRunning}} of {{.ContainersTotal}}</dd></div>
       <div><dt>Memory</dt><dd>{{metric .MemoryMiB}}</dd></div>
       <div><dt>Restarts</dt><dd>{{metric .Restarts}}</dd></div>
@@ -37,10 +44,13 @@
     </dl></td>
   </tr>
   {{end}}
-  <tr>
-    <th scope="row">Other containers</th>
+  <tr id="other-containers" tabindex="-1">
+    <th scope="row">Other containers<span class="inventory-group">Outside the catalogue</span><span class="inventory-purpose">Combined readings for services without a public entry. The mix can change between samples.</span></th>
     <td><dl class="inventory-readings">
-      <div><dt>Containers running</dt><dd>{{$v.Other.ContainersRunning}}</dd></div>
+      <div><dt>Containers running</dt><dd>{{if $snap.IncompleteServiceCounts}}Unavailable{{else}}{{$v.Other.ContainersRunning}}{{with $v.Other.ContainersTotal}} of {{.}}{{end}}{{end}}</dd></div>
+      <div><dt>Restarts</dt><dd>{{with $v.Other.Restarts}}{{metric .}}{{else}}Not reported{{end}}</dd></div>
+      <div><dt>Stopped for lack of memory</dt><dd>{{with $v.Other.OOMKills}}{{metric .}}{{else}}Not reported{{end}}</dd></div>
+      {{with otherTrend $.Data}}<div><dt>Since previous sample</dt><dd>{{.}}</dd></div>{{end}}
       <div><dt>Combined memory</dt><dd>{{metric $v.Other.MemoryMiB}}</dd></div>
     </dl></td>
   </tr>
@@ -52,19 +62,19 @@
 <div class="message message--danger" role="status">{{template "icon-alert"}}<p>The collector could not read the containers on its last run, so no app figures are shown.</p></div>
 {{end}}
 {{end}}
+</div>
 <section class="bb-panel monitor-feed" data-apps-summary x-data="monitorChart" aria-labelledby="apps-live-title" hidden>
   <div class="bb-section-head">
     <h2 id="apps-live-title">Live activity</h2>
     <button type="button" class="bb-button" data-monitor-feed-toggle x-on:click="toggle">Start live measurements</button>
   </div>
-  <p>The app inventory above is a collector snapshot. Refresh the page to check for a newer inventory.</p>
+  <p>The app inventory above is a collector snapshot. It refreshes separately from the live Monitor process readings.</p>
   <p data-monitor-feed-status role="status">Live measurements are off.</p>
   <div data-monitor-feed-history hidden>
     <p>Last sample <time></time></p>
     <div class="monitor-feed-group">
-      <h3>Successful Club GET requests</h3>
-      <p data-club-window></p>
-      <p class="bb-panel-note">The rate includes public assets and excludes Monitor requests.</p>
+      <h3>Monitor process</h3>
+      <p data-process-window></p>
     </div>
     <div class="monitor-feed-group">
       <h3>Monitor stream traffic</h3>

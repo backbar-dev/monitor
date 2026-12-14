@@ -1,5 +1,9 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><p class="bb-eyebrow">Capacity and utilisation</p><h1>Resources</h1><p class="bb-subtitle">Memory, CPU, load, swap, disk and containers over time.</p></div></div>
+<div hidden id="snapshot-poll" data-poll hx-get="/resources/?window={{.Window}}" hx-swap="none" hx-sync="this:drop"
+     hx-request='{"timeout":9000}' hx-trigger="every {{if and .Snap (ge .Snap.Summary.SampleInterval 10) (le .Snap.Summary.SampleInterval 3600)}}{{.Snap.Summary.SampleInterval}}{{else}}30{{end}}s, visible-again"></div>
+<p id="refresh-problem" class="hint" role="status" hidden>Refresh unavailable. Monitor will try again at the next check.</p>
+<div data-snapshot-part="resources" data-generated="{{.Freshness.GeneratedAt}}" data-fresh="{{.Freshness.State}}" data-limit="{{.Freshness.StaleAfterSeconds}}">
 {{template "freshness" .}}
 <ul class="tabs bb-tabs" aria-label="Time window">
   <li><a href="?window=1h"{{if eq .Window "1h"}} aria-current="page"{{end}}>Last hour</a></li>
@@ -26,7 +30,7 @@
   </svg>
   <p class="bb-panel-note">{{.From}} → {{.To}}</p>
   {{if .Missing}}<p class="bb-panel-note">{{.Missing}} of {{.Points}} points have no sample, and are left as gaps.</p>{{end}}
-  <details class="bb-details"><summary>Sampling method</summary><p>{{if eq .Aggregation "mean"}}Each point is the mean of the samples taken {{.StepText}}.{{else}}Each point is one sample, taken {{.StepText}}.{{end}}</p></details>
+  <details class="bb-details"><summary id="sampling-{{.Key}}">Sampling method</summary><p>{{if eq .Aggregation "mean"}}Each point is the mean of the samples taken {{.StepText}}.{{else}}Each point is one sample, taken {{.StepText}}.{{end}}</p></details>
   {{end}}
 </figure>
 {{end}}
@@ -35,4 +39,5 @@
 <div class="empty">{{template "shapes" ""}}<p class="empty-title">The collector has not kept enough samples for this window yet.</p></div>
 {{end}}
 {{end}}
+</div>
 {{end}}{{end}}

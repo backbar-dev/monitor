@@ -17,7 +17,7 @@ import (
 func funcs() template.FuncMap {
 	f := template.FuncMap{
 		"inventory": inventory, "serviceAnchor": serviceAnchor, "attention": attention,
-		"changes": changes, "changeTime": changeTime,
+		"memoryLeader": memoryLeader, "checkSummary": checkSummary, "serviceState": serviceState, "instruments": instruments, "otherTrend": otherTrend, "changes": changes, "changeTime": changeTime,
 		"firstOverdue": firstOverdue,
 		"metric":       metricText,
 		"share":        shareText,

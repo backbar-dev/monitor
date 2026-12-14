@@ -95,3 +95,23 @@ are removed without redirects. The versioned JSON API keeps `/api/monitor/v1/`.
 The [connections](connections.md) page lists every service that sends
 information to the app and every service the app sends information to.
 Monitor has none.
+
+## Operator overview and live measurements
+
+The Helm overview leads with sample age, named service state, capacity
+and changes. History lines cover the last hour. A stopped container
+and a missing reading mean different things. Running counts alone do
+not establish external availability. Apps groups services outside the
+catalogue without names. The optional total, restart and out-of-memory
+counters are absent on older collectors. A difference between aggregate
+readings need not refer to the same containers.
+
+Overview, Apps and Resources follow the collector interval while visible.
+The separate public GET at `/api/monitor/v1/live` streams Monitor process
+CPU, Go memory and aggregate event bytes over SSE. It sends an initial
+snapshot, compact readings and a fresh snapshot after a gap. One shared
+sampler runs every second, backing off to two seconds after dropped
+updates. Each of at most 100 subscribers holds one pending reading.
+The browser suspends the stream while hidden and falls back to conditional
+GETs at `/api/monitor/v1/live/snapshot` when streaming is unavailable.
+This feed cannot measure CPU for the whole host or requests to other sites.

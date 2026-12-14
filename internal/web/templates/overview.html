@@ -1,7 +1,7 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head overview-heading">
-  <div><p class="bb-eyebrow">Server telemetry</p><h1>Overview</h1><p class="bb-subtitle">Resources, backups and the latest checks.</p></div>
-  <a class="bb-button" href="/resources/">Resource history{{template "icon-arrow"}}</a>
+  <div><p class="bb-eyebrow">Server activity</p><h1>Overview</h1><p class="bb-subtitle">Capacity, service changes and recovery.</p></div>
+  <a class="bb-button" href="/timeline/">Activity history{{template "icon-arrow"}}</a>
 </div>
 {{/* poll: a visible Overview follows verified collector snapshots without restarting the live feed. */}}
 <div hidden id="snapshot-poll" data-poll hx-get="/" hx-swap="none" hx-sync="this:drop"
@@ -9,19 +9,12 @@
 <p id="refresh-problem" class="hint" role="status" hidden>Refresh unavailable. Monitor will try again at the next check.</p>
 <div data-snapshot-part="readings" data-generated="{{.Freshness.GeneratedAt}}" data-fresh="{{.Freshness.State}}" data-limit="{{.Freshness.StaleAfterSeconds}}">
 {{template "freshness" .}}
-<section id="changes" aria-labelledby="change-title">
-  <h2 id="change-title" tabindex="-1">What changed</h2>
-  {{with changes .}}
-  {{if .Reason}}<p>{{.Reason}}</p>{{else}}
-  <p class="hint">Service readings from <time datetime="{{.From}}">{{changeTime .From}}</time> to <time datetime="{{.To}}">{{changeTime .To}}</time></p>
-  {{range .Rows}}
-  <p><strong><a href="/services/#{{.Anchor}}">{{.Title}}</a></strong> · {{.Reading}}</p>
-  {{else}}<p>The comparable container counts and restart counters were unchanged.</p>{{end}}
-  {{if .Partial}}<p>Some services or counters could not be compared.</p>{{end}}
-  {{end}}{{end}}
-</section>
 {{$warning := firstOverdue .Snap}}
 {{with .Snap}}{{$s := .Summary}}
+<div class="helm-state">
+  <strong>{{serviceState .}} at collection</strong>
+  <a href="/services/">View services{{template "icon-arrow"}}</a>
+</div>
 {{with attention .}}
 {{with .Stopped}}<div class="message message--warning" id="service-alert">{{template "icon-alert"}}<p><strong>{{.Title}} was not running at collection.</strong> <a href="/services/{{with serviceAnchor $.Data.Snap .Name}}#{{.}}{{end}}">Check {{.Title}} in Apps</a></p></div>{{end}}
 {{with .Latest}}<p class="hint">Latest recorded container {{.Kind}} · <a href="/services/{{.Name}}/">{{.Title}}</a> · {{when .At}}</p>{{end}}
@@ -30,13 +23,19 @@
 <div class="message message--warning">{{template "icon-alert"}}<p><strong>{{if .Anchor}}<a href="#{{.Anchor}}">{{.Service}} backup overdue at collection.</a>{{else}}Backup overdue at collection.{{end}}</strong> Last success <span class="backup-hours">{{metric .AgeHours}}</span> earlier. Limit <span class="backup-hours">{{.LimitHours}} h</span>. <a href="#backups">View backups</a></p></div>
 {{end}}
 <section aria-labelledby="now">
-  <div class="bb-section-head"><h2 id="now">Latest measurements</h2><a href="/method/">Sources and definitions</a></div>
+  <div class="bb-section-head"><h2 id="now">Server capacity</h2><a href="/resources/?window=1h">Last hour{{template "icon-arrow"}}</a></div>
+  <div class="helm-instruments">
+    {{range instruments .}}
+    <a href="{{.Link}}" class="helm-instrument">
+      <span>{{.Label}}</span><strong>{{.Value}}</strong>
+      {{if .Lines}}<svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">{{range .Lines}}<polyline class="chart-line" points="{{.}}"/>{{end}}</svg>{{end}}
+      <small>{{.Detail}}</small>
+    </a>
+    {{end}}
+  </div>
+  <details class="bb-details helm-extra"><summary>Traffic, load and collection cost</summary>
   <dl class="facts bb-metrics">
-    {{template "fact" (fact "Memory available" "memory" $s.MemoryAvailableMiB (metric $s.MemoryTotalMiB))}}
-    {{template "fact" (fact "CPU busy" "cpu" $s.CPUBusyShare "")}}
     {{template "fact" (fact "Load per core" "load" $s.Load1PerCore "")}}
-    {{template "fact" (fact "Containers running" "box" $s.ContainersRunning "")}}
-    {{range $s.Disks}}{{template "fact" (fact (print "Disk in use, " .Label) "disk" .UsedShare (metric .TotalGiB))}}{{end}}
     {{template "fact" (fact "Requests per second" "traffic" $s.RequestRate "")}}
     {{template "fact" (fact "Response time · p95" "clock" $s.LatencyP95 "")}}
     {{template "fact" (fact "Requests that failed" "traffic" $s.ErrorShare "")}}
@@ -46,35 +45,42 @@
     <div><dt>Sample interval</dt><dd>{{$s.SampleInterval}} s</dd></div>
     {{with $s.Collector.Cost}}<div><dt>Previous collection · CPU</dt><dd>{{.CPUMillis}} ms</dd></div><div><dt>Previous collection · peak memory</dt><dd>{{.MaxRSSMiB}} MiB</dd></div>{{else}}<div><dt>Collector cost</dt><dd>Not yet measured; available from the second run.</dd></div>{{end}}
   </dl>
-  <details class="bb-details"><summary>About these measurements</summary><p>Every figure is measured on the shared server. Missing values remain explicit. CPU is the busy share of all cores together, so 100% means every core was busy. The collector's own cost is published from its second run onwards.</p></details>
+  <p>Every figure is measured on the shared server. Missing values remain explicit. CPU is the busy share of all cores together, so 100% means every core was busy. The collector's own cost is published from its second run onwards.</p></details>
 </section>
 {{end}}
+<section id="changes" class="helm-change" aria-labelledby="change-title">
+  <h2 id="change-title" tabindex="-1">What changed</h2>
+  {{with changes .}}
+  {{if .Reason}}<p>{{.Reason}}</p>{{else}}
+  <p class="hint">Service readings from <time datetime="{{.From}}">{{changeTime .From}}</time> to <time datetime="{{.To}}">{{changeTime .To}}</time></p>
+  {{range .Rows}}
+  <p><strong><a href="/services/#{{.Anchor}}">{{.Title}}</a></strong> · {{.Reading}}</p>
+  {{else}}<p>No changes in the compared service counts or restart counters.</p>{{end}}
+  {{if .Partial}}<p>Some services or counters could not be compared.</p>{{end}}
+  {{end}}{{end}}
+  {{with otherTrend .}}<p>Outside the catalogue · <a href="/services/#other-containers">{{.}}</a></p>{{end}}
+</section>
 </div>
 <section class="bb-panel monitor-feed" aria-labelledby="monitor-feed-title" data-monitor-feed x-data="monitorChart" hidden>
   <div class="bb-section-head">
-    <h2 id="monitor-feed-title">Live measurements</h2>
+    <h2 id="monitor-feed-title">Live · Monitor process</h2>
     <button type="button" class="bb-button" data-monitor-feed-toggle x-on:click="toggle">Start live measurements</button>
   </div>
   <p data-monitor-feed-status role="status">Live measurements are off.</p>
   <div data-monitor-feed-history hidden>
-    <section class="monitor-feed-group" aria-labelledby="monitor-traffic-title" data-monitor-traffic>
-      <h3 id="monitor-traffic-title">Monitoring traffic</h3>
-      <p data-sse-cost></p>
-      <p class="bb-panel-note">Last interval, server-sent event bodies only. Total network traffic also includes headers, transport overhead and other responses such as polling and Club pages. CPU below covers the shared process.</p>
-    </section>
-    <section class="monitor-feed-group" aria-labelledby="monitor-feed-club-title" data-monitor-feed-club>
-      <h3 id="monitor-feed-club-title">Club activity</h3>
-      <p class="bb-panel-note">The total counts successful Club GETs since startup, including public assets. Monitor requests are excluded. The rate uses the elapsed sampling interval. Handling time measures server work through the response write.</p>
-      <p data-club-window></p>
-      <div class="monitor-feed-charts" data-monitor-feed-club-plot aria-hidden="true"></div>
-    </section>
     <section class="monitor-feed-group" aria-labelledby="monitor-feed-process-title" data-monitor-feed-process>
-      <h3 id="monitor-feed-process-title">Monitor process</h3>
-      <p class="bb-panel-note">Club and Monitor share this local process. CPU is its share of one core and can exceed 100%. Memory is Go runtime memory less what Go has returned to the operating system.</p>
+      <h3 id="monitor-feed-process-title" class="helm-sr">Process measurements</h3>
+      <p class="bb-panel-note">Normally every second. CPU is a share of one core. Host totals above follow the collector.</p>
       <div class="monitor-feed-charts" data-monitor-feed-charts aria-hidden="true"></div>
     </section>
     <details class="bb-details">
-      <summary>Recent measurement values</summary>
+      <summary>Stream overhead and recent readings</summary>
+    <section class="monitor-feed-group" aria-labelledby="monitor-traffic-title" data-monitor-traffic>
+      <h3 id="monitor-traffic-title">Monitoring traffic</h3>
+      <p data-sse-cost></p>
+      <p class="bb-panel-note">Last interval, server-sent event bodies only. Total network traffic also includes headers, transport overhead and other responses such as polling and page loads.</p>
+    </section>
+
       <div class="table-wrap bb-table-wrap monitor-feed-values" tabindex="0" role="region" aria-label="Recent measurement values">
         <table class="table bb-table">
           <caption>Recent live measurements, newest first</caption>
@@ -89,6 +95,8 @@
 {{if .Suites}}
 <section class="bb-panel" aria-labelledby="checks">
   <div class="bb-section-head"><h2 id="checks">Audit results</h2><a href="/assurance/">All runs{{template "icon-arrow"}}</a></div>
+  <p>{{checkSummary .Suites}}</p>
+  <details class="bb-details"><summary>Results and dates by check</summary>
   <div class="table-wrap bb-table-wrap">
   <table class="table bb-table">
     <thead><tr><th scope="col">Check</th><th scope="col">Freshness</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
@@ -108,10 +116,10 @@
     </tbody>
   </table>
   </div>
-  <details class="bb-details"><summary>Result categories and provenance</summary><p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/assurance/">View each check’s provenance and history.</a></p></details>
+  <p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/assurance/">View each check’s provenance and history.</a></p></details>
 </section>
 {{end}}
-<div class="bb-grid">
+<div class="bb-grid helm-checks">
 {{with .Snap}}{{$s := .Summary}}
 <section class="bb-panel" aria-labelledby="backups">
   <div class="bb-section-head"><h2 id="backups" tabindex="-1">Backups</h2><a href="/drills/">Recovery drills</a></div>
@@ -136,9 +144,9 @@
   </table>
   </div>
   {{else if eq $s.BackupsStatus "not published"}}
-  <p>This server does not publish its backup times.</p>
+  <p class="bb-panel-note">This server does not publish its backup times.</p>
   {{else}}
-  <p>The collector could not read the backup records on its last run.</p>
+  <p class="bb-panel-note">The collector could not read the backup records on its last run.</p>
   {{end}}
 </section>
 {{end}}
@@ -150,7 +158,7 @@
 </section>
 </div>
 </div>
-<section aria-labelledby="more">
+<section class="helm-explore" aria-labelledby="more">
   <h2 id="more">Explore the evidence</h2>
   <ul class="bb-links">
     <li><a href="/load/">Load tests{{template "icon-arrow"}}</a></li>

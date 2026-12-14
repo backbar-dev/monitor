@@ -24,8 +24,9 @@ func TestOverviewPollUsesCollectorInterval(t *testing.T) {
 			strings.Count(body, "data-snapshot-part=") != 2 || !strings.Contains(body, `id="changes"`) {
 			t.Fatalf("unexpected response for %d seconds", tc.interval)
 		}
-		if strings.Contains(get(h, "/services/").Body.String(), "data-poll") {
-			t.Fatal("inventory page started polling")
+		if !strings.Contains(get(h, "/services/").Body.String(), fmt.Sprintf(`hx-get="/services/" hx-swap="none" hx-sync="this:drop"
+     hx-request='{"timeout":9000}' hx-trigger="every %ds, visible-again"`, tc.want)) {
+			t.Fatal("inventory refresh missed the collector interval")
 		}
 	}
 }

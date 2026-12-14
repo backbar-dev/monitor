@@ -1,12 +1,10 @@
 # Copied by make pack from the release below. Do not edit: run make pack.
 module github.com/uppertoe/vps-site-brands
 version v0.5.0
-pack backbar
+pack helm
 sum h1:ECsJbqmqf0rate2CkRzpSwlXztOTyyqROkcJyg/EfTg=
-file brand.css 9c246e6f7f9e3855b142a241ccdde0c7b872689d0a70930167250cce52bcb191
-file brand.yaml a240a6504b67f172ed5c7aee61297e84b6cabdf53ae2829dba0d0df2eb49af30
-file icon.svg 1b9bb784e2650ceadd165d8b647b6d9fae8266a70604831d4fbd5c7788630227
-file logo-dark.svg 982d00b2e8e571cd47b63d27482ba959820e2518c5559e647541227c644b7f55
-file logo-on-band.svg 982d00b2e8e571cd47b63d27482ba959820e2518c5559e647541227c644b7f55
-file logo.svg 9a7488b5865bfe4eb33e22a249f9406ce8a96423cdf34fa19ad03fa803f5ea1f
-file mark.svg 9707fe6c65196fba52e27983738e4ebd2e382736177b71cb37d3372245897a1d
+file brand.css c6270999b87ee3560d8abdb5d282b9363bb5399bd952f37f62c2965486f8a23d
+file brand.yaml 786299dc1c09d757b887b68baa581da13461b5daaea5bad05de0c493de78fd9e
+file icon.svg 16e470fbffd708b2cb7356bae9850b30c79c3268dcf4f404927b3fd62a22629d
+file logo-on-band.svg d8362b58b78ddaf3afcf23ec807c94721e9f2e47b3f0c91d131ce7a7b44d0d27
+file logo.svg e8b78ae0008b5ae88c8e0c6ba7c3cf9a5d12b8e961999101b14b74241a3fe0ad
