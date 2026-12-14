@@ -1,7 +1,7 @@
 # Monitor
 
 Monitor is the component of Backbar that reads and shows evidence, and never decides or changes anything. It is a Gas app, and
-[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
+[How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
 
 Monitor shows what the shared server measures about itself, and the results
 of the checks run against it, each with the time it was measured and where it
@@ -28,9 +28,9 @@ device, light or dark; `TestThemeContrast` checks both themes against WCAG
 2.2 AA.
 
 The app was started from
-[vps-app-template](https://github.com/uppertoe/vps-app-template) and runs on
+[Gas](https://github.com/backbar-dev/gas) and runs on
 the vps-scaffold platform. The shared parts come
-from [vps-app-kit](https://github.com/uppertoe/vps-app-kit), which Renovate
+from [Circuit](https://github.com/backbar-dev/circuit), which Renovate
 keeps up to date.
 
 ## Working on the app
@@ -55,7 +55,7 @@ and Python with Playwright only to run the browser check.
 
 ## Keeping the app up to date
 
-Renovate proposes each new version of `vps-app-kit` as a pull request. Patch
+Renovate proposes each new version of Circuit as a pull request. Patch
 releases merge on their own once CI passes; minor and major releases, and the
 CI workflow, wait for you to merge them. If such a pull request fails because
 a generated file changed, run `make generate`, commit, and push to its

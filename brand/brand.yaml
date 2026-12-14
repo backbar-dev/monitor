@@ -4,7 +4,7 @@ organisation: Backbar
 contact_email: maintainers@example.invalid
 
 # The organisation's shared brand pack. name is the pack, module is the Go
-# module that holds it, and version is the release to copy. vps-site-brands
+# module that holds it, and version is the release to copy. Label
 # holds the neutral pack and a fictional example; an organisation's own pack
 # comes from its own module, such as github.com/your-org/site-brand. A pack
 # sets the palette, the heading font and the header band, so that the app
