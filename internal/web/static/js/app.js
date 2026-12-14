@@ -295,7 +295,7 @@ document.addEventListener("alpine:init", () => {
     const cost = values[traffic.id] === null ? "Stream traffic unavailable." :
       valueText(values[traffic.id]) + "\u00a0B/s across all live streams. " +
       valueText(bytes) + "\u00a0bytes written over " + valueText(windowMs) + "\u00a0ms.";
-    return { iso, time, values, cost };
+    return { iso, time, values, cost, sequence: sample.seq, interval: sample.interval_ms };
   }
 
   function valueText(n) {
@@ -325,16 +325,41 @@ document.addEventListener("alpine:init", () => {
     const oldest = observations[0].time;
     const newest = observations.at(-1).time;
     const values = observations.map(entry => entry.values[column.id]);
-    const top = Math.max(1, ...values);
+    const top = Math.max(column.id === "memory_bytes" ? 1048576 : 0.1, ...values);
+    const span = Math.max(10000, newest - oldest);
+    const segments = [];
+    let previous;
     for (const [i, value] of values.entries()) {
-      if (value === null) continue;
-      // Discrete marks avoid implying that a value was measured in a gap.
-      const time = observations[i].time;
-      const x = newest === oldest ? 314 : 6 + (time - oldest) / (newest - oldest) * 308;
-      plot.append(svg(doc, "circle", {
-        class: "monitor-feed-point", cx: x, cy: 74 - 68 * value / top, r: 3,
-        "data-measured-at": observations[i].iso,
-      }));
+      if (value === null) {
+        previous = undefined;
+        continue;
+      }
+      const sample = observations[i];
+      // A dropped sequence, a missing metric or a long pause breaks the line.
+      if (!previous || sample.sequence !== previous.sequence + 1 ||
+          sample.time - previous.time > 1.5 * sample.interval) {
+        segments.push([]);
+      }
+      const x = 314 - (newest - sample.time) / span * 308;
+      const y = 74 - 68 * value / top;
+      segments.at(-1).push({ x, y, sample });
+      previous = sample;
+    }
+    for (const segment of segments) {
+      const last = segment.at(-1);
+      if (segment.length > 1) {
+        const points = segment.map(p => p.x + "," + p.y).join(" ");
+        plot.append(svg(doc, "polygon", {
+          class: "monitor-feed-area", points: segment[0].x + ",74 " + points + " " + last.x + ",74",
+        }));
+        plot.append(svg(doc, "polyline", { class: "chart-line", points }));
+      }
+      if (segment.length === 1 || last.sample.time === newest) {
+        plot.append(svg(doc, "circle", {
+          class: "monitor-feed-point", cx: last.x, cy: last.y, r: 2.5,
+          "data-measured-at": last.sample.iso,
+        }));
+      }
     }
     figure.append(plot);
 
@@ -344,7 +369,7 @@ document.addEventListener("alpine:init", () => {
     const display = n => column.id === "memory_bytes"
       ? (n / 1048576).toFixed(1) + " MiB" : valueText(n) + " %";
     const latest = value === null ? "Unavailable" : display(value);
-    caption.textContent = latest + " · " + time + " UTC · scale 0–" + display(top);
+    caption.textContent = latest + " · " + time + " UTC · " + Math.round(span / 1000) + " s · scale 0–" + display(top);
     figure.append(caption);
     return figure;
   }

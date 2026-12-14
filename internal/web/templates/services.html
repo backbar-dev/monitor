@@ -8,16 +8,17 @@
 {{template "freshness" .}}
 {{with .Snap}}{{$snap := .}}{{$v := .Services}}
 {{if eq $v.Status "measured"}}
+{{$showOther := or $snap.IncompleteServiceCounts $v.Other.ContainersRunning (and $v.Other.ContainersTotal (gt $v.Other.ContainersTotal 0)) (otherTrend $.Data)}}
 {{with inventoryTotals $snap}}
 <section aria-labelledby="inventory-summary">
 <h2 id="inventory-summary">Running at collection</h2>
 {{if .Valid}}
-<p><strong>{{.Running}} containers</strong> · {{.Named}} in named services and {{.Other}} in Other containers.</p>
+<p><strong>{{.Running}} containers</strong> · {{.Named}} in named services{{if .Other}} and {{.Other}} in Other containers{{end}}.</p>
 {{with memoryLeader $snap}}<p><strong>Largest measured memory use</strong> · {{.}}</p>{{end}}
 <p>{{serviceState $snap}}.</p>
 <details class="bb-details"><summary>How the totals are counted</summary>
 <p>Running service groups · {{.Groups}}. {{if .Mapped}}Running applications in the catalogue · {{.Apps}}. Each running application counts once, including when it uses several containers.{{else if .Legacy}}The collector counted every running service group as an app. An application-only count is unavailable.{{else}}The collector did not confirm how applications were counted.{{end}}</p>
-<p class="hint">These rows match the Overview total for this snapshot. Running state does not verify health. Other containers are outside the public catalogue. Their names stay private.</p></details>
+<p class="hint">These rows match the Overview total for this snapshot. Running state does not verify health.</p></details>
 {{else}}<p class="message message--warning">Container totals could not be reconciled. Check the snapshot time, service rows and Overview before using the count.</p>{{end}}
 </section>
 {{end}}
@@ -44,7 +45,7 @@
     </dl></td>
   </tr>
   {{end}}
-  <tr id="other-containers" tabindex="-1">
+  {{if $showOther}}<tr id="other-containers" tabindex="-1">
     <th scope="row">Other containers<span class="inventory-group">Outside the catalogue</span><span class="inventory-purpose">Combined readings for services without a public entry. The mix can change between samples.</span></th>
     <td><dl class="inventory-readings">
       <div><dt>Containers running</dt><dd>{{if $snap.IncompleteServiceCounts}}Unavailable{{else}}{{$v.Other.ContainersRunning}}{{with $v.Other.ContainersTotal}} of {{.}}{{end}}{{end}}</dd></div>
@@ -53,11 +54,11 @@
       {{with otherTrend $.Data}}<div><dt>Since previous sample</dt><dd>{{.}}</dd></div>{{end}}
       <div><dt>Combined memory</dt><dd>{{metric $v.Other.MemoryMiB}}</dd></div>
     </dl></td>
-  </tr>
+  </tr>{{end}}
   </tbody>
 </table>
 </div>
-<p class="hint">{{$v.MemoryAccounting}} Containers outside the catalogue are counted together. Sites sharing a service share its resource figures.</p>
+<p class="hint">{{$v.MemoryAccounting}} Sites sharing a service share its resource figures.</p>
 {{else}}
 <div class="message message--danger" role="status">{{template "icon-alert"}}<p>The collector could not read the containers on its last run, so no app figures are shown.</p></div>
 {{end}}
