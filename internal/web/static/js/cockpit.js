@@ -1,0 +1,1207 @@
+(() => {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s),
+    pages = ["Overview", "Traffic", "Access", "Ubuntu", "Backbar", "Apps"];
+  const esc = (x) =>
+    String(x ?? "—")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+  const num = (x, n = 0) =>
+    Number.isFinite(x)
+      ? x.toLocaleString("en-US", { maximumFractionDigits: n })
+      : "—";
+  const val = (x) => x?.value,
+    pct = (x) => (x == null ? "—" : num(x * 100, 1) + "%"),
+    time = (t) => new Date(t).toISOString().slice(11, 19),
+    date = (t) =>
+      t
+        ? new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC"
+        : "—";
+  let data,
+    stream,
+    paused = false,
+    samples = [],
+    period = "24h",
+    hours = 6,
+    signal = "CPU",
+    page,
+    serial = 0;
+  const row = (a, b) =>
+    `<div class="row"><span>${a}</span><strong>${b}</strong></div>`;
+  const link = (href, label) => `<a href="${href}">${label}</a>`;
+  const card = (n, content, cls = "") =>
+    `<section class="bb-panel s${n} ${cls}">${content}</section>`;
+  const subjects = {
+    "CPU busy": "cpu",
+    "Web requests": "traffic",
+    Containers: "box",
+    "Available memory": "memory",
+    "RAM available": "memory",
+    "Swap used": "disk",
+    "Disk free": "disk",
+    "Storage used": "disk",
+    "systemd timers": "timer",
+  };
+  const metric = (a, b, c = "") =>
+    `<div class="label bb-helm-heading">${subjects[a] ? icon(subjects[a]) : ""}${a}</div><div class="value bb-value">${b}</div><div class="sub">${c}</div>`;
+  const bar = (x) =>
+    !Number.isFinite(x)
+      ? ""
+      : `<progress aria-hidden="true" class="bb-helm-capacity" max="1" value="${Math.max(0, Math.min(1, x))}"></progress>`;
+  const choice = (items, key, active) =>
+    `<div class="options">${items.map((x) => `<button data-set="${key}" aria-pressed="${x === active}">${x}</button>`).join("")}</div>`;
+  const heading = (title, sub, controls = "") =>
+    `<div class="lead"><div><h1>${title}</h1><p>${sub}</p></div>${controls}</div>`;
+  let uid = 0;
+  function plot(
+    pts,
+    unit = "",
+    color = "var(--mint)",
+    live = false,
+    bars = false,
+  ) {
+    const valid = pts.filter((p) => Number.isFinite(p[1]));
+    if (!valid.length) return "<p>Waiting for measurements…</p>";
+    const max = Math.max(...valid.map((p) => p[1])) || 1,
+      w = 600,
+      id = "g" + uid++;
+    const step = w / (bars ? pts.length : Math.max(1, pts.length - 1)),
+      labels = (t) => (live ? time(t * 1000) : date(t * 1000).slice(0, -4));
+    let paths = "",
+      line = "",
+      start,
+      end;
+    function flush() {
+      if (line)
+        paths += `<path fill="url(#${id})" d="${line} L${end} 100 H${start} Z"/><path d="${line}" stroke="currentColor" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
+      line = "";
+    }
+    let hits = "";
+    pts.forEach(([t, v], i) => {
+      let x = i * step,
+        y = 100 - (v / max) * 94;
+      if (v == null) flush();
+      else if (bars)
+        paths += `<rect x="${x + 2}" y="${y}" width="${step - 4}" height="${Math.max(1, 100 - y)}" rx="2" fill="currentColor"/>`;
+      else {
+        if (!line) start = x;
+        end = x;
+        line += (line ? " L" : "M") + x + " " + y;
+        if (i === pts.length - 1 || pts[i + 1][1] == null)
+          paths += `<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`;
+      }
+      hits += `<rect x="${x - (bars ? 0 : step / 2)}" width="${step}" height="100" fill="transparent"><title>${labels(t)} UTC · ${v == null ? "No sample" : num(v, 3) + unit}</title></rect>`;
+    });
+    flush();
+    return `<div class="plot ${color === "var(--gold)" ? "gold" : color === "var(--blue)" ? "blue" : ""}"><small>Peak ${num(max, 3)}${unit}</small><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="Peak ${num(max, 3)}${unit}, ${valid.length} readings"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path stroke="#354853" stroke-width=".65" d="M0 6H600M0 37H600M0 68H600M0 100H600"/>${paths}${hits}</svg><small><span>${labels(pts[0][0])}</span><span>${labels(pts.at(-1)[0])} UTC</span></small></div>`;
+  }
+  function pulse() {
+    const el = $("#pulse");
+    if (!el) return;
+    const [field, div, unit] = {
+      CPU: ["cpu_percent", 1, "%"],
+      Memory: ["memory_bytes", 1048576, " MiB"],
+      Stream: ["sse_body_bytes_per_second", 1, " B/s"],
+    }[signal];
+    const points = samples.map((x) => [
+      Date.parse(x.measured_at) / 1000,
+      x[field] / div,
+    ]);
+    el.innerHTML =
+      metric(
+        "Monitor process · " + signal,
+        num(points.at(-1)?.[1], signal === "CPU" ? 3 : 2) + unit,
+        signal === "Stream"
+          ? "Event stream payload only"
+          : "One reading per second · last minute",
+      ) + plot(points, unit, "var(--mint)", true);
+  }
+  const icon = (name) =>
+    document
+      .querySelector("#symbols")
+      .content.querySelector('[data-symbol="' + name + '"]').innerHTML;
+  const title = (key, label) =>
+    '<h2 class="bb-helm-heading">' + icon(key) + label + "</h2>";
+  const fact = (name, value, note = "") =>
+    '<div class="bb-helm-fact"><span>' +
+    name +
+    "</span><strong>" +
+    value +
+    "</strong>" +
+    (note ? "<small>" + note + "</small>" : "") +
+    "</div>";
+  const share = (have, total) =>
+    '<span class="bb-ins"><span aria-hidden="true" class="bb-share" data-have="' +
+    have +
+    '">' +
+    "<i></i>".repeat(total) +
+    '</span><span class="bb-ins-word">' +
+    have +
+    " / " +
+    total +
+    " passed</span></span>";
+  function workloads(apps) {
+    const ordered = [...apps].sort(
+      (a, b) => (val(b.memory_mib) ?? -1) - (val(a.memory_mib) ?? -1),
+    );
+    const cards = ordered
+      .map((a) => {
+        const used = val(a.memory_mib),
+          limit = val(a.limits?.memory_mib);
+        return card(
+          4,
+          title("box", esc(a.title)) +
+            fact(
+              "Memory",
+              used == null ? "Unavailable" : num(used, 1) + " MiB",
+              limit == null ? "Limit unknown" : "Limit " + num(limit) + " MiB",
+            ) +
+            bar(used != null && limit > 0 ? used / limit : null) +
+            row("Restarts", num(val(a.restarts))) +
+            row(
+              "Out-of-memory kills",
+              Number.isFinite(val(a.oom_kills))
+                ? num(val(a.oom_kills))
+                : "Unavailable",
+            ) +
+            link(
+              "/services/" + encodeURIComponent(a.name) + "/",
+              "Service details",
+            ),
+        );
+      })
+      .join("");
+    return (
+      cards +
+      card(
+        4,
+        title("server", "Scope") +
+          "<p>Containers with measured memory appear first. This view excludes host processes. Counters can reset when a container is replaced.</p>" +
+          link("#ubuntu/systemd", "Host services"),
+      )
+    );
+  }
+  function host(s, apps, timeline, historyWindow, events) {
+    const disk = s.disks?.[0],
+      free =
+        val(disk?.total_gib) != null && val(disk?.used_gib) != null
+          ? val(disk.total_gib) - val(disk.used_gib)
+          : null;
+    const points = historyWindow?.series?.cpu_busy_share?.points || [];
+    const peak = points
+      .filter(([, v]) => Number.isFinite(v))
+      .sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+    const around = peak
+      ? timeline.events
+          .filter((e) => Math.abs(Date.parse(e.at) / 1000 - peak[0]) <= 900)
+          .sort(
+            (a, b) =>
+              Math.abs(Date.parse(a.at) / 1000 - peak[0]) -
+              Math.abs(Date.parse(b.at) / 1000 - peak[0]),
+          )
+      : [];
+    const config =
+      data.configuration?.results?.filter((r) => r.id.endsWith(".timer")) || [];
+
+    const measured = apps
+      .filter((a) => val(a.memory_mib) != null)
+      .sort((a, b) => val(b.memory_mib) - val(a.memory_mib));
+    const top = measured[0];
+    const job = timeline.events.find((e) => e.kind === "security updates");
+    return (
+      card(
+        3,
+        metric(
+          "CPU busy",
+          pct(val(s.cpu_busy_share)),
+          num(val(s.cpu_cores)) + " vCPU · load " + num(val(s.load_1m), 2),
+        ) + bar(val(s.cpu_busy_share)),
+      ) +
+      card(
+        3,
+        metric(
+          "RAM available",
+          num(val(s.memory_available_mib)) + " <small>MiB</small>",
+          "Of " + num(val(s.memory_total_mib)) + " MiB",
+        ) +
+          bar(
+            val(s.memory_available_mib) != null && val(s.memory_total_mib) > 0
+              ? val(s.memory_available_mib) / val(s.memory_total_mib)
+              : null,
+          ),
+      ) +
+      card(
+        3,
+        metric(
+          "Disk free",
+          num(free, 1) + " <small>GiB</small>",
+          pct(val(disk?.inodes_used_share)) + " of inodes used",
+        ) +
+          bar(val(disk?.used_share) != null ? 1 - val(disk.used_share) : null),
+      ) +
+      card(
+        3,
+        metric(
+          "Swap used",
+          num(val(s.swap_used_mib), 1) + " <small>MiB</small>",
+          "Of " + num(val(s.swap_total_mib)) + " MiB",
+        ) +
+          bar(
+            val(s.swap_used_mib) != null && val(s.swap_total_mib) > 0
+              ? val(s.swap_used_mib) / val(s.swap_total_mib)
+              : null,
+          ),
+      ) +
+      card(
+        6,
+        title("activity", "Busiest CPU interval · 24 hours") +
+          (peak
+            ? "<p>" +
+              pct(peak[1]) +
+              " busy · " +
+              date(peak[0] * 1000) +
+              " · five-minute average</p>" +
+              plot(
+                points.map(([t, v]) => [t, v == null ? null : v * 100]),
+                "%",
+                "var(--mint)",
+              )
+            : "<p>No CPU history available.</p>"),
+      ) +
+      card(
+        6,
+        title("history", "Activity near that peak") +
+          (peak
+            ? "<p>Within 15 minutes either side · nearest first</p>" +
+              (around.length
+                ? events(around.slice(0, 3))
+                : "<p>No events recorded in this window.</p>")
+            : "<p>No interval to compare.</p>") +
+          link("/timeline/", "Full activity history"),
+      ) +
+      card(
+        4,
+        title("server", "Host services") +
+          fact("Failed units", "Unknown") +
+          fact(
+            "Timer checks",
+            config.length
+              ? config.filter((r) => r.result === "pass").length +
+                  " / " +
+                  config.length
+              : "—",
+            "Passed at " + date(data.configuration?.completed),
+          ) +
+          link("#ubuntu/systemd", "Inspect systemd"),
+      ) +
+      card(
+        4,
+        title("box", "Largest measured container") +
+          (top
+            ? fact(
+                esc(top.title),
+                num(val(top.memory_mib), 1) + " MiB",
+                measured.length +
+                  " of " +
+                  apps.length +
+                  " services reported memory",
+              )
+            : "<p>No container readings.</p>") +
+          link("#ubuntu/workloads", "Compare workloads"),
+      ) +
+      card(
+        4,
+        title("wrench", "Updates") +
+          fact("Last update job", esc(job?.outcome), date(job?.at)) +
+          fact("Reboot needed", "Unknown") +
+          link("#ubuntu/updates", "Kernel and packages"),
+      )
+    );
+  }
+  function ubuntuPanels(data, section) {
+    const suites = data.assurance.suites;
+    const suite = (id) => suites.find((a) => a.suite === id);
+    const config = suite("conformance");
+    const checks = data.configuration?.results || [];
+    const timers = checks.filter((r) => r.id.endsWith(".timer"));
+    const passed = timers.filter((r) => r.result === "pass").length;
+    const report = config?.last_success;
+    const checked = report
+      ? date(report.completed) + " · " + esc(config.state)
+      : "No report available";
+    const jobs = data.timeline?.events || [];
+    const latest = (kind) => jobs.find((e) => e.kind === kind);
+    const summary = (kind) => {
+      const job = latest(kind);
+      return job
+        ? row(
+            esc(kind) + "<br><small>" + date(job.at) + "</small>",
+            esc(job.outcome),
+          )
+        : row(esc(kind), "No record");
+    };
+    const timerRow = (r) => row(esc(r.id), esc(r.result));
+    const result = (name) => timers.find((r) => r.id === name + ".timer");
+    const schedule = (names) =>
+      names.map(result).filter(Boolean).map(timerRow).join("");
+    const more = report
+      ? link(
+          "/assurance/conformance/" + encodeURIComponent(report.run_id) + "/",
+          "Full configuration report",
+        )
+      : "";
+    if (section === "updates") {
+      const changes = jobs
+        .filter((e) =>
+          ["security updates", "host maintenance"].includes(e.kind),
+        )
+        .slice(0, 4);
+      return (
+        card(
+          6,
+          title("server", "Ubuntu and kernel") +
+            fact("Ubuntu release", "Unreported") +
+            fact("Running kernel", "Unreported") +
+            fact("Installed kernel", "Unreported") +
+            fact("Last boot and uptime", "Unreported") +
+            fact("Reboot required", "Unknown"),
+        ) +
+        card(
+          6,
+          title("history", "Maintenance history") +
+            (changes.length
+              ? changes
+                  .map((e) => fact(esc(e.kind), esc(e.outcome), date(e.at)))
+                  .join("")
+              : "<p>No recorded maintenance.</p>"),
+        ) +
+        card(
+          6,
+          title("box", "Packages") +
+            "<p>Package versions, pending updates and installation history are unavailable. A completed check can still find updates waiting to install.</p>",
+        ) +
+        card(
+          6,
+          title("timer", "Update schedules") +
+            "<p>" +
+            checked +
+            "</p>" +
+            schedule(["apt-daily-upgrade", "pending-security-updates"]) +
+            more,
+        )
+      );
+    }
+    if (section === "hardening") {
+      return (
+        card(
+          6,
+          title("shield-check", "Ubuntu hardening") +
+            row("Ubuntu CIS benchmark", esc(suite("cis-host")?.state)) +
+            row("Live system checks", esc(suite("live-state")?.state)) +
+            row("Docker host benchmark", esc(suite("docker-host")?.state)) +
+            link("/assurance/", "View check history"),
+        ) +
+        card(
+          6,
+          title("server", "Fail2ban") +
+            (data.access
+              ? fact(
+                  "Recorded SSH bans",
+                  num(data.access.counts.ssh_bans),
+                  esc(data.access.day) + " UTC",
+                )
+              : "<p>No ban report available.</p>") +
+            "<p>Current service state and active bans are unavailable.</p>" +
+            link("#access", "Access decisions"),
+        ) +
+        card(
+          6,
+          "<h2>Update history</h2>" +
+            summary("security updates") +
+            summary("host maintenance") +
+            '<p class="note">The report does not include outstanding updates or whether a restart is required.</p>',
+        ) +
+        card(
+          6,
+          "<h2>Scheduled checks</h2><p>" +
+            checked +
+            "</p>" +
+            schedule([
+              "apt-daily-upgrade",
+              "pending-security-updates",
+              "dailyaidecheck",
+            ]) +
+            '<p class="note">These results cover timer configuration. The jobs have separate outcomes.</p>' +
+            more,
+        )
+      );
+    }
+    const groups = [
+      [
+        "Backups and recovery",
+        ["backup", "backup-verify", "restore-drill", "log-export"],
+      ],
+      [
+        "Maintenance",
+        [
+          "apt-daily-upgrade",
+          "pending-security-updates",
+          "docker-prune",
+          "vps-disk-watch",
+          "vps-disk-reclaim",
+          "vps-earlyoom-watch",
+          "vps-trim-report",
+        ],
+      ],
+      [
+        "Releases",
+        [
+          "auto-deploy",
+          "vps-deploy-poll",
+          "vps-host-apply",
+          "vps-release-verify",
+          "vps-image-age",
+        ],
+      ],
+      [
+        "Monitoring",
+        [
+          "backbar-monitor-collector",
+          "vps-heartbeat",
+          "vps-notify-retry",
+          "vps-notify-selftest",
+          "vps-job-freshness",
+          "vps-container-watch",
+          "vps-log-digest",
+        ],
+      ],
+    ];
+    const included = new Set(
+      groups.flatMap(([, names]) => names.map((x) => x + ".timer")),
+    );
+    groups.push([
+      "System checks",
+      timers.filter((r) => !included.has(r.id)).map((r) => r.id.slice(0, -6)),
+    ]);
+    return (
+      card(
+        4,
+        metric(
+          "systemd timers",
+          timers.length ? passed + " / " + timers.length : "—",
+          "Passed schedule checks · " + checked,
+        ) +
+          bar(timers.length ? passed / timers.length : null) +
+          more,
+      ) +
+      card(
+        4,
+        title("server", "Host services") +
+          "<p>Service state, restart counts and failed units are unavailable. The report checks whether timers are installed, enabled and on schedule.</p>",
+      ) +
+      card(
+        4,
+        "<h2>Last recorded jobs</h2>" +
+          summary("backup") +
+          summary("backup check"),
+      ) +
+      groups
+        .map(([name, names]) => {
+          const items = names.map(result).filter(Boolean);
+          if (!items.length) return "";
+          const ok = items.filter((r) => r.result === "pass").length;
+          return card(
+            6,
+            "<details " +
+              (ok < items.length ? "open" : "") +
+              "><summary>" +
+              name +
+              " · " +
+              share(ok, items.length) +
+              "</summary>" +
+              items.map(timerRow).join("") +
+              "</details>",
+          );
+        })
+        .join("")
+    );
+  }
+
+  function accessCards(report) {
+    if (!report)
+      return card(
+        6,
+        title("server", "Blocked access") +
+          "<p>No dated host report is available.</p>",
+      );
+    const c = report.counts;
+    const count = (key) =>
+      Number.isSafeInteger(c[key]) ? num(c[key]) : "Unavailable";
+    const start = Date.parse(report.day + "T00:00:00Z") / 1000;
+    const series = ["00", "04", "08", "12", "16", "20"].map((hour, i) => [
+      start + 14400 * i,
+      c["ssh_bans_" + hour],
+    ]);
+    const complete =
+      series.every(([, v]) => Number.isSafeInteger(v)) &&
+      series.reduce((n, [, v]) => n + v, 0) === c.ssh_bans;
+    return (
+      card(
+        6,
+        title("server", "SSH bans") +
+          metric(
+            "Fail2ban · " + esc(report.day) + " UTC",
+            count("ssh_bans"),
+            "Ban events recorded for SSH. One address may be banned more than once.",
+          ) +
+          (complete
+            ? plot(series, " bans", "var(--gold)", false, true) +
+              '<p class="note">Four-hour intervals · UTC</p>'
+            : "") +
+          link("/records/access-daily/", "View dated report"),
+      ) +
+      card(
+        6,
+        title("history", "Recorded decisions") +
+          "<p>" +
+          esc(report.day) +
+          " UTC · retained logs only</p>" +
+          fact(
+            "Firewall blocks",
+            count("firewall_blocks"),
+            "Logged UFW block events",
+          ) +
+          fact(
+            "SSH authentication failures",
+            count("ssh_failures"),
+            "Explicit failures logged by SSH",
+          ) +
+          fact("App sign-in refusals", count("app_denials")) +
+          '<p class="note">These sources can overlap. A zero means no matching entries in the available records. Addresses and locations are not published.</p>',
+      )
+    );
+  }
+  function render() {
+    if (!data) return;
+    const {
+      summary: s,
+      services,
+      traffic,
+      history,
+      assurance,
+      deployments,
+    } = data;
+    const timeline = { events: data.timeline?.events || [] };
+    const apps = services.apps || [],
+      d = s.disks?.[0] || {},
+      cpu = pct(val(s.cpu_busy_share)),
+      mem = val(s.memory_available_mib),
+      ram = val(s.memory_total_mib);
+    const hour = traffic?.windows?.find((w) => w.name === "1h") || {
+        total: {},
+      },
+      window = traffic?.windows?.find((w) => w.name === period),
+      total = window?.total;
+    const historyWindow = (history.windows || []).find((w) => w.name === "24h");
+    const trend = (key, unit, color) =>
+      plot(
+        (historyWindow?.series?.[key]?.points || [])
+          .slice(-hours * 12)
+          .map(([t, v]) => [
+            t,
+            v == null ? null : v * (unit === "%" ? 100 : 1),
+          ]),
+        unit,
+        color,
+      );
+    const ranges = choice(["1h", "6h", "24h"], "hours", hours + "h");
+    const running = apps.reduce((n, a) => n + a.containers_running, 0),
+      count = apps.reduce((n, a) => n + a.containers_total, 0);
+    const checks = assurance.suites.find(
+      (a) => a.suite === "conformance",
+    )?.last_success;
+    const events = (items) =>
+      items
+        .map((e) =>
+          row(
+            esc(e.kind) +
+              (e.app ? " · " + esc(e.app) : "") +
+              "<br><small>" +
+              date(e.at) +
+              "</small>",
+            esc(e.outcome),
+          ),
+        )
+        .join("") || "<p>No recorded events</p>";
+    let head, body;
+    if (page === "overview") {
+      head = heading(
+        "One Ubuntu server",
+        num(val(s.cpu_cores)) +
+          " vCPU · " +
+          num(ram / 1024, 2) +
+          " GiB RAM · " +
+          num(val(d.total_gib), 1) +
+          " GiB storage · sampled " +
+          time(s.generated_at) +
+          " UTC",
+      );
+      body =
+        card(
+          3,
+          metric("CPU busy", cpu, "Load average · " + num(val(s.load_1m), 2)) +
+            bar(val(s.cpu_busy_share)) +
+            link("#ubuntu", "Host resources"),
+        ) +
+        card(
+          3,
+          metric(
+            "RAM available",
+            num(mem) + " <small>MiB</small>",
+            "Of " + num(ram) + " MiB total",
+          ) +
+            bar(mem / ram) +
+            link("#ubuntu/resources", "Memory & disk"),
+        ) +
+        card(
+          3,
+          metric(
+            "Web requests",
+            num(val(hour.total.requests)),
+            hour.to
+              ? "Hour ending " + time(hour.to).slice(0, 5) + " UTC"
+              : "No hourly report",
+          ) + link("#traffic/1h", "Explore traffic"),
+        ) +
+        card(
+          3,
+          metric(
+            "Containers",
+            running + " / " + count,
+            "Running across " + apps.length + " services",
+          ) + link("#apps", "Explore apps"),
+        ) +
+        card(
+          6,
+          '<div class="row"><h2>Live signal</h2>' +
+            choice(["CPU", "Memory", "Stream"], "signal", signal) +
+            '</div><div id="pulse"></div>',
+          "live",
+        ) +
+        card(
+          6,
+          '<div class="row"><h2>Host CPU</h2>' +
+            ranges +
+            "</div>" +
+            trend("cpu_busy_share", "%", "var(--gold)") +
+            '<p class="note">Five-minute averages · gaps indicate missing samples</p>',
+        ) +
+        card(
+          6,
+          "<h2>Latest activity</h2>" +
+            events(timeline.events.slice(0, 1)) +
+            link("#backbar", "Operations & releases"),
+        ) +
+        card(
+          6,
+          "<h2>Access</h2>" +
+            (data.access
+              ? row(
+                  "SSH bans · " + esc(data.access.day) + " UTC",
+                  num(data.access.counts.ssh_bans),
+                )
+              : row("SSH bans", "Unavailable")) +
+            link("#access", "What was blocked?"),
+        );
+    } else if (page === "traffic" && !total) {
+      head = heading("Web traffic", "No traffic report for this interval.");
+      body = "";
+    } else if (page === "traffic") {
+      head = heading(
+        "Web traffic",
+        "Caddy access log · period ending " + date(window.to),
+        choice(
+          traffic.windows.map((w) => w.name),
+          "period",
+          period,
+        ),
+      );
+      const day =
+        (period === "1h" && traffic.windows.find((w) => w.name === "24h")) ||
+        window;
+      body =
+        card(
+          3,
+          metric(
+            "Requests",
+            num(val(total.requests)),
+            num(val(total.rate_per_minute), 2) + " per minute",
+          ),
+        ) +
+        card(
+          3,
+          metric(
+            "Response time",
+            num(val(total.p95_ms)) + " <small>ms</small>",
+            "95th percentile",
+          ),
+        ) +
+        card(
+          3,
+          metric("Server errors", pct(val(total.error_share)), "HTTP 5xx"),
+        ) +
+        card(
+          3,
+          metric(
+            "Client errors",
+            pct(val(total.client_error_share)),
+            "HTTP 4xx",
+          ),
+        ) +
+        card(
+          8,
+          "<h2>Requests per " +
+            (day.name === "7d" ? "day" : "hour") +
+            " · " +
+            day.name +
+            (period === "1h" ? " context" : "") +
+            "</h2>" +
+            plot(day.series.total, " requests", "var(--gold)", false, true) +
+            '<p class="note">A blank interval has no published count.</p>',
+        ) +
+        card(
+          4,
+          "<h2>Where requests went</h2>" +
+            [...(window.apps || []), window.other]
+              .filter(Boolean)
+              .map(
+                (a) =>
+                  row(
+                    a.name === "other" ? "Unattributed traffic" : esc(a.name),
+                    num(val(a.requests)),
+                  ) +
+                  bar(
+                    val(a.requests) == null || !val(total.requests)
+                      ? null
+                      : val(a.requests) / val(total.requests),
+                  ),
+              )
+              .join("") +
+            '<p class="note">Small counts may be withheld by the collector.</p>',
+        ) +
+        card(
+          6,
+          "<h2>Response times</h2>" +
+            [50, 95, 99]
+              .map((p) =>
+                row(
+                  p + "% served within",
+                  num(val(total["p" + p + "_ms"])) + " ms",
+                ),
+              )
+              .join(""),
+        ) +
+        card(
+          6,
+          "<h2>Internet bandwidth</h2><p>The host does not publish bytes sent or received. The live stream on Overview measures only Monitor’s event payload.</p>" +
+            link("#overview", "Live signal"),
+        );
+    } else if (page === "access") {
+      head = heading(
+        "Access decisions",
+        "Web responses and sign-in attempts are different measurements.",
+      );
+      body =
+        accessCards(data.access) +
+        card(
+          6,
+          metric(
+            "HTTP 4xx · last complete hour",
+            pct(val(hour.total.client_error_share)),
+            "Includes missing pages and invalid requests. This is not a count of blocked attempts.",
+          ) + link("#traffic/1h", "See web traffic"),
+        ) +
+        card(
+          6,
+          "<h2>Server configuration</h2>" +
+            (checks
+              ? row("Checks passed", checks.counts.pass) +
+                row("Failed", checks.counts.fail) +
+                row("Errors", checks.counts.error) +
+                "<p>" +
+                date(checks.completed) +
+                "</p>"
+              : "<p>No results published.</p>") +
+            link("/assurance/", "Check details"),
+        ) +
+        card(
+          6,
+          "<h2>System maintenance</h2>" +
+            events(
+              timeline.events
+                .filter((e) =>
+                  ["security updates", "host maintenance"].includes(e.kind),
+                )
+                .slice(0, 3),
+            ),
+        );
+    } else if (page === "ubuntu") {
+      head = heading(
+        "Ubuntu",
+        "Host sampled every " +
+          s.sample_interval_seconds +
+          " seconds · five-minute history",
+        ranges,
+      );
+      body =
+        card(
+          6,
+          metric(
+            "CPU busy",
+            cpu,
+            "Load average · " +
+              [1, 5, 15]
+                .map((n) => num(val(s["load_" + n + "m"]), 2))
+                .join(" / ") +
+              " over 1, 5 and 15 min",
+          ) + trend("cpu_busy_share", "%", "var(--gold)"),
+        ) +
+        card(
+          6,
+          metric(
+            "Available memory",
+            num(mem) + " MiB",
+            "Of " + num(ram) + " MiB total",
+          ) + trend("memory_available_mib", " MiB"),
+        ) +
+        card(
+          6,
+          metric(
+            "Storage used",
+            pct(val(d.used_share)),
+            num(val(d.used_gib), 2) +
+              " of " +
+              num(val(d.total_gib), 2) +
+              " GiB · " +
+              pct(val(d.inodes_used_share)) +
+              " of file entries used",
+          ) + trend("disk_used_share", "%", "var(--blue)"),
+        ) +
+        card(
+          6,
+          metric(
+            "Swap used",
+            num(val(s.swap_used_mib), 1) + " MiB",
+            "Of " + num(val(s.swap_total_mib)) + " MiB",
+          ) + trend("swap_used_mib", " MiB"),
+        );
+      const tabs = [
+        ["host", "Host"],
+        ["resources", "Resources"],
+        ["workloads", "Workloads"],
+        ["systemd", "systemd"],
+        ["updates", "Updates"],
+        ["hardening", "Hardening"],
+      ];
+      const navigation =
+        '<div class="bb-tabs">' +
+        tabs
+          .map(
+            ([id, name]) =>
+              `<a href="#ubuntu/${id}" ${section === id ? 'aria-current="page"' : ""}>${name}</a>`,
+          )
+          .join("") +
+        "</div>";
+      if (section !== "resources") {
+        head = heading("Ubuntu", "System administration · public host reports");
+        if (section === "host") {
+          head = heading("Ubuntu", "Host sample · " + date(s.generated_at));
+          body = host(s, apps, timeline, historyWindow, events);
+        } else if (section === "workloads") {
+          head = heading(
+            "Ubuntu",
+            "Container memory · " + date(services.measured_at),
+          );
+          body = workloads(apps);
+        } else body = ubuntuPanels(data, section);
+      }
+      head += navigation;
+    } else if (page === "backbar") {
+      head = heading(
+        "Backbar operations",
+        "From server setup to application releases",
+      );
+      body =
+        card(
+          4,
+          "<h2>Provisioning</h2><p>Machine configures the Ubuntu host. Backbar runs the services behind Caddy.</p>" +
+            link(
+              "https://github.com/backbar-dev/machine",
+              "Provisioning source",
+            ),
+        ) +
+        card(
+          4,
+          "<h2>Collector cost</h2>" +
+            row("CPU time", num(s.collector.cost.cpu_ms, 1) + " ms") +
+            row("Peak memory", num(s.collector.cost.max_rss_mib, 1) + " MiB"),
+        ) +
+        card(
+          4,
+          "<h2>Engineering</h2><p>Follow the work behind this server and the apps it runs.</p>" +
+            link("https://journal.backbar.run/", "Build journal"),
+        ) +
+        card(
+          6,
+          "<h2>Scheduled work</h2>" +
+            events(
+              timeline.events
+                .filter((e) => !["deploy", "app updated"].includes(e.kind))
+                .slice(0, 5),
+            ) +
+            '<p class="note">Backup jobs alone cannot confirm a successful restore.</p>',
+        ) +
+        card(
+          6,
+          "<h2>Deployments</h2>" +
+            (deployments.deployments || [])
+              .slice(0, 5)
+              .map((e) =>
+                row(
+                  esc(e.release?.slice(0, 10)) +
+                    "<br><small>" +
+                    date(e.at) +
+                    "</small>",
+                  esc(e.outcome),
+                ),
+              )
+              .join(""),
+        );
+    } else {
+      head = heading(
+        "Apps & services",
+        running +
+          " of " +
+          count +
+          " containers running · " +
+          apps.length +
+          " services",
+      );
+      body =
+        [
+          ["Backbar", "backbar", "Platform homepage"],
+          ["South Bay", "southbay.backbar", "Sailing club demo"],
+          ["Build journal", "journal.backbar", "Engineering diary"],
+        ]
+          .map(([name, host, desc]) =>
+            card(
+              4,
+              "<h2>" +
+                name +
+                "</h2><p>" +
+                desc +
+                "</p>" +
+                link("https://" + host + ".run/", "Open site"),
+            ),
+          )
+          .join("") +
+        apps
+          .map((a) =>
+            card(
+              4,
+              '<div class="row"><h2>' +
+                esc(a.title) +
+                '</h2><span class="mint">' +
+                esc(a.status) +
+                "</span></div>" +
+                row(
+                  "Memory",
+                  val(a.memory_mib) == null
+                    ? "Unavailable"
+                    : num(val(a.memory_mib), 1) + " MiB",
+                ) +
+                row("Restarts", num(val(a.restarts))) +
+                row("Started", date(a.started_at)) +
+                row("Revision", esc(a.version?.revision)) +
+                link(
+                  "/services/" + encodeURIComponent(a.name) + "/",
+                  "Service details",
+                ) +
+                (a.name === "monitor" ? link("/", "Open Monitor") : ""),
+            ),
+          )
+          .join("");
+    }
+    const expanded = new Set(
+      Array.from(
+        document.querySelectorAll("details[open] summary"),
+        (e) => e.textContent,
+      ),
+    );
+    $("#main").innerHTML = head + '<div class="grid">' + body + "</div>";
+    for (const el of document.querySelectorAll("details summary"))
+      if (expanded.has(el.textContent)) el.parentNode.open = true;
+    pulse();
+  }
+
+  let section = "host";
+  function navigate() {
+    if (location.hash === "#main" && page) return;
+    const [route, interval] = location.hash.slice(1).split("/");
+    section = [
+      "resources",
+      "workloads",
+      "systemd",
+      "updates",
+      "hardening",
+    ].includes(interval)
+      ? interval
+      : "host";
+    page = pages.some((p) => p.toLowerCase() === route) ? route : "overview";
+    if (page === "traffic")
+      period = ["1h", "24h", "7d"].includes(interval) ? interval : "24h";
+    $("nav").innerHTML = pages
+      .map(
+        (p) =>
+          `<a href="#${p.toLowerCase()}" ${p.toLowerCase() === page ? 'aria-current="page"' : ""}>${p}</a>`,
+      )
+      .join("");
+    render();
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", navigate);
+  document.addEventListener("click", (e) => {
+    const k = e.target.dataset.set,
+      x = e.target.textContent;
+    if (!k) return;
+    if (k === "period") {
+      period = x;
+      history.replaceState(null, "", "#traffic/" + period);
+    }
+    if (k === "hours") hours = parseInt(x);
+    if (k === "signal") signal = x;
+    render();
+    $('[data-set="' + k + '"][aria-pressed=true]').focus({
+      preventScroll: true,
+    });
+  });
+  function tick() {
+    const t = samples.at(-1)?.measured_at,
+      live = t && Date.now() - Date.parse(t) < 5000 && !paused;
+    $("#clock").textContent = paused
+      ? "Paused"
+      : live
+        ? "Stream · " + time(t) + " UTC"
+        : t
+          ? "Reconnecting"
+          : "Connecting";
+    $("#clock").className = live ? "on" : "";
+    if (data) {
+      const at = data.summary.generated_at;
+      if (!paused && Date.now() - Date.parse(at) > 90000) {
+        $("#clock").className = "";
+        $("#clock").textContent = "Stale · " + time(at) + " UTC";
+      }
+      $("#age").textContent =
+        (paused
+          ? "Paused · "
+          : Date.now() - Date.parse(at) > 90000
+            ? "Stale · "
+            : "") +
+        "Host sample · " +
+        date(at) +
+        " · " +
+        data.summary.sample_interval_seconds +
+        "s interval";
+    }
+  }
+  async function refresh() {
+    if (paused) return;
+    const i = ++serial;
+    try {
+      const r = await fetch("/cockpit/data", { cache: "no-store" });
+      if (!r.ok) throw Error("Unavailable");
+      const response = await r.json();
+      const next = response.data;
+      if (!next) throw Error("No snapshot");
+      if (i !== serial || paused) return;
+      data = next;
+    } catch (e) {
+      if (!data)
+        $("#main").textContent =
+          "Server data unavailable. Retrying in 30 seconds.";
+      return;
+    }
+    const main = $("#main");
+    const active = main.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    const k = active?.dataset.set;
+    const focused = active
+      ?.closest("details")
+      ?.querySelector("summary")?.textContent;
+    const href = active?.getAttribute("href");
+    render();
+    tick();
+    if (focused || href) {
+      Array.from(main.querySelectorAll("summary,a"))
+        .find((el) =>
+          focused
+            ? el.textContent === focused
+            : el.getAttribute("href") === href,
+        )
+        ?.focus({ preventScroll: true });
+    }
+    if (k)
+      $('[data-set="' + k + '"][aria-pressed=true]')?.focus({
+        preventScroll: true,
+      });
+  }
+  function start() {
+    refresh();
+    stream = new EventSource("/api/monitor/v1/live");
+    const receive = (e) => {
+      const p = JSON.parse(e.data),
+        prev = samples.at(-1);
+      if (
+        prev &&
+        Date.parse(p.measured_at) - Date.parse(prev.measured_at) > 2000
+      )
+        samples = [];
+      samples.push(p);
+      samples = samples.slice(-60);
+      pulse();
+      tick();
+    };
+    for (const event of ["change", "snapshot", "message"])
+      stream.addEventListener(event, receive);
+  }
+  $("#pause").onclick = () => {
+    paused = !paused;
+    if (paused) {
+      serial++;
+      stream?.close();
+    } else {
+      samples = [];
+      pulse();
+      start();
+    }
+    $("#pause").textContent = paused ? "Resume" : "Pause";
+    tick();
+  };
+  // poll: match the host collector cadence. Stop both feeds while hidden.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      serial++;
+      stream?.close();
+    } else if (!paused) start();
+  });
+  navigate();
+  if (!document.hidden) start();
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 30000);
+  setInterval(tick, 1000);
+})();

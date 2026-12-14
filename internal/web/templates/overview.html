@@ -1,6 +1,7 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head overview-heading">
   <div><p class="bb-eyebrow">Server activity</p><h1>Overview</h1><p class="bb-subtitle">Capacity, service changes and recovery.</p></div>
+  <a class="bb-button" href="/cockpit/">Open live dashboard</a>
   <a class="bb-button" href="/timeline/">Activity history{{template "icon-arrow"}}</a>
 </div>
 {{/* poll: a visible Overview follows verified collector snapshots without restarting the live feed. */}}

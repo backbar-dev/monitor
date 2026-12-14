@@ -36,6 +36,8 @@ above also records decisions about capabilities outside these routes.
 | Action | Route | Owner | Another person | Administrator | Not signed in | Network | Break-glass card |
 |---|---|---|---|---|---|---|---|
 | Read the overview `page.overview` | `GET /{$}` | yes | yes | yes | yes | yes | yes |
+| Live dashboard `page.cockpit` | `GET /cockpit/{$}` | yes | yes | yes | yes | yes | yes |
+| Dashboard measurements `api.cockpit` | `GET /cockpit/data` | yes | yes | yes | yes | yes | yes |
 | Read resource history `page.resources` | `GET /resources/{$}` | yes | yes | yes | yes | yes | yes |
 | List published app measurements `page.services` | `GET /services/{$}` | yes | yes | yes | yes | yes | yes |
 | Read one app’s published measurements `page.service` | `GET /services/{name}/{$}` | yes | yes | yes | yes | yes | yes |

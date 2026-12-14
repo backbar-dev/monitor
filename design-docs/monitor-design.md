@@ -71,3 +71,48 @@ The host snapshot normally advances every 30 seconds. Keep the one-second server
 3. Add the first missing host signal that explains an actual operational question. Compare it against the existing tool for the same interval. Test a busy but responsive host and a delayed site. Retain the measurement only if it improves diagnosis within the app's [performance budget](../docs/PERFORMANCE.md).
 
 At phone and desktop widths, verify those tasks on the deployed URL. Use the existing delivery evidence for revision, source times, observed result and overhead. Ask a non-specialist and an administrator to try the journeys without coaching before claiming that the design is understandable. Automated layout checks cannot answer that question.
+
+## Operator dashboard in Gas
+
+Open `/cockpit/` from the Monitor overview. The dashboard uses the Gas router, asset fingerprints, template renderer, public evidence reader and Monitor event stream. Develop the interface here so the same application handles missing measurements and browser behaviour throughout. The streaming graph measures the process serving the page. A local build cannot describe VPS process activity from its own stream.
+
+The pinned Label release supplies the Backbar waveform wordmark and icon. Helm supplies the operator typography and the shared Label engineering styles provide panels, controls, focus and tabs. The dark surface colours, compact navigation, chart layout and named text links are local to this trial. Promote patterns another operator app can use into Label while keeping the Backbar wordmark specific to this deployment. Reuse the installed Label assets through the generator.
+
+The Ubuntu view separates capacity, scheduled work and hardening. Timer checks describe configuration at the recorded time. Job outcomes have their own timestamps. Keep service health, failed units, Fail2ban activity, pending packages, reboot requirements and swap activity unavailable until a host producer publishes them. Keep the collection on the host and pass aggregate readings through the existing snapshot. A stale report, an unavailable result and a measured zero must remain distinguishable.
+
+## Ubuntu operator questions and collection order
+
+The home view should answer what needs attention, what changed, and how much room is left. Every detail should name its source and observation time. Sort actionable exceptions first, keep the ordinary inventory searchable and preserve the time window when following a link. The priorities below are a design proposal for a small Ubuntu VPS. They describe the questions operators should be able to answer, including those the current collector cannot answer.
+
+| Priority | Operator question | First view and drill-down | Source to reuse |
+|---|---|---|---|
+| 1 | What am I running and when did it boot? | Ubuntu release and support window, virtual CPU count, kernel in use, boot time and uptime. Show the previous boot and whether the workload recovered. | OS release, kernel release, boot records, Machine boot check |
+| 1 | Are any host services down or in a restart loop? | Failed units and unexpected stops first. Browse running, inactive, masked and enabled units separately. Show last transition, exit result, restart count and dependencies. Distinguish expected one-shot exits. | systemd service state and unit files |
+| 1 | Did scheduled work actually finish? | Overdue or failed runs first, next due, duration, most recent result. Keep installed timer checks separate. | systemd timers, job results and existing freshness records |
+| 1 | Are updates pending? | Pending security and other counts, age of package information, last unattended run and failures. List held or deferred updates with reasons where known. | Machine pending updates report, APT metadata, unattended upgrade results |
+| 1 | Is the installed kernel active? | Running release, installed kernel for the selected flavour, last kernel change, boot timeline and explicit reboot requirement. Do not infer the next boot choice from a version sort. | Running kernel, installed package database, boot history, Ubuntu reboot marker |
+| 1 | Which packages changed? | Counts installed, upgraded and removed by transaction. Search packages for installed and candidate versions, origin and previous version. Show snaps separately when present. | dpkg status, APT history, snap changes |
+| 1 | Is anything slowing down? | CPU busy, load per core, steal time, tasks waiting for CPU, memory and storage. Show the services consuming resources during the interval. | Kernel CPU counters, pressure data, cgroups |
+| 1 | How much Internet traffic is this server handling? | Incoming and outgoing rates and totals, drops and errors on the external interface. Keep HTTP requests, bytes served and latency separate. | Linux interface counters and Caddy aggregates |
+| 2 | Are we running out of memory? | Available RAM, swap occupancy, swap in and out rates, pressure stalls, memory kills and limits per workload. A nonempty swap file alone cannot establish current pressure. | Kernel memory and paging statistics, cgroup events |
+| 2 | Will the disk fill or stall? | Free space and inodes by filesystem, growth over time, read and write rates, latency and errors. Show large categories such as logs, images and volumes. | Filesystem counters, disk statistics and Machine disk jobs |
+| 2 | What is consuming the most? | Rank host services and containers by CPU, memory and I/O. Include limits, throttling and restarts. Show reporting coverage and avoid adding a shared process twice. | systemd and cgroup accounting |
+| 2 | What changed around a symptom? | Select a peak or time range and compare deployments, package transactions, boots, unit transitions and grouped journal errors on the same UTC clock. | Existing timeline, journal summaries and package history |
+| 2 | Are protection measures reporting? | Dated hardening results, firewall and Fail2ban reporting state, aggregate explicit denials and active ban counts by service and interval. Separate missing observations from measured zero. | Published assurance reports and Machine operations digest |
+| 2 | Could we recover? | Age and destination status of the latest backup, successful verification, most recent restore exercise and recovery time. | Backup, verification and restore job records |
+| 2 | Can users actually reach the sites? | External check outcomes, DNS and certificate status, expiry, HTTP failures and response times by site. | Site probes, public availability checks and proxy totals |
+| 3 | Can I trust the clock and measurements? | Time synchronisation, last successful collection, lag, gaps, reporting scope and collector cost. | Time service, snapshot freshness and collection metadata |
+
+Start with the first six rows as a single host and maintenance story. Keep rarely changing inventory on a slower schedule than counters. Collect changes on job completion where possible. The public app reads dated summaries. Keep raw journals, command lines and personal identifiers outside it.
+
+References include [Cockpit failed services](https://cockpit-project.org/blog/cockpit-204.html), [Cockpit metrics and events](https://cockpit-project.org/blog/cockpit-240.html), [Ubuntu systemctl](https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html), [Ubuntu automatic updates](https://ubuntu.com/server/docs/how-to/software/automatic-updates/), [Ubuntu vmstat](https://manpages.ubuntu.com/manpages/noble/man8/vmstat.8.html) and [Linux pressure accounting](https://docs.kernel.org/accounting/psi.html).
+
+### Current dashboard
+
+Ubuntu opens on Host, with Resources, Workloads, systemd, Updates and Hardening as drill-downs. Host compares the largest recorded five-minute CPU average with the nearest events within fifteen minutes. The display establishes timing only. Workloads covers measured containers. Updates distinguishes job outcomes from package changes and reboot requirements. The public feed does not yet supply kernel identity, package changes, boot records or a complete service inventory.
+
+The optional Helm layer in `internal/web/static/helm.css` is an exact preview copy from Label commit `a11d3491c9094ce9349b799f6edab3c466f2a60e`, path `ui/helm.css`. When the shared changes ship, include that file in the pinned Label generation step. Use existing outline symbols for subjects and Label Share for timer groups. Keep results in text beside the symbols.
+
+### Access reporting
+
+The host may publish one `backbar.evidence/1` record named `access-daily`. Its observation time is the exclusive UTC midnight ending the day. A pass describes a completed count. It makes no claim about the safety of the host. The app accepts measured nonnegative integer event counts only. Missing sources remain unavailable. Source records stay on the host. SSH bans, SSH authentication failures, logged firewall blocks and explicit app refusals can overlap. Never sum them or infer visitor counts. Four-hour SSH ban bins appear only if all six sum to the reported total.
