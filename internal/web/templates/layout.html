@@ -1,4 +1,4 @@
-{{define "layout"}}<!doctype html>
+{{define "layout"}}{{if eq .Path "/cockpit/"}}{{template "content" .}}{{else}}<!doctype html>
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
@@ -30,6 +30,7 @@
   <nav class="bb-nav" aria-label="Main" x-data="monitorNav" x-on:focusin="reveal">
     <div><p class="bb-nav-label">Server</p><ul>
       <li><a href="/"{{if eq .Path "/"}} aria-current="page"{{end}}>{{template "icon-box"}}Overview</a></li>
+      <li><a href="/cockpit/">{{template "icon-load"}}Live dashboard</a></li>
       <li><a href="/resources/"{{if eq .Path "/resources/"}} aria-current="page"{{end}}>{{template "icon-cpu"}}Resources</a></li>
       <li><a href="/services/"{{if hasPrefix .Path "/services/"}} aria-current="page"{{end}}>{{template "icon-box"}}Apps</a></li>
       <li><a href="/deployments/"{{if eq .Path "/deployments/"}} aria-current="page"{{end}}>{{template "icon-box"}}Deployments</a></li>
@@ -61,4 +62,4 @@
   <p><a href="/method/">Method</a> · <a href="/api/monitor/v1/summary">JSON API</a> · <a href="mailto:{{.Site.ContactEmail}}">Contact</a> · <a href="/privacy">Privacy</a></p>
 </footer>
 </body>
-</html>{{end}}
+</html>{{end}}{{end}}

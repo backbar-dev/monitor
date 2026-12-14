@@ -1,0 +1,488 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0d171f;
+  --card: #14232e;
+  --border: #30414c;
+  --muted: #a7bdc9;
+  --gold: #ffd36b;
+  --mint: #70dfca;
+  --blue: #86bbff;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f1f6fa;
+  font:
+    16px/1.4 "Atkinson Hyperlegible Next",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1180px, 93%);
+  margin: auto;
+}
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+header {
+  background: #14212b;
+  border-bottom: 1px solid var(--border);
+}
+.bar,
+.row,
+.lead,
+footer,
+.actions,
+.brand,
+nav,
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.bar {
+  padding: 19px 0;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+  font-weight: 700;
+  color: white;
+  gap: 6px;
+}
+.brand b,
+.brand svg {
+  color: var(--gold);
+}
+.brand svg {
+  margin-right: 6px;
+}
+nav {
+  justify-content: start;
+  gap: 30px;
+}
+nav a {
+  color: var(--muted);
+  padding: 10px 1px 12px;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+}
+[aria-current] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+button {
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"] {
+  color: white;
+  background: #304656;
+}
+.actions,
+.options,
+footer,
+small,
+.sub {
+  font-size: 14px;
+  color: var(--muted);
+}
+.options {
+  gap: 4px;
+}
+.options button {
+  padding: 5px 10px;
+}
+#clock.on {
+  color: var(--mint);
+}
+.on:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  margin-right: 8px;
+  box-shadow: 0 0 10px #70dfca77;
+}
+main {
+  padding: 27px 0 18px;
+}
+.lead {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(29px, 3vw, 40px);
+  line-height: 1.14;
+  letter-spacing: -1.2px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.25px;
+}
+p {
+  color: var(--muted);
+  margin-top: 6px;
+  max-width: 67ch;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+section {
+  grid-column: span 6;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.s3 {
+  grid-column: span 3;
+}
+.s4 {
+  grid-column: span 4;
+}
+.s8 {
+  grid-column: span 8;
+}
+.s12 {
+  grid-column: span 12;
+}
+.label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+.value {
+  font-size: 36px;
+  font-weight: 620;
+  line-height: 1.16;
+  letter-spacing: -1px;
+  margin: 6px 0;
+}
+.value small {
+  letter-spacing: 0;
+  font-size: 16px;
+  font-weight: 450;
+}
+.row {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.row > *:last-child {
+  text-align: right;
+}
+.gold {
+  color: var(--gold);
+}
+.mint {
+  color: var(--mint);
+}
+.plot {
+  position: relative;
+  margin: 12px 0 0;
+  color: var(--mint);
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: 143px;
+  overflow: visible;
+}
+.plot small {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.live {
+  background: linear-gradient(110deg, #192e39, #122730);
+  border-color: #335560;
+}
+.live .plot svg {
+  height: 88px;
+}
+.live .value {
+  color: var(--mint);
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 14px 0 25px;
+  flex-wrap: wrap;
+}
+.note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+section a {
+  display: inline-block;
+  margin-top: 12px;
+}
+@media (max-width: 950px) {
+  .s3 {
+    grid-column: span 6;
+  }
+  .s4,
+  .s8 {
+    grid-column: span 6;
+  }
+  .value {
+    font-size: 30px;
+  }
+  section {
+    padding: 15px;
+  }
+  nav {
+    gap: 20px;
+  }
+}
+@media (max-width: 700px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    font-size: 15px;
+    text-align: center;
+  }
+  nav a {
+    padding: 7px 0;
+  }
+  .bar {
+    align-items: start;
+    padding: 12px 0;
+    gap: 5px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand svg {
+    width: 26px;
+    margin: 0;
+  }
+  .actions {
+    font-size: 12px;
+    gap: 3px;
+    flex-direction: column-reverse;
+    align-items: end;
+  }
+  .actions button {
+    padding: 4px 10px;
+  }
+  section,
+  .s4,
+  .s8 {
+    grid-column: span 12;
+  }
+  .grid {
+    gap: 9px;
+  }
+  .s3 {
+    padding: 12px;
+  }
+  .label {
+    font-size: 11px;
+  }
+  .value {
+    font-size: 26px;
+  }
+  .sub {
+    font-size: 13px;
+  }
+  main {
+    padding-top: 18px;
+  }
+  .lead {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .options {
+    flex-wrap: wrap;
+  }
+}
+
+section a + a {
+  margin-left: 12px;
+}
+@media (max-width: 380px) {
+  .live .row,
+  .row:has(.options) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 22px;
+  }
+  .actions {
+    font-size: 11px;
+  }
+  .row {
+    gap: 8px;
+  }
+}
+body.cockpit {
+  --brand-ground: var(--bg);
+  --brand-surface: var(--card);
+  --brand-rule: var(--border);
+  --brand-ink: #f1f6fa;
+  --brand-muted: var(--muted);
+  --brand-focus: var(--gold);
+  --brand-primary-tint: #304656;
+  --bb-panel-padding: clamp(14px, 1.6vw, 20px);
+  display: block;
+  line-height: 1.4;
+  font-size: 16px;
+}
+.cockpit .wrap {
+  margin-inline: auto;
+}
+.cockpit h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.cockpit h1 {
+  font-size: clamp(29px, 3vw, 40px);
+}
+.brand img {
+  width: 145px;
+  height: auto;
+}
+.brand b {
+  border-left: 1px solid #557080;
+  margin-left: 6px;
+  padding-left: 12px;
+  font-weight: 550;
+}
+.cockpit section a,
+.cockpit footer a {
+  text-decoration: underline;
+  text-decoration-color: #a78621;
+  text-underline-offset: 4px;
+}
+.cockpit section a:hover {
+  color: white;
+}
+.cockpit .live {
+  background: linear-gradient(110deg, #192e39, #122730);
+  border-color: #335560;
+}
+.plot.gold {
+  color: var(--gold);
+}
+.plot.blue {
+  color: var(--blue);
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-weight: 600;
+}
+.cockpit .bb-tabs {
+  margin: 0 0 var(--bb-space-4);
+  gap: 0 var(--bb-space-4);
+}
+.cockpit .bb-tabs a {
+  font-size: 16px;
+}
+.cockpit .options button {
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .brand img {
+    width: 110px;
+  }
+  .brand b {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+  .cockpit .s3 {
+    padding: 12px;
+  }
+  .cockpit .bb-tabs a {
+    font-size: 14px;
+  }
+  .cockpit .options button {
+    min-height: 44px;
+  }
+  .actions button.bb-button {
+    min-height: 35px;
+    padding: 4px 12px;
+  }
+}
+@media (max-width: 370px) {
+  .brand img {
+    width: 90px;
+  }
+  .cockpit .bb-tabs {
+    gap: 10px;
+  }
+  .cockpit .bb-tabs a {
+    font-size: 13px;
+  }
+}
+
+.cockpit .bb-ins {
+  vertical-align: middle;
+}
+.cockpit .bb-ins-word {
+  color: var(--muted);
+}
+.cockpit .bb-helm-heading.label svg {
+  width: 17px;
+  height: 17px;
+}
+.cockpit .bb-helm-fact {
+  font-size: 15px;
+}
+@media (max-width: 700px) {
+  .cockpit .bb-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .cockpit .bb-tabs a {
+    justify-content: center;
+  }
+  .cockpit .bb-helm-heading.label {
+    font-size: 10px;
+    letter-spacing: 0.55px;
+    gap: 5px;
+  }
+  .cockpit .bb-helm-heading.label svg {
+    width: 14px;
+    height: 14px;
+  }
+}

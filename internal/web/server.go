@@ -188,6 +188,7 @@ func (s *Server) Routes() *router.Router {
 	rt.HandleFunc("GET /api/monitor/v1/costs", api, s.apiCosts)
 	rt.HandleFunc("GET /api/monitor/v1/traffic", api, s.apiTraffic)
 
+	s.cockpitRoutes(rt)
 	s.devRoutes(rt)
 
 	return rt

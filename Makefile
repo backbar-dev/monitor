@@ -64,7 +64,7 @@ generate:
 	go run ./cmd/server -declaration > deploy/declaration.json
 
 check-generated: generate
-	@git diff --exit-code -- deploy design-docs brand/brand.css brand/common.css brand/engineering.css brand/fonts brand/pack || \
+	@git diff --exit-code -- deploy design-docs brand/brand.css brand/common.css brand/engineering.css brand/fonts brand/pack internal/web/static/backbar-*.svg || \
 	  { echo "make generate changed the files above. Check the diff, then commit it." >&2; exit 1; }
 
 build:

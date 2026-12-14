@@ -37,6 +37,16 @@ func main() {
 			fail(err)
 		}
 	}
+	// Monitor uses Helm for operator controls and Backbar for the masthead.
+	for _, name := range []string{"logo-on-band.svg", "icon.svg"} {
+		art, err := fs.ReadFile(brands.Files(), "brands/backbar/"+name)
+		if err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile("internal/web/static/backbar-"+name, art, 0o644); err != nil {
+			fail(err)
+		}
+	}
 	// The pack folder holds only what the current pack needs.
 	if err := os.RemoveAll("brand/fonts/pack"); err != nil {
 		fail(err)
