@@ -1,6 +1,6 @@
 .PHONY: run test lint vuln ci perf pack generate check-generated build image image-access vendor-check
 
-KIT := github.com/uppertoe/vps-app-kit
+KIT := github.com/backbar-dev/circuit
 # The kit's version from go.mod, so the checker matches the library.
 KIT_VERSION := $(shell go list -m -f '{{.Version}}' $(KIT))
 

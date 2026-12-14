@@ -9,8 +9,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/gateway"
-	"github.com/uppertoe/vps-app-kit/secure"
+	"github.com/backbar-dev/circuit/gateway"
+	"github.com/backbar-dev/circuit/secure"
 )
 
 // pages holds one parsed template set per page. Files starting with "_" are

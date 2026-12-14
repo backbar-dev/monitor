@@ -22,7 +22,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/uppertoe/vps-app-kit/gateway"
+	"github.com/backbar-dev/circuit/gateway"
 )
 
 func (s *Server) rota(w http.ResponseWriter, r *http.Request) {
@@ -209,7 +209,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Draft is one person's draft.
@@ -289,7 +289,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 func (s *Server) drafts(w http.ResponseWriter, r *http.Request) {
@@ -384,7 +384,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -474,7 +474,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Article is one article, with whether its author has published it.
@@ -544,7 +544,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 func (s *Server) articles(w http.ResponseWriter, r *http.Request) {
@@ -629,7 +629,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -696,7 +696,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Suggestion is one suggestion. Nobody's name or address is kept with it.
@@ -759,7 +759,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/uppertoe/vps-app-kit/secure"
+	"github.com/backbar-dev/circuit/secure"
 )
 
 // suggestLimit allows 100 suggestions an hour from one address.
@@ -831,7 +831,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -919,7 +919,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Request is one request, with its comments.
@@ -1018,8 +1018,8 @@ package web
 import (
 	"net/http"
 
-	"github.com/uppertoe/vps-app-kit/gateway"
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/gateway"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 func (s *Server) request(w http.ResponseWriter, r *http.Request) {
@@ -1105,7 +1105,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -1197,7 +1197,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Category is one entry in the list of categories.
@@ -1334,7 +1334,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -1410,7 +1410,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 // Loan is one item lent to one member.
@@ -1481,7 +1481,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/uppertoe/vps-app-kit/ownership"
+	"github.com/backbar-dev/circuit/ownership"
 )
 
 func (s *Server) loans(w http.ResponseWriter, r *http.Request) {
@@ -1565,7 +1565,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/testkit"
 
 	"github.com/backbar-dev/monitor/internal/store"
 )
@@ -1621,9 +1621,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/uppertoe/vps-app-kit/gateway"
-	"github.com/uppertoe/vps-app-kit/ownership"
-	"github.com/uppertoe/vps-app-kit/testkit"
+	"github.com/backbar-dev/circuit/gateway"
+	"github.com/backbar-dev/circuit/ownership"
+	"github.com/backbar-dev/circuit/testkit"
 )
 
 // A member cannot record a loan for anyone. The mutation run switches this
@@ -1731,7 +1731,7 @@ import (
 	"context"
 	netmail "net/mail"
 
-	"github.com/uppertoe/vps-app-kit/mail"
+	"github.com/backbar-dev/circuit/mail"
 )
 
 func (s *Server) tellCoordinator(ctx context.Context, to, link string) error {
@@ -1772,7 +1772,7 @@ import (
 	"fmt"
 	netmail "net/mail"
 
-	"github.com/uppertoe/vps-app-kit/mail"
+	"github.com/backbar-dev/circuit/mail"
 )
 
 // emailCoordinators sends one message to each member of the group, read
@@ -1832,7 +1832,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/uppertoe/vps-app-kit/webhook"
+	"github.com/backbar-dev/circuit/webhook"
 )
 
 // newGitHubHook builds the verified handler. The secret is at least 32
@@ -1947,7 +1947,7 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/uppertoe/vps-app-kit/jobs"
+	"github.com/backbar-dev/circuit/jobs"
 )
 
 // BookRoom saves a booking, from the bookings recipe above, and queues
@@ -1985,7 +1985,7 @@ package web
 import (
 	"context"
 
-	"github.com/uppertoe/vps-app-kit/jobs"
+	"github.com/backbar-dev/circuit/jobs"
 )
 
 // sendBookingEmail runs on the queue, not in a request. It may run twice

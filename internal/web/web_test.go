@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uppertoe/vps-app-kit/gateway"
+	"github.com/backbar-dev/circuit/gateway"
 
 	"github.com/backbar-dev/monitor/internal/config"
 	"github.com/backbar-dev/monitor/internal/evidence"
