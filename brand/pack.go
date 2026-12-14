@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	brands "github.com/uppertoe/vps-site-brands"
-	"github.com/uppertoe/vps-site-brands/contract"
+	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/contract"
 )
 
 // A pack is an organisation's shared brand: its colours, heading font and

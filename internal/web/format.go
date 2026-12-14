@@ -24,6 +24,8 @@ func funcs() template.FuncMap {
 		"when":         whenText,
 
 		"inventoryTotals": inventoryTotals,
+		"containerShare":  containerShare,
+		"positiveCount":   func(n *int) bool { return n != nil && *n > 0 },
 
 		"whenp": func(s *string) string {
 			if s == nil {

@@ -10,8 +10,8 @@ import (
 	"os"
 	"path/filepath"
 
+	brands "github.com/backbar-dev/label"
 	"github.com/backbar-dev/monitor/brand"
-	brands "github.com/uppertoe/vps-site-brands"
 )
 
 func main() {
@@ -28,7 +28,7 @@ func main() {
 	}
 	// Label owns the reusable appearance; the app serves an exact, fingerprinted
 	// copy. No CSS is fetched at runtime and make check-generated detects drift.
-	for _, name := range []string{"common.css", "engineering.css"} {
+	for _, name := range []string{"common.css", "instruments.css", "engineering.css"} {
 		css, err := fs.ReadFile(brands.Files(), "ui/"+name)
 		if err != nil {
 			fail(err)

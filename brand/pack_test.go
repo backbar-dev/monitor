@@ -8,8 +8,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	brands "github.com/uppertoe/vps-site-brands"
-	"github.com/uppertoe/vps-site-brands/contract"
+	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/contract"
 )
 
 // kitPack is one of the kit's packs as a folder of its own, as make pack
