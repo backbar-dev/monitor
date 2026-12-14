@@ -10,7 +10,7 @@ def check_gaps(browser, base):
         close() {}
     }""")
     page.goto(base + "/")
-    page.locator("[data-monitor-feed-toggle]").wait_for()
+    page.locator("#pulse").wait_for()
     page.evaluate("""() => {
         const start = Date.now() - 12000;
         // Missing CPU, skipped sequence, then a pause with consecutive IDs.
@@ -21,29 +21,27 @@ def check_gaps(browser, base):
                 {data: JSON.stringify(sample)}));
         }
     }""")
-    for metric, lengths in [("cpu_percent", [2, 2, 2, 2]), ("memory_bytes", [5, 2, 2])]:
-        chart = page.locator(f'figure[data-monitor-metric="{metric}"]')
-        assert chart.locator("polyline").evaluate_all(
-            "(lines) => lines.map(line => line.points.length)") == lengths
-        assert chart.locator("polygon").count() == len(lengths)
+    for label, segments in [("CPU", 4), ("Memory", 3)]:
+        page.get_by_role("button", name=label, exact=True).click()
+        assert page.locator('#pulse path[vector-effect]').count() == segments
     page.close()
 
 
 def check(browser, base, width):
     page = browser.new_page(viewport={"width": width, "height": 844})
-    page.goto(base + "/")
-    page.locator("[data-monitor-feed-rows] tr").nth(1).wait_for(state="attached", timeout=8000)
-    assert "connected" in page.locator("[data-monitor-feed-status]").inner_text()
-    for metric in ["cpu_percent", "memory_bytes"]:
-        chart = page.locator(f'figure[data-monitor-metric="{metric}"]')
-        chart.locator("polyline").first.wait_for(state="attached", timeout=6000)
-        # A lone cold-start reading can precede the first continuous run.
-        assert chart.locator("polyline").last.evaluate(
-            "(line) => line.points.length >= 2 && line.nextElementSibling.tagName === 'circle'")
-    gap = page.evaluate("""() => document.querySelector('#more').getBoundingClientRect().top
-        - document.querySelector('.helm-checks').getBoundingClientRect().bottom""")
-    assert gap >= 16, gap
-    page.get_by_role("link", name="Last hour").click()
+    assert page.goto(base + "/").status == 200
+    page.locator("#pulse .plot").wait_for(timeout=8000)
+    assert page.url == base + "/"
+    assert page.request.get(base + "/cockpit/", max_redirects=0).status == 404
+    page.wait_for_function("document.querySelectorAll('#pulse rect').length > 1")
+    page.get_by_role("button", name="Pause").click()
+    assert page.locator("#clock").inner_text() == "Paused"
+    page.get_by_role("button", name="Resume").click()
+    page.get_by_role("navigation").get_by_text("Ubuntu").click()
+    page.locator('a[href="#ubuntu/resources"]').click()
+    page.locator("button[data-set=hours]").first.click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(base + "/resources/?window=1h")
     method = page.locator("#sampling-load_1m_per_core")
     method.focus()
     page.keyboard.press("Enter")
@@ -69,7 +67,7 @@ def check(browser, base, width):
     }""")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.close()
-    print(width, "SSE, spacing and Resources focus passed")
+    print(width, "home, stream and Resources focus passed")
 
 
 if __name__ == "__main__":

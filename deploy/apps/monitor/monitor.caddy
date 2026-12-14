@@ -1,7 +1,7 @@
 # Generated from the app's route list by vps-app-kit. Do not edit:
 # change the routes in the app, then run make generate.
 # Keep comments free of braces: the server's route renderer counts them.
-# scaffold-lint: public -- live Monitor process CPU, memory and stream byte counts; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; live Monitor process CPU, memory and stream byte counts; live dashboard of public server measurements; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; live dashboard of public server measurements; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; container health check; public evidence from the collector's sanitised snapshot; the privacy policy; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; stylesheets, scripts and fonts; logo and icons
+# scaffold-lint: public -- live Monitor process CPU, memory and stream byte counts; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; live dashboard of public server measurements; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; live Monitor process CPU, memory and stream byte counts; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; container health check; public evidence from the collector's sanitised snapshot; the privacy policy; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; stylesheets, scripts and fonts; logo and icons
 monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/live/snapshot: public (live Monitor process CPU, memory and stream byte counts)
 	@r1 path /api/monitor/v1/live/snapshot
@@ -24,64 +24,64 @@ monitor.{$DOMAIN} {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/services: public (the public evidence API, versioned JSON from the same snapshot)
-	@r4 path /api/monitor/v1/services
+	# GET /api/monitor/v1/dashboard: public (live dashboard of public server measurements)
+	@r4 path /api/monitor/v1/dashboard
 	handle @r4 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/timeline: public (the public evidence API, versioned JSON from the same snapshot)
-	@r5 path /api/monitor/v1/timeline
+	# GET /api/monitor/v1/services: public (the public evidence API, versioned JSON from the same snapshot)
+	@r5 path /api/monitor/v1/services
 	handle @r5 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/history: public (the public evidence API, versioned JSON from the same snapshot)
-	@r6 path /api/monitor/v1/history
+	# GET /api/monitor/v1/timeline: public (the public evidence API, versioned JSON from the same snapshot)
+	@r6 path /api/monitor/v1/timeline
 	handle @r6 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/records: public (the public evidence API, versioned JSON from the same snapshot)
-	@r7 path /api/monitor/v1/records
+	# GET /api/monitor/v1/history: public (the public evidence API, versioned JSON from the same snapshot)
+	@r7 path /api/monitor/v1/history
 	handle @r7 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/summary: public (the public evidence API, versioned JSON from the same snapshot)
-	@r8 path /api/monitor/v1/summary
+	# GET /api/monitor/v1/records: public (the public evidence API, versioned JSON from the same snapshot)
+	@r8 path /api/monitor/v1/records
 	handle @r8 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/traffic: public (the public evidence API, versioned JSON from the same snapshot)
-	@r9 path /api/monitor/v1/traffic
+	# GET /api/monitor/v1/summary: public (the public evidence API, versioned JSON from the same snapshot)
+	@r9 path /api/monitor/v1/summary
 	handle @r9 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/costs: public (the public evidence API, versioned JSON from the same snapshot)
-	@r10 path /api/monitor/v1/costs
+	# GET /api/monitor/v1/traffic: public (the public evidence API, versioned JSON from the same snapshot)
+	@r10 path /api/monitor/v1/traffic
 	handle @r10 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/live: public (live Monitor process CPU, memory and stream byte counts)
-	@r11 path /api/monitor/v1/live
+	# GET /api/monitor/v1/costs: public (the public evidence API, versioned JSON from the same snapshot)
+	@r11 path /api/monitor/v1/costs
 	handle @r11 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /cockpit/data: public (live dashboard of public server measurements)
-	@r12 path /cockpit/data
+	# GET /api/monitor/v1/live: public (live Monitor process CPU, memory and stream byte counts)
+	@r12 path /api/monitor/v1/live
 	handle @r12 {
 		reverse_proxy monitor:8080 {
 			import strip_public
@@ -129,121 +129,114 @@ monitor.{$DOMAIN} {
 			import strip_public
 		}
 	}
-	# GET /cockpit/<$>: public (live dashboard of public server measurements)
-	@r19 path /cockpit/
+	# GET /outside/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r19 path /outside/
 	handle @r19 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /outside/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r20 path /outside/
+	# GET /drills/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r20 path /drills/
 	handle @r20 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /drills/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r21 path /drills/
+	# GET /healthz: public (container health check)
+	@r21 path /healthz
 	handle @r21 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /healthz: public (container health check)
-	@r22 path /healthz
+	# GET /method/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r22 path /method/
 	handle @r22 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /method/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r23 path /method/
+	# GET /privacy: public (the privacy policy)
+	@r23 path /privacy
 	handle @r23 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /privacy: public (the privacy policy)
-	@r24 path /privacy
+	# GET /costs/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r24 path /costs/
 	handle @r24 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /costs/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r25 path /costs/
+	# GET /load/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r25 path /load/
 	handle @r25 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /load/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r26 path /load/
+	# GET /<$>: public (public evidence from the collector's sanitised snapshot)
+	@r26 path /
 	handle @r26 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /<$>: public (public evidence from the collector's sanitised snapshot)
-	@r27 path /
+	# GET /api/monitor/v1/assurance/<suite>/<run>: public (the public evidence API, versioned JSON from the same snapshot)
+	@r27 path /api/monitor/v1/assurance/*
 	handle @r27 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/assurance/<suite>/<run>: public (the public evidence API, versioned JSON from the same snapshot)
-	@r28 path /api/monitor/v1/assurance/*
+	# GET /api/monitor/v1/services/<name>: public (the public evidence API, versioned JSON from the same snapshot)
+	@r28 path /api/monitor/v1/services/*
 	handle @r28 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/services/<name>: public (the public evidence API, versioned JSON from the same snapshot)
-	@r29 path /api/monitor/v1/services/*
+	# GET /api/monitor/v1/records/<id>: public (the public evidence API, versioned JSON from the same snapshot)
+	@r29 path /api/monitor/v1/records/*
 	handle @r29 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /api/monitor/v1/records/<id>: public (the public evidence API, versioned JSON from the same snapshot)
-	@r30 path /api/monitor/v1/records/*
+	# GET /assurance/<suite>/<run>/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r30 path /assurance/*
 	handle @r30 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /assurance/<suite>/<run>/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r31 path /assurance/*
+	# GET /services/<name>/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r31 path /services/*
 	handle @r31 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /services/<name>/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r32 path /services/*
+	# GET /records/<id>/<$>: public (public evidence from the collector's sanitised snapshot)
+	@r32 path /records/*
 	handle @r32 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /records/<id>/<$>: public (public evidence from the collector's sanitised snapshot)
-	@r33 path /records/*
+	# GET /static/: public (stylesheets, scripts and fonts)
+	@r33 path /static /static/*
 	handle @r33 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
 	}
-	# GET /static/: public (stylesheets, scripts and fonts)
-	@r34 path /static /static/*
-	handle @r34 {
-		reverse_proxy monitor:8080 {
-			import strip_public
-		}
-	}
 	# GET /brand/: public (logo and icons)
-	@r35 path /brand /brand/*
-	handle @r35 {
+	@r34 path /brand /brand/*
+	handle @r34 {
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}

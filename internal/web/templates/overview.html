@@ -1,57 +1,65 @@
-{{define "content"}}{{with .Data}}
-<div class="bb-page-head overview-heading">
-  <div><p class="bb-eyebrow">Server activity</p><h1>Overview</h1><p class="bb-subtitle">Capacity, service changes and recovery.</p></div>
-  <a class="bb-button" href="/cockpit/">Open live dashboard</a>
-  <a class="bb-button" href="/timeline/">Activity history{{template "icon-arrow"}}</a>
-</div>
-{{/* poll: a visible Overview follows verified collector snapshots without restarting the live feed. */}}
-<div hidden id="snapshot-poll" data-poll hx-get="/" hx-swap="none" hx-sync="this:drop"
-     hx-request='{"timeout":9000}' hx-trigger="every {{if and .Snap (ge .Snap.Summary.SampleInterval 10) (le .Snap.Summary.SampleInterval 3600)}}{{.Snap.Summary.SampleInterval}}{{else}}30{{end}}s, visible-again"></div>
-<p id="refresh-problem" class="hint" role="status" hidden>Refresh unavailable. Monitor will try again at the next check.</p>
-<div data-snapshot-part="readings" data-generated="{{.Freshness.GeneratedAt}}" data-fresh="{{.Freshness.State}}" data-limit="{{.Freshness.StaleAfterSeconds}}">
-{{template "freshness" .}}
-{{$warning := firstOverdue .Snap}}
-{{with .Snap}}{{$s := .Summary}}
-<div class="helm-state">
-  <strong>{{serviceState .}} at collection</strong>
-  <a href="/services/">View services{{template "icon-arrow"}}</a>
-</div>
-{{with attention .}}
-{{with .Stopped}}<div class="message message--warning" id="service-alert">{{template "icon-alert"}}<p><strong>{{.Title}} was not running at collection.</strong> <a href="/services/{{with serviceAnchor $.Data.Snap .Name}}#{{.}}{{end}}">Check {{.Title}} in Apps</a></p></div>{{end}}
-{{with .Latest}}<p class="hint">Latest recorded container {{.Kind}} · <a href="/services/{{.Name}}/">{{.Title}}</a> · {{when .At}}</p>{{end}}
-{{end}}
+{{define "content"}}<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backbar Monitor</title>
+  <link rel="icon" href="{{asset "backbar-icon.svg"}}">
+  <link rel="stylesheet" href="{{brand "brand.css"}}">
+  <link rel="stylesheet" href="{{brand "common.css"}}">
+  <link rel="stylesheet" href="{{brand "engineering.css"}}">
+  <link rel="stylesheet" href="{{brand "instruments.css"}}">
+  <link rel="stylesheet" href="{{asset "helm.css"}}">
+  <link rel="stylesheet" href="{{asset "cockpit.css"}}">
+  <script defer src="{{asset "js/cockpit.js"}}"></script>
+</head>
+<body class="bb-engineering cockpit">
+  <a class="bb-skip" href="#main">Skip to content</a>
+  <template id="symbols">
+    <span data-symbol="cpu">{{template "icon-cpu"}}</span>
+    <span data-symbol="memory">{{template "icon-memory"}}</span>
+    <span data-symbol="disk">{{template "icon-disk"}}</span>
+    <span data-symbol="box">{{template "icon-box"}}</span>
+    <span data-symbol="traffic">{{template "icon-traffic"}}</span>
+    <span data-symbol="clock">{{template "icon-clock"}}</span>
+    <span data-symbol="load">{{template "icon-load"}}</span>
+    <span data-symbol="server">{{template "lucide-server"}}</span>
+    <span data-symbol="activity">{{template "lucide-activity"}}</span>
+    <span data-symbol="history">{{template "lucide-history"}}</span>
+    <span data-symbol="wrench">{{template "lucide-wrench"}}</span>
+    <span data-symbol="timer">{{template "lucide-timer"}}</span>
+    <span data-symbol="shield-check">{{template "lucide-shield-check"}}</span>
+    <span data-symbol="archive">{{template "lucide-archive"}}</span>
+  </template>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#overview"><img src="{{asset "backbar-logo-on-band.svg"}}" alt="Backbar"><b>Monitor</b></a>
+      <div class="actions"><span id="clock">Connecting</span><button class="bb-button" id="pause">Pause</button></div>
+    </div>
+    <nav class="wrap" aria-label="Monitor"></nav>
+  </header>
+  <main class="wrap" id="main" tabindex="-1" data-interval="{{if and .Data.Snap (ge .Data.Snap.Summary.SampleInterval 10) (le .Data.Snap.Summary.SampleInterval 3600)}}{{.Data.Snap.Summary.SampleInterval}}{{else}}30{{end}}">
+    {{with .Data}}
+    <div class="lead"><h1>Server overview</h1></div>
+    {{template "freshness" .}}
+    {{with .Snap}}
+    {{$s := .Summary}}{{$warning := firstOverdue .}}
 {{with $warning}}
 <div class="message message--warning">{{template "icon-alert"}}<p><strong>{{if .Anchor}}<a href="#{{.Anchor}}">{{.Service}} backup overdue at collection.</a>{{else}}Backup overdue at collection.{{end}}</strong> Last success <span class="backup-hours">{{metric .AgeHours}}</span> earlier. Limit <span class="backup-hours">{{.LimitHours}} h</span>. <a href="#backups">View backups</a></p></div>
 {{end}}
-<section aria-labelledby="now">
-  <div class="bb-section-head"><h2 id="now">Server capacity</h2><a href="/resources/?window=1h">Last hour{{template "icon-arrow"}}</a></div>
-  <div class="helm-instruments">
-    {{range instruments .}}
-    <a href="{{.Link}}" class="helm-instrument">
-      <span>{{.Label}}</span><strong>{{.Value}}</strong>
-      {{if .Lines}}<svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">{{range .Lines}}<polyline class="chart-line" points="{{.}}"/>{{end}}</svg>{{end}}
-      <small>{{.Detail}}</small>
-    </a>
-    {{end}}
-  </div>
-  <details class="bb-details helm-extra"><summary>Traffic, load and collection cost</summary>
-  <dl class="facts bb-metrics">
-    {{template "fact" (fact "Load per core" "load" $s.Load1PerCore "")}}
-    {{template "fact" (fact "Requests per second" "traffic" $s.RequestRate "")}}
-    {{template "fact" (fact "Response time · p95" "clock" $s.LatencyP95 "")}}
-    {{template "fact" (fact "Requests that failed" "traffic" $s.ErrorShare "")}}
-  </dl>
-  <dl class="bb-meta">
-    <div><dt>CPU capacity</dt><dd>{{metric $s.CPUCores}}</dd></div>
-    <div><dt>Sample interval</dt><dd>{{$s.SampleInterval}} s</dd></div>
-    {{with $s.Collector.Cost}}<div><dt>Previous collection · CPU</dt><dd>{{.CPUMillis}} ms</dd></div><div><dt>Previous collection · peak memory</dt><dd>{{.MaxRSSMiB}} MiB</dd></div>{{else}}<div><dt>Collector cost</dt><dd>Not yet measured; available from the second run.</dd></div>{{end}}
-  </dl>
-  <p>Every figure is measured on the shared server. Missing values remain explicit. CPU is the busy share of all cores together, so 100% means every core was busy. The collector's own cost is published from its second run onwards.</p></details>
-</section>
-{{end}}
-<section id="changes" class="helm-change" aria-labelledby="change-title">
+    <div class="grid" aria-label="Server capacity">
+      {{range instruments .}}
+      <section class="bb-panel s3 first-reading"><span class="label">{{.Label}}</span><strong>{{.Value}}</strong><small>{{.Detail}}</small></section>
+      {{end}}
+      <section class="bb-panel s6"><h2>{{serviceState .}}</h2>
+      <a href="/services/">View services</a>
+      {{with attention .}}{{with .Stopped}}<p><a href="/services/{{with serviceAnchor $.Data.Snap .Name}}#{{.}}{{end}}">{{.Title}} was not running at collection.</a></p>{{end}}
+      {{with .Latest}}<p>Latest recorded container {{.Kind}} · {{.Title}}</p>{{end}}{{end}}
+
+      </section>
+      <section id="changes" class="bb-panel s6" aria-labelledby="change-title">
   <h2 id="change-title" tabindex="-1">What changed</h2>
-  {{with changes .}}
+  {{with changes $.Data}}
   {{if .Reason}}<p>{{.Reason}}</p>{{else}}
   <p class="hint">Service readings from <time datetime="{{.From}}">{{changeTime .From}}</time> to <time datetime="{{.To}}">{{changeTime .To}}</time></p>
   {{range .Rows}}
@@ -59,70 +67,10 @@
   {{else}}<p>No changes in the compared service counts or restart counters.</p>{{end}}
   {{if .Partial}}<p>Some services or counters could not be compared.</p>{{end}}
   {{end}}{{end}}
-  {{with otherTrend .}}<p>Outside the catalogue · <a href="/services/#other-containers">{{.}}</a></p>{{end}}
+  {{with otherTrend $.Data}}<p>Outside the catalogue · <a href="/services/#other-containers">{{.}}</a></p>{{end}}
 </section>
-</div>
-<section class="bb-panel monitor-feed" aria-labelledby="monitor-feed-title" data-monitor-feed x-data="monitorChart" hidden>
-  <div class="bb-section-head">
-    <h2 id="monitor-feed-title">Live · Monitor process</h2>
-    <button type="button" class="bb-button" data-monitor-feed-toggle x-on:click="toggle">Start live measurements</button>
-  </div>
-  <p data-monitor-feed-status role="status">Live measurements are off.</p>
-  <div data-monitor-feed-history hidden>
-    <section class="monitor-feed-group" aria-labelledby="monitor-feed-process-title" data-monitor-feed-process>
-      <h3 id="monitor-feed-process-title" class="helm-sr">Process measurements</h3>
-      <p class="bb-panel-note">Normally every second. CPU is a share of one core. Host totals above follow the collector.</p>
-      <div class="monitor-feed-charts" data-monitor-feed-charts aria-hidden="true"></div>
-    </section>
-    <details class="bb-details">
-      <summary>Stream overhead and recent readings</summary>
-    <section class="monitor-feed-group" aria-labelledby="monitor-traffic-title" data-monitor-traffic>
-      <h3 id="monitor-traffic-title">Monitoring traffic</h3>
-      <p data-sse-cost></p>
-      <p class="bb-panel-note">Last interval, server-sent event bodies only. Total network traffic also includes headers, transport overhead and other responses such as polling and page loads.</p>
-    </section>
-
-      <div class="table-wrap bb-table-wrap monitor-feed-values" tabindex="0" role="region" aria-label="Recent measurement values">
-        <table class="table bb-table">
-          <caption>Recent live measurements, newest first</caption>
-          <thead><tr data-monitor-feed-columns><th scope="col">Measurement time (UTC)</th></tr></thead>
-          <tbody data-monitor-feed-rows></tbody>
-        </table>
-      </div>
-    </details>
-  </div>
-</section>
-<div data-snapshot-part="checks">
-{{if .Suites}}
-<section class="bb-panel" aria-labelledby="checks">
-  <div class="bb-section-head"><h2 id="checks">Audit results</h2><a href="/assurance/">All runs{{template "icon-arrow"}}</a></div>
-  <p>{{checkSummary .Suites}}</p>
-  <details class="bb-details"><summary>Results and dates by check</summary>
-  <div class="table-wrap bb-table-wrap">
-  <table class="table bb-table">
-    <thead><tr><th scope="col">Check</th><th scope="col">Freshness</th><th scope="col">Last completed</th><th scope="col" class="num">Pass</th><th scope="col" class="num">Fail</th><th scope="col" class="num">Error</th><th scope="col" class="num">Not checked</th><th scope="col" class="num">Not applicable</th><th scope="col" class="num">Accepted exception</th></tr></thead>
-    <tbody>
-    {{range .Suites}}
-    <tr>
-      <th scope="row">{{if .LastSuccess}}<a href="/assurance/{{.Suite}}/{{.LastSuccess.RunID}}/">{{.Title}}</a>{{with .LastSuccess.Counts}}{{if or .Fail .Error}}<span class="bb-row-detail bb-finding">Failed: {{.Fail}} · Errors: {{.Error}}</span>{{end}}{{end}}{{else}}{{.Title}}{{end}}</th>
-      <td>{{template "suite-state" .}}</td>
-      {{if .LastSuccess}}{{$c := .LastSuccess.Counts}}
-      <td>{{ago .AgeSeconds}}</td>
-      <td class="num">{{$c.Pass}}</td><td class="num{{if $c.Fail}} bb-finding{{end}}">{{$c.Fail}}</td><td class="num{{if $c.Error}} bb-finding{{end}}">{{$c.Error}}</td><td class="num">{{$c.NotChecked}}</td><td class="num">{{$c.NotApplicable}}</td><td class="num">{{$c.AcceptedException}}</td>
-      {{else}}
-      <td>No run yet</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td>
-      {{end}}
-    </tr>
-    {{end}}
-    </tbody>
-  </table>
-  </div>
-  <p>Each kind of check is listed on its own, with its own date. Monitor never adds them into a single score. A current run can contain failing checks. <a href="/assurance/">View each check’s provenance and history.</a></p></details>
-</section>
-{{end}}
-<div class="bb-grid helm-checks">
-{{with .Snap}}{{$s := .Summary}}
-<section class="bb-panel" aria-labelledby="backups">
+    </div>
+    {{if eq .Summary.BackupsStatus "measured"}}<section class="bb-panel" aria-labelledby="backups">
   <div class="bb-section-head"><h2 id="backups" tabindex="-1">Backups</h2><a href="/drills/">Recovery drills</a></div>
   {{if eq $s.BackupsStatus "measured"}}
   <div class="table-wrap bb-table-wrap backup-readings">
@@ -151,22 +99,14 @@
   {{end}}
 </section>
 {{end}}
-<section class="bb-panel" aria-labelledby="outside">
-  <div class="bb-section-head"><h2 id="outside">External availability</h2><a href="/outside/">Check history{{template "icon-arrow"}}</a></div>
-  {{with .Records}}{{with index . 0}}
-  <dl class="bb-meta"><div><dt>Result</dt><dd>{{template "record-state" .}}</dd></div><div><dt>Last reported</dt><dd>{{template "record-when" .}}</dd></div>{{with measureOf .Measures "availability"}}<div><dt>{{.Label}}</dt><dd>{{measure .}}</dd></div>{{end}}</dl>
-  {{end}}{{else}}<p class="bb-panel-note">The independent availability checker's history is not recorded yet.</p>{{end}}
-</section>
-</div>
-</div>
-<section class="helm-explore" aria-labelledby="more">
-  <h2 id="more">Explore the evidence</h2>
-  <ul class="bb-links">
-    <li><a href="/load/">Load tests{{template "icon-arrow"}}</a></li>
-    <li><a href="/timeline/">Activity history{{template "icon-arrow"}}</a></li>
-    <li><a href="/security/">Data protection{{template "icon-arrow"}}</a></li>
-    <li><a href="/drills/">Recovery drills{{template "icon-arrow"}}</a></li>
-    <li><a href="/costs/">Costs{{template "icon-arrow"}}</a></li>
-  </ul>
-</section>
-{{end}}{{end}}
+    <details><summary>Measurement details</summary>
+      <p>Collection cost · {{with .Summary.Collector.Cost}}{{.CPUMillis}} ms CPU{{else}}Not yet measured{{end}}</p>
+      <p>Monitor reports checks separately and never adds them into a single score.</p>
+      {{with $.Data.Records}}{{with index . 0}}{{with measureOf .Measures "availability"}}<dl><dt>{{.Label}}</dt><dd>{{measure .}}</dd></dl>{{end}}{{end}}{{end}}
+    </details>
+    {{end}}
+    {{end}}
+  </main>
+  <footer class="wrap"><span id="age"></span><a href="/services/">Services</a><a href="/timeline/">Activity</a><a href="/assurance/">Checks</a><a href="/drills/">Recovery</a><a href="/outside/">Availability</a><a href="/method/">Method</a><a href="/privacy">Privacy</a></footer>
+</body>
+</html>{{end}}

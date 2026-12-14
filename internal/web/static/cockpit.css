@@ -486,3 +486,10 @@ summary {
     height: 14px;
   }
 }
+.cockpit main > .message svg, .cockpit .bb-statusbar svg { width: 1em; height: 1em; }
+.cockpit .value { display:block; }
+.cockpit footer { justify-content: flex-start; }
+.cockpit #age { margin-right: auto; }
+
+.first-reading strong {display:block;font-size:1.65rem;margin-block:.4rem}
+.cockpit main > .grid {margin-block:1rem}

@@ -3,16 +3,6 @@
 // templates refer to it by name (x-data="counter"). Attributes may name a
 // property or call a method, nothing more.
 document.addEventListener("alpine:init", () => {
-  // Tab can stop with only part of a horizontal menu item visible.
-  Alpine.data("monitorNav", () => ({
-    reveal(event) {
-      const link = event.target;
-      if (link.matches("a:focus-visible") && this.$el.scrollWidth > this.$el.clientWidth) {
-        link.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "instant" });
-      }
-    },
-  }));
-
   // The masthead menu on narrow screens.
   Alpine.data("menu", () => ({
     open: false,

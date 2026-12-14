@@ -20,8 +20,7 @@ func TestOverviewPollUsesCollectorInterval(t *testing.T) {
 		h := newServer(t, Site{}, opts{dir: snap.put("summary.json", summary).write()})
 		page := do(h, "GET", "/", map[string]string{"HX-Request": "true"})
 		body := page.Body.String()
-		if page.Code != 200 || strings.Count(body, `data-poll hx-get="/"`) != 1 || !strings.Contains(body, fmt.Sprintf(`hx-trigger="every %ds, visible-again"`, tc.want)) ||
-			strings.Count(body, "data-snapshot-part=") != 2 || !strings.Contains(body, `id="changes"`) {
+		if page.Code != 200 || !strings.Contains(body, fmt.Sprintf(`data-interval="%d"`, tc.want)) || !strings.Contains(body, `id="changes"`) {
 			t.Fatalf("unexpected response for %d seconds", tc.interval)
 		}
 		if !strings.Contains(get(h, "/services/").Body.String(), fmt.Sprintf(`hx-get="/services/" hx-swap="none" hx-sync="this:drop"

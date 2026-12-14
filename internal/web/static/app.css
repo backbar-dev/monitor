@@ -882,58 +882,6 @@ body.bb-engineering {
 @media (prefers-color-scheme: dark) {
   body.bb-engineering { --helm-blue: #85bef9; }
 }
-.bb-engineering .bb-page .helm-state, .bb-engineering .helm-instruments {
-  border: 1px solid var(--brand-rule);
-  border-radius: var(--bb-radius);
-  background: var(--brand-surface);
-}
-.bb-engineering .bb-page .helm-state {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  padding: .85rem 1.1rem;
-  align-items: center;
-}
-.helm-state a, .helm-state strong { display: inline-flex; gap: .5rem; align-items: center; }
-.helm-state svg { width: 1rem; height: 1rem; }
-.helm-state strong::before { content: ""; width: .55rem; height: .55rem; border: 2px solid; border-radius: 50%; flex: none; }
-.bb-engineering [data-snapshot-part] > section, .bb-engineering .bb-page .monitor-feed,
-.bb-engineering .bb-page .helm-explore, .bb-engineering .bb-page .helm-checks {
-  margin-block: var(--helm-space) 0;
-}
-.bb-engineering .bb-page .helm-checks { align-items: stretch; }
-.bb-engineering .helm-checks .bb-panel { margin: 0; padding: var(--bb-panel-padding); }
-.bb-engineering .helm-checks .bb-section-head { margin-bottom: .75rem; align-items: center; }
-.bb-engineering .helm-checks .bb-panel-note { margin: 0; font-size: .9375rem; }
-.bb-engineering .helm-explore h2 { margin: 0 0 1rem; }
-.bb-engineering .helm-instruments {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1px;
-  background: var(--brand-rule);
-  overflow: hidden;
-}
-.bb-engineering .helm-instrument {
-  display: grid;
-  align-content: start;
-  gap: .5rem;
-  background: var(--brand-surface);
-  color: var(--brand-ink);
-  font-size: .875rem;
-  padding: 1.125rem;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.helm-instrument:focus-visible { outline-offset: -4px; }
-.helm-instrument:hover span { text-decoration: underline; }
-.helm-instrument strong { font: 600 clamp(1.125rem, 1.8vw, 1.65rem)/1.25 var(--helm-figures); letter-spacing: -.04em; }
-.helm-instrument svg { width: 100%; min-width: 0; height: 2.75rem; }
-.helm-instrument .chart-line { stroke: var(--helm-blue); stroke-width: 1.6; }
-.helm-instrument small { font-size: .8125rem; color: var(--brand-muted); }
-.bb-engineering .helm-change { border-inline-start: 3px solid var(--brand-rule); padding-inline-start: 1rem; }
-.bb-engineering .helm-change h2 { margin: 0; }
-.bb-engineering .helm-change p { margin: .25rem 0 0; }
 .bb-engineering .monitor-feed .bb-section-head { align-items: center; margin-bottom: .25rem; }
 .bb-engineering .monitor-feed .bb-button { white-space: normal; }
 .monitor-feed [data-monitor-feed-status] { margin-bottom: .5rem; font-size: .875rem; }
@@ -942,13 +890,15 @@ body.bb-engineering {
 .monitor-feed .monitor-feed-point { fill: var(--helm-blue); }
 .monitor-feed .monitor-feed-group { margin: 0; }
 .helm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 48rem) {
-  .bb-engineering .helm-instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bb-engineering .helm-instrument { padding: .875rem; }
+
+/* The same top navigation as the live dashboard, on evidence drill-downs. */
+body.bb-engineering.monitor-detail { --bb-rail-width: 0px; }
+.monitor-head { background: #14212b; padding: 1rem max(3.5%, (100% - 1180px)/2) 0; }
+.monitor-head .monitor-name { display: inline-flex; gap: .85rem; align-items: center; color: #ffd36b; font-size: 1.4rem; text-decoration: none; }
+.monitor-name img { width: 145px; }
+.monitor-head nav { display: flex; flex-wrap: wrap; gap: 0 1.8rem; margin-top: .7rem; }
+.monitor-head nav a { display: block; padding-block: .7rem; font-size: 1rem; font-weight: 600; color: #c5d5df; text-decoration: none; }
+.monitor-head nav a:hover, .monitor-head a:focus-visible { color: #ffd36b; }
+@media (max-width: 700px) {
+  .monitor-head nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; text-align: center; }
 }
-@media (max-width: 21rem) {
-  .bb-engineering .helm-instruments { grid-template-columns: minmax(0, 1fr); }
-}
-.bb-engineering .helm-state + .message { margin-top: 1rem; }
-.bb-engineering .helm-state + .hint { margin-top: .75rem; }
-.bb-engineering .helm-change + .monitor-feed { margin-top: var(--helm-space); }
