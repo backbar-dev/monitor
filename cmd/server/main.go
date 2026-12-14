@@ -187,6 +187,7 @@ func main() {
 		fatal(err)
 	}
 	lc.OnActive("jobs", queue.Run)
+	lc.OnActive("monitor-live", srv.RunLive)
 	lc.Started()
 	if err := serve.RunWith(ctx, serve.Options{
 		Addr:          cfg.ListenAddr,

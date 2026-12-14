@@ -41,6 +41,9 @@ func inventoryTotals(s *evidence.Snapshot) (out inventoryCount) {
 	if !ok || v.Other.ContainersRunning < 0 || v.Other.ContainersRunning > total {
 		return out
 	}
+	if n := v.Other.ContainersTotal; n != nil && (*n < v.Other.ContainersRunning || *n > math.MaxInt32) {
+		return out
+	}
 	out.Other = v.Other.ContainersRunning
 	seen := map[string]bool{}
 	for _, a := range v.Apps {

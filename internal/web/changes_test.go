@@ -127,3 +127,22 @@ func TestUnverifiedNeighbour(t *testing.T) {
 		})
 	}
 }
+
+func TestOtherTrend(t *testing.T) {
+	dir, advance := changeFixture(t)
+	advance()
+	src := evidence.Source{Dir: dir}
+	snap, _, err := src.Current()
+	if err != nil || snap.PriorServices == nil {
+		t.Fatal(err)
+	}
+	page := pageData{state: state{Snap: snap, Now: fixtureGen, Freshness: evidence.SnapshotFreshness(snap, fixtureGen)}}
+	snap.PriorServices.Other.ContainersRunning += 2
+	if got := otherTrend(page); got != "-2 running" {
+		t.Fatalf("unexpected comparison %q", got)
+	}
+	page.Freshness.State = evidence.Stale
+	if otherTrend(page) != "" {
+		t.Fatal("stale reading compared")
+	}
+}

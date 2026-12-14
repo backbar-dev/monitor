@@ -405,7 +405,7 @@ func TestOverviewOverdueBackup(t *testing.T) {
 			}
 			w := get(newServer(t, Site{}, opts{dir: snap.put("summary.json", s).write(), now: fixtureGen.Add(time.Duration(tc.seconds) * time.Second)}), "/")
 			page := w.Body.String()
-			head, _, ok := strings.Cut(page, "Latest measurements")
+			head, _, ok := strings.Cut(page, "Server capacity")
 			if w.Code != 200 || !ok || !strings.Contains(page, "50 h ago") && tc.want {
 				t.Fatal("missing overview measurements")
 			}
@@ -443,7 +443,7 @@ func TestBackupDestination(t *testing.T) {
 			s.Backups[1].Service = ""
 		}
 		w := get(newServer(t, Site{}, opts{dir: snap.put("summary.json", s).write(), now: fixtureGen.Add(20 * time.Second)}), "/")
-		if w.Code != 200 || !strings.Contains(w.Body.String(), "Latest measurements") {
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Server capacity") {
 			t.Fatal(change)
 		}
 		return w.Body.String()

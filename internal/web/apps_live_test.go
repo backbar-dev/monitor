@@ -17,7 +17,7 @@ func TestAppsLiveSummary(t *testing.T) {
 		if strings.Count(body, `x-data="monitorChart"`) != 1 || !strings.Contains(summary, `aria-labelledby="apps-live-title" hidden`) {
 			t.Fatalf("%s: expected one initially hidden live component", path)
 		}
-		for _, part := range []string{"collector snapshot", "data-club-window", "data-sse-cost", `role="status"`, "<time>"} {
+		for _, part := range []string{"collector snapshot", "data-process-window", "data-sse-cost", `role="status"`, "<time>"} {
 			if !strings.Contains(summary, part) {
 				t.Errorf("%s: missing %s", path, part)
 			}

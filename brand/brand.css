@@ -1,17 +1,18 @@
 /* Generated from brand.yaml by make generate. Change brand.yaml, not this
    file: CI fails when the two disagree.
 
-   Pack: backbar (Backbar),
+   Pack: helm (South Bay Sailing Club),
    from github.com/uppertoe/vps-site-brands v0.5.0. The pack sets the palette,
    the heading font and the header band; brand.yaml's palette and lead are
    not used.
-   Palette: #0b1220 #f2d14b #4fd1e8 #5be08a #eff4fc. Lead colour: 1.
-   No colour needed changing to keep text readable.
+   Palette: #14212b #c9a227 #5f7383 #4d6a5a #e4e8ee. Lead colour: 1.
+   Changes made to keep text readable:
+   - Colour 2 (#c9a227), the highlight, is darkened to #a78621 in light mode so that its underlines and rings reach 3:1 on the page.
 */
 
 @font-face {
-  font-family: "Figtree";
-  src: url("/brand/fonts/pack/Figtree-Variable.woff2?v=__ASSET_V__") format("woff2");
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/brand/fonts/pack/AtkinsonHyperlegibleNext-Variable.woff2?v=__ASSET_V__") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -25,28 +26,28 @@
 :root {
   color-scheme: light dark;
   --brand-font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --brand-font-heading: "Figtree", "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --brand-ground: #f4f6f9;
+  --brand-font-heading: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --brand-ground: #f4f6f8;
   --brand-surface: #ffffff;
-  --brand-ink: #0b1220;
-  --brand-muted: #414651;
-  --brand-rule: #ced0d2;
-  --brand-shadow: #0b1220;
-  --brand-primary: #0b1220;
+  --brand-ink: #14212b;
+  --brand-muted: #48525a;
+  --brand-rule: #d0d3d5;
+  --brand-shadow: #14212b;
+  --brand-primary: #14212b;
   --brand-on-primary: #ffffff;
-  --brand-primary-tint: #e2e3e4;
-  --brand-highlight: #f2d14b;
-  --brand-on-highlight: #0b1220;
-  --brand-highlight-tint: #fdf9e9;
-  --brand-accent-1: #4fd1e8;
-  --brand-on-accent-1: #0b1220;
-  --brand-accent-1-tint: #eaf9fc;
-  --brand-accent-2: #5be08a;
-  --brand-on-accent-2: #0b1220;
-  --brand-accent-2-tint: #ebfbf1;
-  --brand-accent-3: #eff4fc;
-  --brand-on-accent-3: #0b1220;
-  --brand-accent-3-tint: #fdfeff;
+  --brand-primary-tint: #e3e4e6;
+  --brand-highlight: #a78621;
+  --brand-on-highlight: #14212b;
+  --brand-highlight-tint: #f9f4e5;
+  --brand-accent-1: #5f7383;
+  --brand-on-accent-1: #ffffff;
+  --brand-accent-1-tint: #eceef0;
+  --brand-accent-2: #4d6a5a;
+  --brand-on-accent-2: #ffffff;
+  --brand-accent-2-tint: #eaedeb;
+  --brand-accent-3: #e4e8ee;
+  --brand-on-accent-3: #14212b;
+  --brand-accent-3-tint: #fcfcfd;
   --brand-success: #1e7d4f;
   --brand-success-ink: #14532d;
   --brand-success-tint: #e3f4ea;
@@ -57,40 +58,35 @@
   --brand-on-danger: #ffffff;
   --brand-danger-ink: #7f1d1d;
   --brand-danger-tint: #fde4e4;
-  --brand-signal-highlight: #a48a15;
-  --brand-signal-accent-1: #1b96a9;
-  --brand-signal-accent-2: #0fa054;
-  --brand-signal-accent-3: #e36053;
-  --brand-focus: #a48a15;
-  --brand-band: #0b1220;
+  --brand-band: #14212b;
   --brand-on-band: #ffffff;
   --brand-motif: none;
-  --brand-line: linear-gradient(90deg, #0b1220, #0b1220);
+  --brand-line: linear-gradient(90deg, #14212b, #14212b);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-ground: #0a1222;
-    --brand-surface: #121b2c;
-    --brand-ink: #ebeced;
-    --brand-muted: #a1a5ab;
-    --brand-rule: #424955;
-    --brand-shadow: #f2d14b;
-    --brand-primary: #adb8cc;
-    --brand-on-primary: #0f1624;
-    --brand-primary-tint: #0a1222;
-    --brand-highlight: #f2d14b;
-    --brand-on-highlight: #0a1222;
-    --brand-highlight-tint: #3d3c2b;
-    --brand-accent-1: #4fd1e8;
-    --brand-on-accent-1: #0a1222;
-    --brand-accent-1-tint: #193c4e;
-    --brand-accent-2: #5be08a;
-    --brand-on-accent-2: #0a1222;
-    --brand-accent-2-tint: #1c3f39;
-    --brand-accent-3: #eff4fc;
-    --brand-on-accent-3: #0a1222;
-    --brand-accent-3-tint: #3c4452;
+    --brand-ground: #15171b;
+    --brand-surface: #1e2124;
+    --brand-ink: #ecedee;
+    --brand-muted: #a6a8a9;
+    --brand-rule: #4b4d50;
+    --brand-shadow: #c9a227;
+    --brand-primary: #a9bac7;
+    --brand-on-primary: #0b1721;
+    --brand-primary-tint: #15191f;
+    --brand-highlight: #c9a227;
+    --brand-on-highlight: #15171b;
+    --brand-highlight-tint: #3d361e;
+    --brand-accent-1: #5f7383;
+    --brand-on-accent-1: #ffffff;
+    --brand-accent-1-tint: #252b32;
+    --brand-accent-2: #4d6a5a;
+    --brand-on-accent-2: #ffffff;
+    --brand-accent-2-tint: #212929;
+    --brand-accent-3: #e4e8ee;
+    --brand-on-accent-3: #15171b;
+    --brand-accent-3-tint: #434549;
     --brand-success: #4ade80;
     --brand-success-ink: #bbf7d0;
     --brand-success-tint: #12301f;
@@ -101,14 +97,9 @@
     --brand-on-danger: #1a0505;
     --brand-danger-ink: #fecaca;
     --brand-danger-tint: #3d1414;
-    --brand-signal-highlight: #f2d14b;
-    --brand-signal-accent-1: #4fd1e8;
-    --brand-signal-accent-2: #5be08a;
-    --brand-signal-accent-3: #ff7a6b;
-    --brand-focus: #f2d14b;
-    --brand-band: #1d2534;
-    --brand-on-band: #e4e8f0;
+    --brand-band: #1e2c36;
+    --brand-on-band: #e5e8ec;
     --brand-motif: none;
-    --brand-line: linear-gradient(90deg, #0b1220, #0b1220);
+    --brand-line: linear-gradient(90deg, #14212b, #14212b);
   }
 }

@@ -4,6 +4,7 @@
 package web
 
 import (
+	"context"
 	"embed"
 	"io/fs"
 	"log/slog"
@@ -22,6 +23,7 @@ import (
 	"github.com/backbar-dev/monitor/brand"
 	"github.com/backbar-dev/monitor/internal/config"
 	"github.com/backbar-dev/monitor/internal/evidence"
+	"github.com/backbar-dev/monitor/internal/livemonitor"
 	"github.com/backbar-dev/monitor/internal/store"
 )
 
@@ -58,6 +60,7 @@ type Deps struct {
 
 // Server holds what the handlers share.
 type Server struct {
+	live  *livemonitor.Hub
 	cfg   config.Config
 	store *store.Store
 	// own checks which records a person may reach within a page, under
@@ -123,7 +126,7 @@ func New(d Deps) (*Server, error) {
 	if d.Evidence == nil {
 		d.Evidence = &evidence.Source{Dir: d.Config.EvidenceDir, Log: d.Log}
 	}
-	s := &Server{cfg: d.Config, store: d.Store, log: d.Log, http: d.HTTP, mail: d.Mail, members: d.Members,
+	s := &Server{live: livemonitor.New(), cfg: d.Config, store: d.Store, log: d.Log, http: d.HTTP, mail: d.Mail, members: d.Members,
 		static: static, brand: brandSet, site: d.Site, evidence: d.Evidence, now: time.Now}
 	if d.Evidence.Now != nil {
 		s.now = d.Evidence.Now
@@ -169,6 +172,9 @@ func (s *Server) Routes() *router.Router {
 	rt.HandleFunc("GET /outside/{$}", pub, s.outsidePage)
 
 	api := access.Public("the public evidence API, versioned JSON from the same snapshot")
+	live := access.Public("live Monitor process CPU, memory and stream byte counts")
+	rt.HandleFunc("GET /api/monitor/v1/live", live, s.live.Stream)
+	rt.HandleFunc("GET /api/monitor/v1/live/snapshot", live, s.live.Snapshot)
 	rt.HandleFunc("GET /api/monitor/v1/summary", api, s.apiSummary)
 	rt.HandleFunc("GET /api/monitor/v1/history", api, s.apiHistory)
 	rt.HandleFunc("GET /api/monitor/v1/services", api, s.apiServices)
@@ -189,3 +195,6 @@ func (s *Server) Routes() *router.Router {
 
 // Handler is Routes as an http.Handler.
 func (s *Server) Handler() http.Handler { return s.Routes() }
+
+// RunLive shares one sampler across all open pages.
+func (s *Server) RunLive(ctx context.Context) error { return s.live.Run(ctx) }

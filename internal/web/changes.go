@@ -97,3 +97,29 @@ func changeTime(stamp string) string {
 	}
 	return t.UTC().Format("2 Jan 2006 15:04:05 UTC")
 }
+
+// An aggregate can change membership. Compare totals without inferring
+// identities, individual restarts, or why the memory footprint changed.
+func otherTrend(p pageData) string {
+	s := p.Snap
+	if s == nil || p.Problem != "" || p.Freshness.State != evidence.Fresh || s.GeneratedAt.After(p.Now) || !inventoryTotals(s).Valid {
+		return ""
+	}
+	old := s.PriorServices
+	if old == nil || old.Status != evidence.Measured || old.Source == "" || old.Source != s.Services.Source || old.Other.ContainersRunning < 0 {
+		return ""
+	}
+	before, now := old.Other, s.Services.Other
+	var parts []string
+	if n := now.ContainersRunning - before.ContainersRunning; n != 0 {
+		parts = append(parts, fmt.Sprintf("%+d running", n))
+	}
+	if before.Restarts != nil && now.Restarts != nil && restartReading(*before.Restarts, old.MeasuredAt) && restartReading(*now.Restarts, s.Services.MeasuredAt) && *now.Restarts.Value != *before.Restarts.Value {
+		parts = append(parts, fmt.Sprintf("Restart counter %.0f → %.0f", *before.Restarts.Value, *now.Restarts.Value))
+	}
+	a, b := before.MemoryMiB, now.MemoryMiB
+	if a.OK() && b.OK() && a.Unit == "MiB" && b.Unit == a.Unit && a.MeasuredAt == old.MeasuredAt && b.MeasuredAt == s.Services.MeasuredAt && *a.Value >= 0 && *b.Value >= 0 && math.Abs(*b.Value-*a.Value) >= 0.05 {
+		parts = append(parts, fmt.Sprintf("%+.1f MiB", *b.Value-*a.Value))
+	}
+	return strings.Join(parts, " · ")
+}
