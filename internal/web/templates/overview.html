@@ -52,8 +52,8 @@
       <section class="bb-panel s3 first-reading"><span class="label">{{.Label}}</span><strong>{{.Value}}</strong><small>{{.Detail}}</small></section>
       {{end}}
       <section class="bb-panel s6"><h2>{{serviceState .}}</h2>
-      <a href="/services/">View services</a>
-      {{with attention .}}{{with .Stopped}}<p><a href="/services/{{with serviceAnchor $.Data.Snap .Name}}#{{.}}{{end}}">{{.Title}} was not running at collection.</a></p>{{end}}
+      <a href="#apps">View services</a>
+      {{with attention .}}{{with .Stopped}}<p><a href="#apps" data-service="{{serviceAnchor $.Data.Snap .Name}}">{{.Title}} was not running at collection.</a></p>{{end}}
       {{with .Latest}}<p>Latest recorded container {{.Kind}} · {{.Title}}</p>{{end}}{{end}}
 
       </section>
@@ -63,15 +63,15 @@
   {{if .Reason}}<p>{{.Reason}}</p>{{else}}
   <p class="hint">Service readings from <time datetime="{{.From}}">{{changeTime .From}}</time> to <time datetime="{{.To}}">{{changeTime .To}}</time></p>
   {{range .Rows}}
-  <p><strong><a href="/services/#{{.Anchor}}">{{.Title}}</a></strong> · {{.Reading}}</p>
+  <p><strong><a href="#apps" data-service="{{.Anchor}}">{{.Title}}</a></strong> · {{.Reading}}</p>
   {{else}}<p>No changes in the compared service counts or restart counters.</p>{{end}}
   {{if .Partial}}<p>Some services or counters could not be compared.</p>{{end}}
   {{end}}{{end}}
-  {{with otherTrend $.Data}}<p>Outside the catalogue · <a href="/services/#other-containers">{{.}}</a></p>{{end}}
+  {{with otherTrend $.Data}}<p>Outside the catalogue · <a href="#apps" data-service="other-containers">{{.}}</a></p>{{end}}
 </section>
     </div>
     {{if eq .Summary.BackupsStatus "measured"}}<section class="bb-panel" aria-labelledby="backups">
-  <div class="bb-section-head"><h2 id="backups" tabindex="-1">Backups</h2><a href="/drills/">Recovery drills</a></div>
+  <div class="bb-section-head"><h2 id="backups" tabindex="-1">Backups</h2></div>
   {{if eq $s.BackupsStatus "measured"}}
   <div class="table-wrap bb-table-wrap backup-readings">
   <table class="table bb-table">
@@ -107,6 +107,12 @@
     {{end}}
     {{end}}
   </main>
-  <footer class="wrap"><span id="age"></span><a href="/services/">Services</a><a href="/timeline/">Activity</a><a href="/assurance/">Checks</a><a href="/drills/">Recovery</a><a href="/outside/">Availability</a><a href="/method/">Method</a><a href="/privacy">Privacy</a></footer>
+  <footer class="wrap"><span id="age"></span>
+    <a href="#apps">Services</a><a href="#backbar/activity">Activity</a><a href="#ubuntu/checks">Checks</a>
+    <details><summary>Privacy</summary>
+      <p>Monitor shows server measurements without requiring sign-in. The server’s proxy logs requests.</p>
+      <p>Privacy enquiries · <a href="mailto:{{.Site.ContactEmail}}">{{.Site.ContactEmail}}</a></p>
+    </details>
+  </footer>
 </body>
 </html>{{end}}

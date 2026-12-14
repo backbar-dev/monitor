@@ -41,6 +41,11 @@ def check(browser, base, width):
     page.locator('a[href="#ubuntu/resources"]').click()
     page.locator("button[data-set=hours]").first.click()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for route in ["overview", "traffic", "access", "ubuntu/checks", "ubuntu/systemd",
+                  "ubuntu/updates", "ubuntu/hardening", "ubuntu/workloads",
+                  "backbar", "backbar/activity", "apps"]:
+        page.evaluate("""route => new Promise(resolve => {addEventListener("hashchange", () => resolve(true), {once:true}); location.hash = route})""", route)
+        assert not page.locator('a[href^="/"]').count(), route
     page.goto(base + "/resources/?window=1h")
     method = page.locator("#sampling-load_1m_per_core")
     method.focus()

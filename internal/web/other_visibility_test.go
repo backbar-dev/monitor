@@ -59,7 +59,7 @@ func TestOtherVisibility(t *testing.T) {
 					t.Fatalf("missing %q", w)
 				}
 			}
-			must(home, `href="/services/">View services`)
+			must(home, `href="#apps">View services`)
 			must(home, "Containers running</span><strong>4</strong>")
 			must(list, "Runs the internal Interlock sign-in service.")
 			for _, name := range []string{"website", "monitor", "interlock-internal"} {
@@ -72,12 +72,12 @@ func TestOtherVisibility(t *testing.T) {
 					must(detail, "1 of 1 containers")
 				}
 			}
-			for _, link := range regexp.MustCompile(`href="/services/#([^"]+)"`).FindAllStringSubmatch(home, -1) {
+			for _, link := range regexp.MustCompile(`href="#apps" data-service="([^"]+)"`).FindAllStringSubmatch(home, -1) {
 				if strings.Count(list, `id="`+link[1]+`"`) != 1 {
 					t.Fatal("unresolved target", link[1])
 				}
 			}
-			target := strings.Contains(home, "/services/#other-containers")
+			target := strings.Contains(home, `data-service="other-containers"`)
 			row := strings.Contains(list, `id="other-containers"`)
 			t.Log("four running; three detail routes HTTP 200; Other link, row", target, row)
 			if row != (mode != "named" && mode != "legacy-running-only") || target != (mode == "transition") {

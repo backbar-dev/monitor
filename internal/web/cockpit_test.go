@@ -17,7 +17,7 @@ func TestDashboardHome(t *testing.T) {
 			t.Errorf("retired path %s returned %d", path, old.Code)
 		}
 	}
-	if strings.Contains(page.Body.String(), "Standard Monitor") || !strings.Contains(page.Body.String(), "cockpit.js") {
+	if strings.Contains(page.Body.String(), `<a href="/`) || strings.Contains(page.Body.String(), "Standard Monitor") || !strings.Contains(page.Body.String(), "cockpit.js") {
 		t.Fatal("expected the live dashboard directly at the root")
 	}
 	if page.Code != 200 || !strings.Contains(page.Body.String(), "backbar-logo-on-band") || !strings.Contains(page.Body.String(), "engineering") {
