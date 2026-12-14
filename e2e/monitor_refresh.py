@@ -33,7 +33,7 @@ def check(browser, base, width):
     page.locator("#pulse .plot").wait_for(timeout=8000)
     assert page.url == base + "/"
     assert page.request.get(base + "/cockpit/", max_redirects=0).status == 404
-    page.wait_for_function("document.querySelectorAll('#pulse rect').length > 1")
+    page.locator("#pulse rect").nth(1).wait_for(state="attached")
     page.get_by_role("button", name="Pause").click()
     assert page.locator("#clock").inner_text() == "Paused"
     page.get_by_role("button", name="Resume").click()
