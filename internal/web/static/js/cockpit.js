@@ -142,6 +142,24 @@
     " / " +
     total +
     " passed</span></span>";
+  function serviceDetails(a) {
+    const limit = val(a.limits?.memory_mib);
+    return (
+      "<details><summary>Service details · " +
+      esc(a.title) +
+      "</summary>" +
+      row("State", esc(a.status)) +
+      row(
+        "Containers running",
+        num(a.containers_running) + " of " + num(a.containers_total),
+      ) +
+      row("Memory limit", limit == null ? "Unavailable" : num(limit) + " MiB") +
+      row("Process limit", num(val(a.limits?.pids))) +
+      row("Image", esc(a.version?.image)) +
+      row("Last seen", date(a.last_seen)) +
+      "</details>"
+    );
+  }
   function workloads(apps) {
     const ordered = [...apps].sort(
       (a, b) => (val(b.memory_mib) ?? -1) - (val(a.memory_mib) ?? -1),
@@ -166,10 +184,7 @@
                 ? num(val(a.oom_kills))
                 : "Unavailable",
             ) +
-            link(
-              "/services/" + encodeURIComponent(a.name) + "/",
-              "Service details",
-            ),
+            serviceDetails(a),
         );
       })
       .join("");
@@ -279,7 +294,7 @@
                 ? events(around.slice(0, 3))
                 : "<p>No events recorded in this window.</p>")
             : "<p>No interval to compare.</p>") +
-          link("/timeline/", "Full activity history"),
+          link("#backbar/activity", "Full activity history"),
       ) +
       card(
         4,
@@ -347,11 +362,73 @@
     const schedule = (names) =>
       names.map(result).filter(Boolean).map(timerRow).join("");
     const more = report
-      ? link(
-          "/assurance/conformance/" + encodeURIComponent(report.run_id) + "/",
-          "Full configuration report",
-        )
+      ? link("#ubuntu/checks", "Full configuration report")
       : "";
+    if (section === "checks") {
+      const run = data.configuration;
+      const resultRows = checks
+        .slice()
+        .sort(
+          (a, b) => Number(a.result === "pass") - Number(b.result === "pass"),
+        );
+      return (
+        card(
+          6,
+          title("shield-check", "Configuration report") +
+            (run
+              ? "<p>" +
+                esc(run.run_id) +
+                "</p>" +
+                fact("Completed", date(run.completed), esc(config?.state)) +
+                row("Passed", num(run.counts.pass)) +
+                row("Failed", num(run.counts.fail)) +
+                row("Errors", num(run.counts.error))
+              : "<p>No configuration report published.</p>"),
+        ) +
+        card(
+          6,
+          title("history", "Check history") +
+            suites
+              .map(
+                (a) =>
+                  "<details><summary>" +
+                  (a.suite === "conformance"
+                    ? "Server configuration"
+                    : esc(a.title)) +
+                  " · " +
+                  esc(a.state) +
+                  "</summary>" +
+                  ((a.runs || [])
+                    .map((r) =>
+                      row(
+                        date(r.completed),
+                        esc(r.outcome) +
+                          (r.counts
+                            ? " · " + num(r.counts.pass) + " passed"
+                            : ""),
+                      ),
+                    )
+                    .join("") || "<p>No recorded runs.</p>") +
+                  "</details>",
+              )
+              .join(""),
+        ) +
+        (checks.length
+          ? card(
+              12,
+              title("server", "Individual checks") +
+                resultRows
+                  .map((r) =>
+                    row(
+                      esc(r.title) + "<br><small>" + esc(r.id) + "</small>",
+                      esc(r.result),
+                    ),
+                  )
+                  .join(""),
+            )
+          : "")
+      );
+    }
     if (section === "updates") {
       const changes = jobs
         .filter((e) =>
@@ -401,7 +478,7 @@
             row("Ubuntu CIS benchmark", esc(suite("cis-host")?.state)) +
             row("Live system checks", esc(suite("live-state")?.state)) +
             row("Docker host benchmark", esc(suite("docker-host")?.state)) +
-            link("/assurance/", "View check history"),
+            link("#ubuntu/checks", "View check history"),
         ) +
         card(
           6,
@@ -560,7 +637,22 @@
             ? plot(series, " bans", "var(--gold)", false, true) +
               '<p class="note">Four-hour intervals · UTC</p>'
             : "") +
-          link("/records/access-daily/", "View dated report"),
+          ("<details><summary>View dated report</summary><p>" +
+            esc(report.day) +
+            " UTC · Host report</p>" +
+            row("SSH bans", count("ssh_bans")) +
+            row("SSH failures", count("ssh_failures")) +
+            row("Firewall blocks", count("firewall_blocks")) +
+            row("App sign-in denials", count("app_denials")) +
+            series
+              .map(([t, v]) =>
+                row(
+                  time(t * 1000).slice(0, 5) + " UTC · 4 hours",
+                  Number.isSafeInteger(v) ? num(v) + " bans" : "Unavailable",
+                ),
+              )
+              .join("") +
+            "</details>"),
       ) +
       card(
         6,
@@ -834,7 +926,7 @@
                 date(checks.completed) +
                 "</p>"
               : "<p>No results published.</p>") +
-            link("/assurance/", "Check details"),
+            link("#ubuntu/checks", "Check details"),
         ) +
         card(
           6,
@@ -904,6 +996,7 @@
         ["systemd", "systemd"],
         ["updates", "Updates"],
         ["hardening", "Hardening"],
+        ["checks", "Checks"],
       ];
       const navigation =
         '<div class="bb-tabs">' +
@@ -979,6 +1072,14 @@
               )
               .join(""),
         );
+      if (section === "activity") {
+        head = heading("Activity history", "Recorded events · UTC");
+        body = card(
+          12,
+          link("#backbar", "Backbar overview") + events(timeline.events),
+        );
+      } else
+        body += card(12, link("#backbar/activity", "Full activity history"));
     } else {
       head = heading(
         "Apps & services",
@@ -1025,10 +1126,7 @@
                 row("Restarts", num(val(a.restarts))) +
                 row("Started", date(a.started_at)) +
                 row("Revision", esc(a.version?.revision)) +
-                link(
-                  "/services/" + encodeURIComponent(a.name) + "/",
-                  "Service details",
-                ),
+                serviceDetails(a),
             ),
           )
           .join("");
@@ -1055,9 +1153,12 @@
       "systemd",
       "updates",
       "hardening",
+      "checks",
+      "activity",
     ].includes(interval)
       ? interval
       : "host";
+    if ((route === "backbar") !== (section === "activity")) section = "host";
     page = pages.some((p) => p.toLowerCase() === route) ? route : "overview";
     if (page === "traffic")
       period = ["1h", "24h", "7d"].includes(interval) ? interval : "24h";
@@ -1128,7 +1229,8 @@
       if (i !== serial || paused) return;
       data = next;
     } catch (e) {
-      if (!data) $("#age").textContent = "Refresh unavailable. Retrying shortly.";
+      if (!data)
+        $("#age").textContent = "Refresh unavailable. Retrying shortly.";
       return;
     }
     const main = $("#main");
@@ -1166,7 +1268,11 @@
         const gap = Date.parse(p.measured_at) - Date.parse(prev.measured_at);
         if (gap > 60000 || gap < 0) samples = [];
         else if (gap > 2000 || p.seq > prev.seq + 1)
-          samples.push({ measured_at: new Date(Date.parse(prev.measured_at)+1000).toISOString() });
+          samples.push({
+            measured_at: new Date(
+              Date.parse(prev.measured_at) + 1000,
+            ).toISOString(),
+          });
       }
       samples.push(p);
       samples = samples.slice(-60);
@@ -1198,8 +1304,11 @@
   });
   navigate();
   if (!document.hidden) start();
-  setInterval(() => {
-    if (!document.hidden) refresh();
-  }, Number($("#main").dataset.interval) * 1000);
+  setInterval(
+    () => {
+      if (!document.hidden) refresh();
+    },
+    Number($("#main").dataset.interval) * 1000,
+  );
   setInterval(tick, 1000);
 })();
