@@ -23,6 +23,8 @@ verifies every snapshot against its manifest before using it, keeps the last
 verified snapshot when a newer one is refused, and shows stale or missing
 evidence as such rather than substituting a figure.
 
+See the [Monitor design and architecture](monitor-design.md) for the next iteration, including the operator questions, data sources and acceptance tasks.
+
 ## Reading the dashboard
 
 With JavaScript enabled, the visible Overview checks `/` at the collector's
