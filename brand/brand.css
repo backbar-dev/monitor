@@ -2,7 +2,7 @@
    file: CI fails when the two disagree.
 
    Pack: helm (South Bay Sailing Club),
-   from github.com/uppertoe/vps-site-brands v0.5.0. The pack sets the palette,
+   from github.com/backbar-dev/label v0.0.0-20261214003639-9093813d9db6. The pack sets the palette,
    the heading font and the header band; brand.yaml's palette and lead are
    not used.
    Palette: #14212b #c9a227 #5f7383 #4d6a5a #e4e8ee. Lead colour: 1.

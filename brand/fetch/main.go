@@ -27,9 +27,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	brands "github.com/backbar-dev/label"
+	"github.com/backbar-dev/label/contract"
 	"github.com/backbar-dev/monitor/brand"
-	brands "github.com/uppertoe/vps-site-brands"
-	"github.com/uppertoe/vps-site-brands/contract"
 	"gopkg.in/yaml.v3"
 )
 

@@ -8,7 +8,7 @@
 {{template "freshness" .}}
 {{with .Snap}}{{$snap := .}}{{$v := .Services}}
 {{if eq $v.Status "measured"}}
-{{$showOther := or $snap.IncompleteServiceCounts $v.Other.ContainersRunning (and $v.Other.ContainersTotal (gt $v.Other.ContainersTotal 0)) (otherTrend $.Data)}}
+{{$showOther := or $snap.IncompleteServiceCounts $v.Other.ContainersRunning (positiveCount $v.Other.ContainersTotal) (otherTrend $.Data)}}
 {{with inventoryTotals $snap}}
 <section aria-labelledby="inventory-summary">
 <h2 id="inventory-summary">Running at collection</h2>
@@ -37,7 +37,7 @@
     </th>
     <td><dl class="inventory-readings">
       <div><dt>State</dt><dd>{{if eq .Status "running"}}{{if lt .ContainersRunning .ContainersTotal}}Partly running{{else}}Running{{end}}{{else if eq .Status "not running"}}Not running{{else if eq .Status "not found"}}Not on this server{{else}}Unavailable{{end}}</dd></div>
-      <div><dt>Containers running</dt><dd>{{.ContainersRunning}} of {{.ContainersTotal}}</dd></div>
+      <div><dt>Containers running</dt><dd><span class="bb-ins">{{with containerShare .ContainersRunning .ContainersTotal}}<span class="bb-share" data-have="{{.Have}}" aria-hidden="true">{{range .Blocks}}<i></i>{{end}}</span>{{end}}<span class="bb-ins-word">{{.ContainersRunning}} of {{.ContainersTotal}}</span></span></dd></div>
       <div><dt>Memory</dt><dd>{{metric .MemoryMiB}}</dd></div>
       <div><dt>Restarts</dt><dd>{{metric .Restarts}}</dd></div>
       <div><dt>Stopped for lack of memory</dt><dd>{{metric .OOMKills}}</dd></div>

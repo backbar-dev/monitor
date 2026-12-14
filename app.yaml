@@ -69,5 +69,5 @@ members: []
 libraries:
   - module: gopkg.in/yaml.v3
     purpose: Reads brand/brand.yaml
-  - module: github.com/uppertoe/vps-site-brands
+  - module: github.com/backbar-dev/label
     purpose: The brand pack contract and the shared fonts, which make pack and make generate use

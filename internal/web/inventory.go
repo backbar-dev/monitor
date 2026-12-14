@@ -91,3 +91,17 @@ func attention(s *evidence.Snapshot) (out actionSummary) {
 	}
 	return
 }
+
+// Label Share draws one block per container up to twelve. Retain the
+// exact reading alongside the shape even when the blocks are scaled.
+func containerShare(running, total int) *struct{ Have, Blocks int } {
+	if total < 1 || running < 0 || running > total {
+		return nil
+	}
+	blocks := min(12, total)
+	have := int(float64(running)/float64(total)*float64(blocks) + 0.5)
+	if running > 0 && running < total {
+		have = max(1, min(blocks-1, have))
+	}
+	return &struct{ Have, Blocks int }{have, blocks}
+}

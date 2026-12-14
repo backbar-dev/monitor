@@ -58,6 +58,16 @@ def check(browser, base, width):
     page.keyboard.press("Space")
     assert not method.evaluate("(s) => s.parentNode.open")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.goto(base + "/services/").status == 200
+    share = page.locator(".bb-share").first
+    assert share.is_visible()
+    assert share.evaluate("""el => {
+        const [running, total] = el.nextElementSibling.innerText.split(" of ").map(Number)
+        return total > 0 && el.children.length === Math.min(total, 12)
+            && ["flex", "inline-flex"].includes(getComputedStyle(el).display) && el.firstElementChild.offsetHeight === 14
+            && (total > 12 || Number(el.dataset.have) === running)
+    }""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.close()
     print(width, "SSE, spacing and Resources focus passed")
 
