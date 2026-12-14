@@ -103,7 +103,7 @@ func TestPagesRender(t *testing.T) {
 	suite, run := firstRun(t)
 	for _, c := range []struct{ path, contains string }{
 		{"/", "Memory available"},
-		{"/", "Not yet measured"},
+		{"/", "Collection cost"},
 		{"/", "never adds them into a single score"},
 		{"/resources/", "Memory available"},
 		{"/resources/?window=1h", "Each point is one sample"},

@@ -74,7 +74,7 @@ At phone and desktop widths, verify those tasks on the deployed URL. Use the exi
 
 ## Operator dashboard in Gas
 
-Open `/cockpit/` from the Monitor overview. The dashboard uses the Gas router, asset fingerprints, template renderer, public evidence reader and Monitor event stream. Develop the interface here so the same application handles missing measurements and browser behaviour throughout. The streaming graph measures the process serving the page. A local build cannot describe VPS process activity from its own stream.
+The live dashboard is the Monitor homepage at `/`. The dashboard uses the Gas router, asset fingerprints, template renderer, public evidence reader and Monitor event stream. Develop the interface here so the same application handles missing measurements and browser behaviour throughout. The streaming graph measures the process serving the page. A local build cannot describe VPS process activity from its own stream.
 
 The pinned Label release supplies the Backbar waveform wordmark and icon. Helm supplies the operator typography and the shared Label engineering styles provide panels, controls, focus and tabs. The dark surface colours, compact navigation, chart layout and named text links are local to this trial. Promote patterns another operator app can use into Label while keeping the Backbar wordmark specific to this deployment. Reuse the installed Label assets through the generator.
 

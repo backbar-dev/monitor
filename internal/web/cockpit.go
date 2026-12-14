@@ -13,10 +13,7 @@ import (
 // The cockpit reads one verified snapshot across all panels.
 func (s *Server) cockpitRoutes(rt *router.Router) {
 	pub := access.Public("live dashboard of public server measurements")
-	rt.HandleFunc("GET /cockpit/{$}", pub, func(w http.ResponseWriter, r *http.Request) {
-		s.render(w, r, http.StatusOK, "cockpit.html", "Monitor", nil)
-	})
-	rt.HandleFunc("GET /cockpit/data", pub, func(w http.ResponseWriter, r *http.Request) {
+	rt.HandleFunc("GET /api/monitor/v1/dashboard", pub, func(w http.ResponseWriter, r *http.Request) {
 		st := s.state()
 		s.writeAPI(w, r, st, liveETag(st, "cockpit"), liveMaxAge, func(sn *evidence.Snapshot) any {
 			suites := evidence.Suites(sn, st.Now)

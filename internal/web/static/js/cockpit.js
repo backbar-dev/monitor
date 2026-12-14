@@ -107,7 +107,7 @@
     }[signal];
     const points = samples.map((x) => [
       Date.parse(x.measured_at) / 1000,
-      x[field] / div,
+      Number.isFinite(x[field]) ? x[field] / div : null,
     ]);
     el.innerHTML =
       metric(
@@ -1028,8 +1028,7 @@
                 link(
                   "/services/" + encodeURIComponent(a.name) + "/",
                   "Service details",
-                ) +
-                (a.name === "monitor" ? link("/", "Open Monitor") : ""),
+                ),
             ),
           )
           .join("");
@@ -1121,7 +1120,7 @@
     if (paused) return;
     const i = ++serial;
     try {
-      const r = await fetch("/cockpit/data", { cache: "no-store" });
+      const r = await fetch("/api/monitor/v1/dashboard", { cache: "no-store" });
       if (!r.ok) throw Error("Unavailable");
       const response = await r.json();
       const next = response.data;
@@ -1129,9 +1128,7 @@
       if (i !== serial || paused) return;
       data = next;
     } catch (e) {
-      if (!data)
-        $("#main").textContent =
-          "Server data unavailable. Retrying in 30 seconds.";
+      if (!data) $("#age").textContent = "Refresh unavailable. Retrying shortly.";
       return;
     }
     const main = $("#main");
@@ -1165,11 +1162,12 @@
     const receive = (e) => {
       const p = JSON.parse(e.data),
         prev = samples.at(-1);
-      if (
-        prev &&
-        Date.parse(p.measured_at) - Date.parse(prev.measured_at) > 2000
-      )
-        samples = [];
+      if (prev) {
+        const gap = Date.parse(p.measured_at) - Date.parse(prev.measured_at);
+        if (gap > 60000 || gap < 0) samples = [];
+        else if (gap > 2000 || p.seq > prev.seq + 1)
+          samples.push({ measured_at: new Date(Date.parse(prev.measured_at)+1000).toISOString() });
+      }
       samples.push(p);
       samples = samples.slice(-60);
       pulse();
@@ -1202,6 +1200,6 @@
   if (!document.hidden) start();
   setInterval(() => {
     if (!document.hidden) refresh();
-  }, 30000);
+  }, Number($("#main").dataset.interval) * 1000);
   setInterval(tick, 1000);
 })();
