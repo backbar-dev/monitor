@@ -5,8 +5,8 @@ go 1.26.0
 toolchain go1.27.5
 
 require (
+	github.com/backbar-dev/circuit v0.31.1
 	github.com/backbar-dev/label v0.0.0-20261214003639-9093813d9db6
-	github.com/uppertoe/vps-app-kit v0.30.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
