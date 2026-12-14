@@ -77,7 +77,10 @@ func instruments(s *evidence.Snapshot) []instrument {
 	}
 	groups := "See inventory"
 	if c := inventoryTotals(s); c.Valid {
-		groups = fmt.Sprintf("%d named · %d other", c.Named, c.Other)
+		groups = fmt.Sprintf("%d named", c.Named)
+		if c.Other > 0 {
+			groups += fmt.Sprintf(" · %d other", c.Other)
+		}
 	}
 	add("containers_running", "Containers running", groups, "/services/", m.ContainersRunning)
 	return out

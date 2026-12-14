@@ -937,6 +937,8 @@ body.bb-engineering {
 .bb-engineering .monitor-feed .bb-section-head { align-items: center; margin-bottom: .25rem; }
 .bb-engineering .monitor-feed .bb-button { white-space: normal; }
 .monitor-feed [data-monitor-feed-status] { margin-bottom: .5rem; font-size: .875rem; }
+.monitor-feed .chart-line { stroke: var(--helm-blue); stroke-width: 2; stroke-linecap: round; }
+.monitor-feed-area { fill: var(--helm-blue); fill-opacity: .12; }
 .monitor-feed .monitor-feed-point { fill: var(--helm-blue); }
 .monitor-feed .monitor-feed-group { margin: 0; }
 .helm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

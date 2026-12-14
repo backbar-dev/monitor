@@ -21,6 +21,8 @@ func inventory(name string) description {
 		return description{"Shared websites", "Serves published pages for several sites.", []string{"Backbar", "Build Journal", "South Bay"}}
 	case "caddy":
 		return description{"Infrastructure", "Routes requests to services.", nil}
+	case "interlock-internal":
+		return description{"Infrastructure", "Runs the internal Interlock sign-in service.", nil}
 	case "gateway":
 		return description{"Infrastructure", "Checks sign-in before passing requests to apps.", nil}
 	case "monitor":
