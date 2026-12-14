@@ -1,4 +1,4 @@
-.PHONY: run test lint ci perf pack generate check-generated build image image-access vendor-check
+.PHONY: run test lint vuln ci perf pack generate check-generated build image image-access vendor-check
 
 KIT := github.com/uppertoe/vps-app-kit
 # The kit's version from go.mod, so the checker matches the library.
@@ -18,8 +18,8 @@ test:
 	go test ./...
 
 # The same checks CI runs, so that a push which passes here passes there:
-# formatting, staticcheck, known vulnerabilities, and the platform's checks
-# on the code and templates. The two tool versions match the kit's CI
+# formatting, staticcheck and the platform's checks on the code and
+# templates. Vulnerability discovery is make vuln, which CI runs. The two tool versions match the kit's CI
 # workflow (app-ci.yml); change them together. Each tool is built with the
 # Go the app is checked with, as CI does, or it misreads the standard library.
 STATICCHECK := honnef.co/go/tools/cmd/staticcheck@v0.8.2
@@ -27,8 +27,11 @@ GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.9.0
 lint:
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; echo "Run gofmt -w ." >&2; exit 1; }
 	GOTOOLCHAIN=$$(go env GOVERSION) go run $(STATICCHECK) ./...
-	GOTOOLCHAIN=$$(go env GOVERSION) go run $(GOVULNCHECK) ./...
 	GOTOOLCHAIN=$$(go env GOVERSION) go run $(KIT)/cmd/kitlint@$(KIT_VERSION) all .
+
+# Vulnerability discovery, kept out of make ci so a push never depends on it.
+vuln:
+	GOTOOLCHAIN=$$(go env GOVERSION) go run $(GOVULNCHECK) ./...
 
 # Everything CI runs, on this computer: lint, the race tests, the generated
 # files, then gitleaks, the image, the locked-down probe and kitgate when

@@ -22,7 +22,7 @@ step() { printf '\n== %s\n' "$*"; }
 skipped=()
 skip() { skipped+=("$1"); printf 'skipped: %s\n' "$1"; }
 
-step "Lint: formatting, staticcheck, govulncheck and kitlint"
+step "Lint: formatting, staticcheck and kitlint"
 make lint
 
 step "Tests with the race detector"
