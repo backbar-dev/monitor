@@ -1,0 +1,54 @@
+backbar: 1
+name: monitor
+title: Monitor
+site:
+  health:
+    command: [CMD, /app, -healthcheck]
+data:
+  class: none
+storage:
+  - { path: /data, kind: cache }
+  - { path: /tmp, kind: temp }
+routes:
+  - { path: /, methods: [GET], who: public }
+  - { path: /api/monitor/v1/assurance, methods: [GET], who: public }
+  - { path: /api/monitor/v1/assurance/**, methods: [GET], who: public }
+  - { path: /api/monitor/v1/costs, methods: [GET], who: public }
+  - { path: /api/monitor/v1/dashboard, methods: [GET], who: public }
+  - { path: /api/monitor/v1/deployments, methods: [GET], who: public }
+  - { path: /api/monitor/v1/history, methods: [GET], who: public }
+  - { path: /api/monitor/v1/live, methods: [GET], who: public }
+  - { path: /api/monitor/v1/live/snapshot, methods: [GET], who: public }
+  - { path: /api/monitor/v1/records, methods: [GET], who: public }
+  - { path: /api/monitor/v1/records/**, methods: [GET], who: public }
+  - { path: /api/monitor/v1/services, methods: [GET], who: public }
+  - { path: /api/monitor/v1/services/**, methods: [GET], who: public }
+  - { path: /api/monitor/v1/summary, methods: [GET], who: public }
+  - { path: /api/monitor/v1/timeline, methods: [GET], who: public }
+  - { path: /api/monitor/v1/traffic, methods: [GET], who: public }
+  - { path: /assurance, methods: [GET], who: public }
+  - { path: /assurance/**, methods: [GET], who: public }
+  - { path: /brand/**, methods: [GET], who: public }
+  - { path: /costs, methods: [GET], who: public }
+  - { path: /deployments, methods: [GET], who: public }
+  - { path: /drills, methods: [GET], who: public }
+  - { path: /load, methods: [GET], who: public }
+  - { path: /method, methods: [GET], who: public }
+  - { path: /outside, methods: [GET], who: public }
+  - { path: /privacy, methods: [GET], who: public }
+  - { path: /records/**, methods: [GET], who: public }
+  - { path: /resources, methods: [GET], who: public }
+  - { path: /security, methods: [GET], who: public }
+  - { path: /services, methods: [GET], who: public }
+  - { path: /services/**, methods: [GET], who: public }
+  - { path: /static/**, methods: [GET], who: public }
+  - { path: /timeline, methods: [GET], who: public }
+settings:
+  - { name: SITE_ORIGIN, secret: false, required: false, purpose: "the one website allowed to read the evidence API from a browser" }
+deploy: { migration: none }
+circuit:
+  libraries:
+    - module: gopkg.in/yaml.v3
+      purpose: Reads brand/brand.yaml
+    - module: github.com/backbar-dev/label
+      purpose: The brand pack contract and the shared fonts, which make pack and make generate use

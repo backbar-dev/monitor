@@ -19,7 +19,7 @@ of them for the author.
 
 The decisions log is the "Decisions" section of `design-docs/_index.md`, one
 numbered line for each of the seven decisions in `docs/DECISIONS.md`, and
-nowhere else. `app.yaml` holds the setting a decision produces, such as
+nowhere else. `backbar.yaml` holds the setting a decision produces, such as
 `data_class`, and its comment points to the log rather than repeating it.
 
 If you are working unattended and the author cannot be asked, do not stop
@@ -33,7 +33,7 @@ confirm or change the decision and remove the marker.
 The seven decisions are not the only guesses an unattended build makes. Mark
 the others in the same way, where they are written:
 
-- the rule you chose for each table under `records` in `app.yaml`, with a
+- the rule you chose for each table under `records` in `backbar.yaml`, with a
   comment above the table's entry that holds the marker and the guess, such
   as `provisional: a loan is read by its borrower and administrators`;
 - the cells you chose for each row of `design-docs/access-matrix.md`, with
@@ -43,7 +43,7 @@ the others in the same way, where they are written:
 
 A decision may run over several lines; kitlint reads it to the end of its
 comment or paragraph. kitlint also counts the decisions that remain in the
-log, in `app.yaml` and in the matrix, so the author can see how much of the
+log, in `backbar.yaml` and in the matrix, so the author can see how much of the
 app is still a guess.
 
 Three decisions are hard to undo: whether the organisation's network opens
@@ -80,7 +80,7 @@ The [Backbar charter](https://github.com/backbar-dev/machine/blob/main/docs/char
 - Choose the narrowest level that works: `Role("admin")` for administration,
   `Role("user")` for the app's ordinary users, `Public("reason")` only for
   pages anyone in the world may read. A new role is declared under `roles` in
-  `app.yaml`, with a label, and named in lower case, such as `coordinator`.
+  `backbar.yaml`, with a label, and named in lower case, such as `coordinator`.
 - Keep at least one route registered with `access.Role("user")`. The sign-in
   gateway gives every app the user role, and `make generate` stops with an
   error when the app has role routes but none needs the user role. In the
@@ -157,7 +157,7 @@ address, and never for the organisation's network or a card, which name nobody.
 ## Data
 
 - Before adding a table that holds records people add, declare it under
-  `records` in `app.yaml`, and propose its read and change rules to the
+  `records` in `backbar.yaml`, and propose its read and change rules to the
   author in plain words, such as "only the person who wrote a draft can read
   or delete it". Wait for the answer, then record it. A record shared by
   everyone signed in, like the starter's notes, is declared `public` with a
@@ -204,7 +204,7 @@ address, and never for the organisation's network or a card, which name nobody.
   one has changed. To remove the starter's notes, follow "Removing the
   starter's notes" in `docs/RECIPES.md`.
 - If the app will hold information about identifiable people, including the
-  names or email addresses of its own users, set `data_class` in `app.yaml`
+  names or email addresses of its own users, set `data_class` in `backbar.yaml`
   to `personal`, or to `health` for sensitive information such as health
   records, and tell the owner. Free text that people type about someone can
   identify that person even without a name: if it could, and the text is
@@ -217,25 +217,25 @@ address, and never for the organisation's network or a card, which name nobody.
 
 ## Talking to other services
 
-- Every outside service must be listed in `app.yaml` under `outbound`, with
+- Every outside service must be listed in `backbar.yaml` under `outbound`, with
   its purpose and the information it receives. Run `make generate` to update
   the design docs.
 - Call it only through `s.http`, the server's client, which reaches only the
-  hosts in `app.yaml`. Never use `http.Get` and its siblings,
+  hosts in `backbar.yaml`. Never use `http.Get` and its siblings,
   `http.DefaultClient`, an `http.Client` value or `new(http.Client)`,
   `http.Transport`, `net.Dial`, `httputil` proxies or `net/smtp`: `make lint`
   fails on each. Hold only the `*http.Client` you are given.
-- Every third-party library goes under `libraries` in `app.yaml` with what it
+- Every third-party library goes under `libraries` in `backbar.yaml` with what it
   is for, and `make lint` fails on one that is missing. Before adding one,
   check whether the standard library or the kit already does the job. If a
   library makes its own network connections, give it `s.http`; if it cannot
   take one, ask the owner before using it.
 - Send email only through `s.mail`, and declare it under `email` in
-  `app.yaml`. A service that sends the app deliveries uses an
+  `backbar.yaml`. A service that sends the app deliveries uses an
   `access.Webhook` route and the kit's `webhook` package. `docs/RECIPES.md`
   shows each.
 - Secrets live in the server's encrypted settings file, never in code,
-  `app.yaml`, the design docs or a commit to this repository. Add the
+  `backbar.yaml`, the design docs or a commit to this repository. Add the
   setting's name to `deploy/apps/monitor/.env.example` with the value
   `CHANGE_ME`.
 - Never run other programs (`os/exec`, `os.StartProcess`) or load code at run

@@ -47,7 +47,7 @@ and as someone who should not.
 
 ## A page for one role
 
-Declare the role under `roles` in `app.yaml`, with the label the sign-in
+Declare the role under `roles` in `backbar.yaml`, with the label the sign-in
 service's administrator will see:
 
 ```yaml
@@ -147,7 +147,7 @@ the app has its own first page. Then remove them in one change:
    `render.go` for the app's own htmx responses.
 2. Delete `internal/store/notes.go` and the notes tests in
    `internal/store/store_test.go` and `internal/web/web_test.go`.
-3. Remove the `notes` entry under `records` in `app.yaml`, the `note.*` rows
+3. Remove the `notes` entry under `records` in `backbar.yaml`, the `note.*` rows
    in `design-docs/access-matrix.md`, and their requests in `matrixActions`
    in `internal/web/access_matrix_test.go`.
 4. Remove the links to `/notes` from `layout.html` and `home.html`, and the
@@ -167,7 +167,7 @@ the app's own pages to its `PAGES` list. The made-up notes in
 ## Records that belong to one person
 
 The starter's notes are shared: everyone who can sign in reads them all, and
-`app.yaml` declares them `public` under `records`. When a record belongs to
+`backbar.yaml` declares them `public` under `records`. When a record belongs to
 one person, declare its table there as well, with who may read it and who may
 change it, and agree both rules with the author first:
 
@@ -1643,7 +1643,7 @@ ownership, such as a search or a date calculation, needs neither.
 
 ## Calling an outside service
 
-Declare the service in `app.yaml`, with what it is for and what it receives:
+Declare the service in `backbar.yaml`, with what it is for and what it receives:
 
 ```yaml
 outbound:
@@ -1653,7 +1653,7 @@ outbound:
 ```
 
 Then call it through the server's client, `s.http`, which refuses any host
-not in `app.yaml`:
+not in `backbar.yaml`:
 
 ```go
 package web
@@ -1702,7 +1702,7 @@ it in `internal/config/config.go`, and send it as a header on the request.
 Run `make generate` to update the connections page in the design docs.
 
 If a library wants an `*http.Client`, give it `s.http`. Declare every
-third-party library under `libraries` in `app.yaml`, with what it is for;
+third-party library under `libraries` in `backbar.yaml`, with what it is for;
 `make lint` fails on an undeclared one. A library that makes its own
 connections and cannot take `s.http` is a question for the platform owner.
 
@@ -1713,7 +1713,7 @@ loopback address a test server would use.
 
 ## Sending email
 
-Declare it in `app.yaml`:
+Declare it in `backbar.yaml`:
 
 ```yaml
 email:
@@ -1754,7 +1754,7 @@ the request.
 Group membership is set in the sign-in service, and the app never keeps a
 copy. For work done when nobody is signed in, such as a weekly email to a
 group, the app reads the group's members from the sign-in service at the
-moment it needs them. List the group in `app.yaml`:
+moment it needs them. List the group in `backbar.yaml`:
 
 ```yaml
 members:
@@ -1810,7 +1810,7 @@ token, as `docs/DEPLOYING.md` describes. Until then, `s.members` answers
 
 ## Receiving a webhook
 
-Declare the sender in `app.yaml`:
+Declare the sender in `backbar.yaml`:
 
 ```yaml
 webhooks:

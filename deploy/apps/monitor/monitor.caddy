@@ -1,4 +1,4 @@
-# Generated from the app's route list by vps-app-kit. Do not edit:
+# Generated from the app's route list by Circuit. Do not edit:
 # change the routes in the app, then run make generate.
 # Keep comments free of braces: the server's route renderer counts them.
 # scaffold-lint: public -- live Monitor process CPU, memory and stream byte counts; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; live dashboard of public server measurements; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; live Monitor process CPU, memory and stream byte counts; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; container health check; public evidence from the collector's sanitised snapshot; the privacy policy; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; the public evidence API, versioned JSON from the same snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; public evidence from the collector's sanitised snapshot; stylesheets, scripts and fonts; logo and icons
@@ -6,6 +6,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/live/snapshot: public (live Monitor process CPU, memory and stream byte counts)
 	@r1 path /api/monitor/v1/live/snapshot
 	handle @r1 {
+		@r1_other not method GET HEAD
+		header @r1_other Allow "GET, HEAD"
+		respond @r1_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -13,6 +16,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/deployments: public (the public evidence API, versioned JSON from the same snapshot)
 	@r2 path /api/monitor/v1/deployments
 	handle @r2 {
+		@r2_other not method GET HEAD
+		header @r2_other Allow "GET, HEAD"
+		respond @r2_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -20,6 +26,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/assurance: public (the public evidence API, versioned JSON from the same snapshot)
 	@r3 path /api/monitor/v1/assurance
 	handle @r3 {
+		@r3_other not method GET HEAD
+		header @r3_other Allow "GET, HEAD"
+		respond @r3_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -27,6 +36,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/dashboard: public (live dashboard of public server measurements)
 	@r4 path /api/monitor/v1/dashboard
 	handle @r4 {
+		@r4_other not method GET HEAD
+		header @r4_other Allow "GET, HEAD"
+		respond @r4_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -34,6 +46,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/services: public (the public evidence API, versioned JSON from the same snapshot)
 	@r5 path /api/monitor/v1/services
 	handle @r5 {
+		@r5_other not method GET HEAD
+		header @r5_other Allow "GET, HEAD"
+		respond @r5_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -41,6 +56,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/timeline: public (the public evidence API, versioned JSON from the same snapshot)
 	@r6 path /api/monitor/v1/timeline
 	handle @r6 {
+		@r6_other not method GET HEAD
+		header @r6_other Allow "GET, HEAD"
+		respond @r6_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -48,6 +66,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/history: public (the public evidence API, versioned JSON from the same snapshot)
 	@r7 path /api/monitor/v1/history
 	handle @r7 {
+		@r7_other not method GET HEAD
+		header @r7_other Allow "GET, HEAD"
+		respond @r7_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -55,6 +76,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/records: public (the public evidence API, versioned JSON from the same snapshot)
 	@r8 path /api/monitor/v1/records
 	handle @r8 {
+		@r8_other not method GET HEAD
+		header @r8_other Allow "GET, HEAD"
+		respond @r8_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -62,6 +86,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/summary: public (the public evidence API, versioned JSON from the same snapshot)
 	@r9 path /api/monitor/v1/summary
 	handle @r9 {
+		@r9_other not method GET HEAD
+		header @r9_other Allow "GET, HEAD"
+		respond @r9_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -69,6 +96,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/traffic: public (the public evidence API, versioned JSON from the same snapshot)
 	@r10 path /api/monitor/v1/traffic
 	handle @r10 {
+		@r10_other not method GET HEAD
+		header @r10_other Allow "GET, HEAD"
+		respond @r10_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -76,6 +106,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/costs: public (the public evidence API, versioned JSON from the same snapshot)
 	@r11 path /api/monitor/v1/costs
 	handle @r11 {
+		@r11_other not method GET HEAD
+		header @r11_other Allow "GET, HEAD"
+		respond @r11_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -83,6 +116,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/live: public (live Monitor process CPU, memory and stream byte counts)
 	@r12 path /api/monitor/v1/live
 	handle @r12 {
+		@r12_other not method GET HEAD
+		header @r12_other Allow "GET, HEAD"
+		respond @r12_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -90,6 +126,9 @@ monitor.{$DOMAIN} {
 	# GET /deployments/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r13 path /deployments/
 	handle @r13 {
+		@r13_other not method GET HEAD
+		header @r13_other Allow "GET, HEAD"
+		respond @r13_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -97,6 +136,9 @@ monitor.{$DOMAIN} {
 	# GET /assurance/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r14 path /assurance/
 	handle @r14 {
+		@r14_other not method GET HEAD
+		header @r14_other Allow "GET, HEAD"
+		respond @r14_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -104,6 +146,9 @@ monitor.{$DOMAIN} {
 	# GET /resources/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r15 path /resources/
 	handle @r15 {
+		@r15_other not method GET HEAD
+		header @r15_other Allow "GET, HEAD"
+		respond @r15_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -111,6 +156,9 @@ monitor.{$DOMAIN} {
 	# GET /security/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r16 path /security/
 	handle @r16 {
+		@r16_other not method GET HEAD
+		header @r16_other Allow "GET, HEAD"
+		respond @r16_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -118,6 +166,9 @@ monitor.{$DOMAIN} {
 	# GET /services/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r17 path /services/
 	handle @r17 {
+		@r17_other not method GET HEAD
+		header @r17_other Allow "GET, HEAD"
+		respond @r17_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -125,6 +176,9 @@ monitor.{$DOMAIN} {
 	# GET /timeline/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r18 path /timeline/
 	handle @r18 {
+		@r18_other not method GET HEAD
+		header @r18_other Allow "GET, HEAD"
+		respond @r18_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -132,6 +186,9 @@ monitor.{$DOMAIN} {
 	# GET /outside/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r19 path /outside/
 	handle @r19 {
+		@r19_other not method GET HEAD
+		header @r19_other Allow "GET, HEAD"
+		respond @r19_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -139,6 +196,9 @@ monitor.{$DOMAIN} {
 	# GET /drills/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r20 path /drills/
 	handle @r20 {
+		@r20_other not method GET HEAD
+		header @r20_other Allow "GET, HEAD"
+		respond @r20_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -146,6 +206,9 @@ monitor.{$DOMAIN} {
 	# GET /healthz: public (container health check)
 	@r21 path /healthz
 	handle @r21 {
+		@r21_other not method GET HEAD
+		header @r21_other Allow "GET, HEAD"
+		respond @r21_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -153,6 +216,9 @@ monitor.{$DOMAIN} {
 	# GET /method/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r22 path /method/
 	handle @r22 {
+		@r22_other not method GET HEAD
+		header @r22_other Allow "GET, HEAD"
+		respond @r22_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -160,6 +226,9 @@ monitor.{$DOMAIN} {
 	# GET /privacy: public (the privacy policy)
 	@r23 path /privacy
 	handle @r23 {
+		@r23_other not method GET HEAD
+		header @r23_other Allow "GET, HEAD"
+		respond @r23_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -167,6 +236,9 @@ monitor.{$DOMAIN} {
 	# GET /costs/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r24 path /costs/
 	handle @r24 {
+		@r24_other not method GET HEAD
+		header @r24_other Allow "GET, HEAD"
+		respond @r24_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -174,6 +246,9 @@ monitor.{$DOMAIN} {
 	# GET /load/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r25 path /load/
 	handle @r25 {
+		@r25_other not method GET HEAD
+		header @r25_other Allow "GET, HEAD"
+		respond @r25_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -181,6 +256,9 @@ monitor.{$DOMAIN} {
 	# GET /<$>: public (public evidence from the collector's sanitised snapshot)
 	@r26 path /
 	handle @r26 {
+		@r26_other not method GET HEAD
+		header @r26_other Allow "GET, HEAD"
+		respond @r26_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -188,6 +266,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/assurance/<suite>/<run>: public (the public evidence API, versioned JSON from the same snapshot)
 	@r27 path /api/monitor/v1/assurance/*
 	handle @r27 {
+		@r27_other not method GET HEAD
+		header @r27_other Allow "GET, HEAD"
+		respond @r27_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -195,6 +276,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/services/<name>: public (the public evidence API, versioned JSON from the same snapshot)
 	@r28 path /api/monitor/v1/services/*
 	handle @r28 {
+		@r28_other not method GET HEAD
+		header @r28_other Allow "GET, HEAD"
+		respond @r28_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -202,6 +286,9 @@ monitor.{$DOMAIN} {
 	# GET /api/monitor/v1/records/<id>: public (the public evidence API, versioned JSON from the same snapshot)
 	@r29 path /api/monitor/v1/records/*
 	handle @r29 {
+		@r29_other not method GET HEAD
+		header @r29_other Allow "GET, HEAD"
+		respond @r29_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -209,6 +296,9 @@ monitor.{$DOMAIN} {
 	# GET /assurance/<suite>/<run>/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r30 path /assurance/*
 	handle @r30 {
+		@r30_other not method GET HEAD
+		header @r30_other Allow "GET, HEAD"
+		respond @r30_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -216,6 +306,9 @@ monitor.{$DOMAIN} {
 	# GET /services/<name>/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r31 path /services/*
 	handle @r31 {
+		@r31_other not method GET HEAD
+		header @r31_other Allow "GET, HEAD"
+		respond @r31_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -223,6 +316,9 @@ monitor.{$DOMAIN} {
 	# GET /records/<id>/<$>: public (public evidence from the collector's sanitised snapshot)
 	@r32 path /records/*
 	handle @r32 {
+		@r32_other not method GET HEAD
+		header @r32_other Allow "GET, HEAD"
+		respond @r32_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -230,6 +326,9 @@ monitor.{$DOMAIN} {
 	# GET /static/: public (stylesheets, scripts and fonts)
 	@r33 path /static /static/*
 	handle @r33 {
+		@r33_other not method GET HEAD
+		header @r33_other Allow "GET, HEAD"
+		respond @r33_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}
@@ -237,6 +336,9 @@ monitor.{$DOMAIN} {
 	# GET /brand/: public (logo and icons)
 	@r34 path /brand /brand/*
 	handle @r34 {
+		@r34_other not method GET HEAD
+		header @r34_other Allow "GET, HEAD"
+		respond @r34_other 405
 		reverse_proxy monitor:8080 {
 			import strip_public
 		}

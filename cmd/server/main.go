@@ -4,8 +4,8 @@
 //	server -healthcheck  probe the running server (the container healthcheck)
 //	server -routes       print every route and its access level
 //	server -caddy        print the Caddy snippet generated from the routes
-//	server -connections  print design-docs/connections.md from app.yaml
-//	server -records      print design-docs/records.md from app.yaml and the code
+//	server -connections  print design-docs/connections.md from backbar.yaml
+//	server -records      print design-docs/records.md from backbar.yaml and the code
 //	server -declaration  print deploy/declaration.json, which the image carries
 //	                     as a label for the server's policy check
 //	server -members G    print group G's members as the gateway gives them to

@@ -10,7 +10,7 @@ jobs:
   ci:
     # The platform's checks, container probe and image publishing. Renovate
     # proposes updates to this pin; a person merges them.
-    uses: backbar-dev/circuit/.github/workflows/app-ci.yml@0ecefb67f36f3e4a510fe020987cb19d8122ea0d
+    uses: backbar-dev/circuit/.github/workflows/app-ci.yml@2c7bd33b17518c4579cddd9ab7beeccaaa67f146
     permissions:
       contents: read
       packages: write
@@ -21,9 +21,11 @@ jobs:
     # app pick it up in minutes. Without it, they pick it up at the daily run.
     secrets:
       RENOVATE_DISPATCH_TOKEN: ${{ secrets.RENOVATE_DISPATCH_TOKEN }}
-    # A pull request that changes the access rules (app.yaml, the access
+    # A pull request that changes the access rules (backbar.yaml, the access
     # matrix, internal/store/, or a Go line naming package ownership or
     # access) also runs kitmutate, so a matrix too weak to notice a missing
     # check fails the pull request rather than the next weekly run.
     with:
       mutation-on-access-changes: true
+      # Monitor has no sign-in, so it has no standalone profile to check.
+      standalone-check: false
