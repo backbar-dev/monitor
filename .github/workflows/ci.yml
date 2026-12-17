@@ -27,3 +27,5 @@ jobs:
     # check fails the pull request rather than the next weekly run.
     with:
       mutation-on-access-changes: true
+      # Monitor has no sign-in, so it has no standalone profile to check.
+      standalone-check: false
