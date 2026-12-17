@@ -4,7 +4,7 @@
 # It runs the checks in the order CI does and stops at the first failure.
 # Checks that need Docker (gitleaks, the image, the locked-down probe and
 # kitgate) are skipped, with a message, when Docker is not running; CI still
-# runs them. kitmutate runs only when app.yaml declares records, and takes a
+# runs them. kitmutate runs only when backbar.yaml declares records, and takes a
 # minute or two, so set SKIP_MUTATE=1 to leave it out.
 set -euo pipefail
 
@@ -80,7 +80,7 @@ fi
 
 if [[ "${SKIP_MUTATE:-}" == 1 ]]; then
   skip "kitmutate (SKIP_MUTATE=1 was set)"
-elif grep -q '^records:' app.yaml; then
+elif grep -Eq '^[[:space:]]*records:' backbar.yaml; then
   step "The access matrix catches a missing check on every table and operation (kitmutate -ops)"
   go run "$KIT/cmd/kitmutate@$KIT_VERSION" -ops .
 fi

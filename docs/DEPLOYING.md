@@ -14,7 +14,7 @@ page sets out what each of you does.
    for, who uses it and who decides its rules. If the app holds personal or
    health information, `design-docs/privacy.md` and the `/privacy` page must
    say what it holds and for how long.
-3. **Check `app.yaml`.** The data class must be honest, and every outside
+3. **Check `backbar.yaml`.** The data class must be honest, and every outside
    service the app talks to must be listed.
 4. **Check who can pull the image.** Run `make image-access`. An image
    from a public repository is public, and the server pulls it without
@@ -71,7 +71,7 @@ server in detail (https://github.com/backbar-dev/machine/blob/main/docs/16-worki
 6. **Roles.** Once the app is deployed, the sign-in service's admin pages
    list it with the roles from its snippet. Give each role to the people the
    author named: a domain group, a list or named people.
-7. **Group members.** If `app.yaml` lists groups under `members`, the
+7. **Group members.** If `backbar.yaml` lists groups under `members`, the
    app's snippet carries a `scaffold-members` line, and the route renderer
    adds the app to the gateway's list of readers by itself. The only secret
    is a token shared by the app and the gateway (the name upper-cased, with
@@ -145,7 +145,7 @@ gh attestation verify oci://ghcr.io/<owner>/<repo>:main --owner <owner> \
 
 ### An app with sensitive information
 
-If `app.yaml` says `data_class: health`, the app shows a prototype banner on
+If `backbar.yaml` says `data_class: health`, the app shows a prototype banner on
 every page until `compliance/health-attestation.md` exists in its
 repository. Before real sensitive information goes in, the server must
 meet the tripwire in its compliance pack: hosting in the jurisdiction the server's compliance pack requires, TOTP for

@@ -40,7 +40,7 @@ type Deps struct {
 	Store  *store.Store
 	Log    *slog.Logger
 	// HTTP is the only client for outside services. It reaches only the
-	// hosts listed under outbound in app.yaml (see docs/RECIPES.md).
+	// hosts listed under outbound in backbar.yaml (see docs/RECIPES.md).
 	HTTP *http.Client
 	// Mail sends email: through SES, to the log, or nowhere, as
 	// EMAIL_BACKEND says.
@@ -64,7 +64,7 @@ type Server struct {
 	cfg   config.Config
 	store *store.Store
 	// own checks which records a person may reach within a page, under
-	// records in app.yaml (see docs/RECIPES.md).
+	// records in backbar.yaml (see docs/RECIPES.md).
 	own      *ownership.Policy
 	log      *slog.Logger
 	http     *http.Client
@@ -80,7 +80,7 @@ type Server struct {
 
 // Site is what every page shows about the app.
 type Site struct {
-	// Name is app.yaml's name, which the gateway signs each identity for.
+	// Name is backbar.yaml's name, which the gateway signs each identity for.
 	Name             string
 	Title            string
 	Organisation     string
@@ -92,7 +92,7 @@ type Site struct {
 	// gateway's welcome page. New sets it from AuthURL and PUBLIC_URL.
 	SignOutURL string
 	AdminRole  string
-	// DataClass is app.yaml's data_class: none, personal or health.
+	// DataClass is backbar.yaml's data_class: none, personal or health.
 	DataClass string
 	// Pack is brand.yaml's pack, the organisation's shared brand, or empty
 	// when the app uses its own palette.

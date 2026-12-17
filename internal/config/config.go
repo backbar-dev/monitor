@@ -35,7 +35,7 @@ type Config struct {
 	SMTPPass     string
 
 	// MembersURL and MembersToken reach the gateway's members endpoint, for
-	// an app that lists groups under members in app.yaml.
+	// an app that lists groups under members in backbar.yaml.
 	MembersURL   string
 	MembersToken string
 

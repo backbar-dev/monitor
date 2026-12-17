@@ -32,7 +32,7 @@ only the kind of action and its time.
 Monitor reads the host collector's snapshot folder, read-only, and keeps no
 copy. Its own database holds only the kit's migration table. No outside
 service receives anything; the [connections](connections.md) page is
-generated from `app.yaml`.
+generated from `backbar.yaml`.
 
 ## How long it is kept
 
