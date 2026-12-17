@@ -1,0 +1,33 @@
+backbar: 1
+name: monitor
+title: Monitor
+site:
+  health:
+    command: [CMD, /app, -healthcheck]
+data:
+  class: none
+storage:
+  - { path: /data, kind: cache }
+  - { path: /tmp, kind: temp }
+routes:
+  - { path: /, methods: [GET], who: public }
+  - { path: /api/**, methods: [GET], who: public }
+  - { path: /assurance/**, methods: [GET], who: public }
+  - { path: /brand/**, methods: [GET], who: public }
+  - { path: /costs/**, methods: [GET], who: public }
+  - { path: /deployments/**, methods: [GET], who: public }
+  - { path: /drills/**, methods: [GET], who: public }
+  - { path: /healthz, methods: [GET], who: public }
+  - { path: /load/**, methods: [GET], who: public }
+  - { path: /method/**, methods: [GET], who: public }
+  - { path: /outside/**, methods: [GET], who: public }
+  - { path: /privacy, methods: [GET], who: public }
+  - { path: /records/**, methods: [GET], who: public }
+  - { path: /resources/**, methods: [GET], who: public }
+  - { path: /security/**, methods: [GET], who: public }
+  - { path: /services/**, methods: [GET], who: public }
+  - { path: /static/**, methods: [GET], who: public }
+  - { path: /timeline/**, methods: [GET], who: public }
+settings:
+  - { name: SITE_ORIGIN, secret: false, required: false, purpose: "the one website allowed to read the evidence API from a browser" }
+deploy: { migration: none }
