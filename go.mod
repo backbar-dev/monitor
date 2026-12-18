@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/backbar-dev/circuit v0.38.1-0.20261217191735-2c7bd33b1751
-	github.com/backbar-dev/label v0.0.0-20261214003639-9093813d9db6
+	github.com/backbar-dev/label v0.6.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
