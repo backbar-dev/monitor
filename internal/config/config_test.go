@@ -43,12 +43,36 @@ func TestRefusals(t *testing.T) {
 	}
 }
 
+func TestActivePlaceholderRefused(t *testing.T) {
+	t.Setenv("PUBLIC_URL", "https://monitor.example.invalid")
+	t.Setenv("GATEWAY_MEMBERS_TOKEN", "CHANGE_ME")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "GATEWAY_MEMBERS_TOKEN") {
+		t.Fatalf("expected a placeholder error naming the active setting, got %v", err)
+	}
+}
+
 func TestLocalDevelopment(t *testing.T) {
 	t.Setenv("PUBLIC_URL", "http://127.0.0.1:8080")
-	t.Setenv("EMAIL_BACKEND", "log")
-	t.Setenv("EMAIL_FROM", "Dev <dev@example.org>")
 	if _, err := Load(); err != nil {
 		t.Fatalf("local development settings refused: %v", err)
+	}
+}
+
+func TestRetiredMailSettingsRefused(t *testing.T) {
+	for _, key := range []string{"EMAIL_BACKEND", "EMAIL_FROM", "SMTP_HOST", "SMTP_USER", "SMTP_PASS"} {
+		for _, value := range []string{"", "off", "sentinel-secret"} {
+			t.Run(key+"/"+value, func(t *testing.T) {
+				t.Setenv("PUBLIC_URL", "https://monitor.example.invalid")
+				t.Setenv(key, value)
+				_, err := Load()
+				if err == nil || !strings.Contains(err.Error(), key) {
+					t.Fatalf("Load() error = %v, want refusal naming %s", err, key)
+				}
+				if strings.Contains(err.Error(), value) && value != "" {
+					t.Fatalf("Load() echoed retired setting value: %v", err)
+				}
+			})
+		}
 	}
 }
 
