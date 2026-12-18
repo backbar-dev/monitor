@@ -35,21 +35,16 @@ keeps up to date.
 
 ## Working on the app
 
-You need Git, Go 1.21 or later and `make`. The `toolchain` line in `go.mod`
-names one exact Go release, which Go downloads the first time it runs; every
-`make` target, every checking tool and the Dockerfile's build stage use that
-release. Docker is needed only to build the image and run `make ci` in full,
-and Python with Playwright only to run the browser check.
+Use Git, `make` and the Go toolchain named in [go.mod](go.mod). Docker
+runs the image checks in `make ci`. The browser check uses Python and Playwright.
 
-- Run the app with `make run`, then open
-  `http://127.0.0.1:8080/dev/identity` and choose who you are signed in as.
-  Enter the roles that person holds in the app, separated by commas, such as
-  `user` or `user,admin`. This stand-in for the sign-in service exists only
-  in the local build.
-- If you work with an AI assistant such as Claude Code, ask it to read
-  `AGENTS.md` first; the rules there are the ones CI enforces.
-  `docs/RECIPES.md` has worked examples of the usual changes, and
-  `docs/SECURITY.md` sets out what keeps the app safe.
+- Open the fixture preview above to see the public pages. You can read
+  them without choosing an identity.
+- Read [AGENTS.md](AGENTS.md) and [the security rules](docs/SECURITY.md).
+  The [recipes](docs/RECIPES.md) trace a reading and link to the Gas examples.
+  With the [Backbar CLI](https://github.com/backbar-dev/cli), run
+  `backbar guide monitor` for the component and `backbar guide engineering`
+  for the [shared workflow](https://github.com/backbar-dev/engineering).
 - Before each push, run `make generate` and commit what changed, then run
   `make ci`, which runs everything CI runs and lists anything it skipped.
 
