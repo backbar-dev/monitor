@@ -5,10 +5,15 @@ apps, and other people's information, live on the same server, so a few rules
 are not negotiable. CI enforces each of them; this file explains them so that
 you write code that passes the first time.
 
+Run `backbar guide monitor` for the path from collection to display when
+the [Backbar CLI](https://github.com/backbar-dev/cli) is available. The
+[engineering handbook](https://github.com/backbar-dev/engineering) covers
+shared practices. Start with the [Monitor fixture and checks](docs/RECIPES.md).
+
 Read `docs/CONVENTIONS.md` before adding a feature, `docs/PERFORMANCE.md`
 before adding a list, a query or background work, and `docs/COPY.md` before
-writing anything a person will read. `docs/RECIPES.md` has worked examples of
-the usual changes; follow the nearest one.
+writing anything a person will read. `docs/RECIPES.md` links to the worked
+examples in Gas. Follow the nearest one.
 
 When an app is set up, go through `docs/DECISIONS.md` with the author before
 writing any page, and again before a change that touches one of its
@@ -20,7 +25,7 @@ of them for the author.
 The decisions log is the "Decisions" section of `design-docs/_index.md`, one
 numbered line for each of the seven decisions in `docs/DECISIONS.md`, and
 nowhere else. `backbar.yaml` holds the setting a decision produces, such as
-`data_class`, and its comment points to the log rather than repeating it.
+`data.class`, and its comment points to the log rather than repeating it.
 
 If you are working unattended and the author cannot be asked, do not stop
 and do not decide silently. Choose the narrower option that
@@ -33,7 +38,7 @@ confirm or change the decision and remove the marker.
 The seven decisions are not the only guesses an unattended build makes. Mark
 the others in the same way, where they are written:
 
-- the rule you chose for each table under `records` in `backbar.yaml`, with a
+- the rule you chose for each table under `circuit.records` in `backbar.yaml`, with a
   comment above the table's entry that holds the marker and the guess, such
   as `provisional: a loan is read by its borrower and administrators`;
 - the cells you chose for each row of `design-docs/access-matrix.md`, with
@@ -157,7 +162,7 @@ address, and never for the organisation's network or a card, which name nobody.
 ## Data
 
 - Before adding a table that holds records people add, declare it under
-  `records` in `backbar.yaml`, and propose its read and change rules to the
+  `circuit.records` in `backbar.yaml`, and propose its read and change rules to the
   author in plain words, such as "only the person who wrote a draft can read
   or delete it". Wait for the answer, then record it. A record shared by
   everyone signed in, like the starter's notes, is declared `public` with a
@@ -204,7 +209,7 @@ address, and never for the organisation's network or a card, which name nobody.
   one has changed. To remove the starter's notes, follow "Removing the
   starter's notes" in `docs/RECIPES.md`.
 - If the app will hold information about identifiable people, including the
-  names or email addresses of its own users, set `data_class` in `backbar.yaml`
+  names or email addresses of its own users, set `data.class` in `backbar.yaml`
   to `personal`, or to `health` for sensitive information such as health
   records, and tell the owner. Free text that people type about someone can
   identify that person even without a name: if it could, and the text is
@@ -225,7 +230,7 @@ address, and never for the organisation's network or a card, which name nobody.
   `http.DefaultClient`, an `http.Client` value or `new(http.Client)`,
   `http.Transport`, `net.Dial`, `httputil` proxies or `net/smtp`: `make lint`
   fails on each. Hold only the `*http.Client` you are given.
-- Every third-party library goes under `libraries` in `backbar.yaml` with what it
+- Every third-party library goes under `circuit.libraries` in `backbar.yaml` with what it
   is for, and `make lint` fails on one that is missing. Before adding one,
   check whether the standard library or the kit already does the job. If a
   library makes its own network connections, give it `s.http`; if it cannot
