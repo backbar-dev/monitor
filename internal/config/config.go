@@ -6,7 +6,6 @@ package config
 import (
 	"errors"
 	"fmt"
-	"net/mail"
 	"net/url"
 	"os"
 	"regexp"
@@ -18,7 +17,7 @@ type Config struct {
 	// ListenAddr is where the container listens. Caddy is the only client.
 	ListenAddr string
 	// PublicURL is the app's address as browsers see it. Writes from any
-	// other origin are refused, and links in email are built from it.
+	// other origin are refused.
 	PublicURL string
 	// AuthURL is the gateway's address, for the sign-out link.
 	AuthURL string
@@ -26,13 +25,6 @@ type Config struct {
 	// backup reads.
 	SQLitePath   string
 	SnapshotPath string
-
-	// EmailBackend is "off", "log" or "smtp".
-	EmailBackend string
-	EmailFrom    mail.Address
-	SMTPHost     string
-	SMTPUser     string
-	SMTPPass     string
 
 	// MembersURL and MembersToken reach the gateway's members endpoint, for
 	// an app that lists groups under members in backbar.yaml.
@@ -62,17 +54,18 @@ func Load() (Config, error) {
 		AuthURL:      strings.TrimRight(env("AUTH_URL", ""), "/"),
 		SQLitePath:   env("SQLITE_PATH", "/data/app.db"),
 		SnapshotPath: env("SNAPSHOT_PATH", "/data/snapshot/app.db"),
-		EmailBackend: env("EMAIL_BACKEND", "off"),
-		SMTPHost:     env("SMTP_HOST", ""),
-		SMTPUser:     env("SMTP_USER", ""),
-		SMTPPass:     env("SMTP_PASS", ""),
 		MembersURL:   env("GATEWAY_MEMBERS_URL", ""),
 		MembersToken: env("GATEWAY_MEMBERS_TOKEN", ""),
 		EvidenceDir:  env("EVIDENCE_DIR", "/evidence"),
 		SiteOrigin:   strings.TrimRight(env("SITE_ORIGIN", ""), "/"),
 	}
 	var errs []error
-	for _, k := range []string{"PUBLIC_URL", "AUTH_URL", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "EMAIL_FROM", "GATEWAY_MEMBERS_URL", "GATEWAY_MEMBERS_TOKEN"} {
+	for _, k := range []string{"EMAIL_BACKEND", "EMAIL_FROM", "SMTP_HOST", "SMTP_USER", "SMTP_PASS"} {
+		if _, ok := os.LookupEnv(k); ok {
+			errs = append(errs, fmt.Errorf("remove %s from the app settings because Monitor sends no mail", k))
+		}
+	}
+	for _, k := range []string{"PUBLIC_URL", "AUTH_URL", "GATEWAY_MEMBERS_URL", "GATEWAY_MEMBERS_TOKEN"} {
 		if strings.Contains(os.Getenv(k), placeholder) {
 			errs = append(errs, fmt.Errorf("%s still holds the %s placeholder from .env.example", k, placeholder))
 		}
@@ -96,29 +89,6 @@ func Load() (Config, error) {
 		host := u.Hostname()
 		if i := strings.Index(host, "."); i > 0 {
 			c.AuthURL = u.Scheme + "://auth." + host[i+1:]
-		}
-	}
-	switch c.EmailBackend {
-	case "log":
-		// The log back end prints whole messages, so on a server they would
-		// reach the shipped logs.
-		if !local {
-			errs = append(errs, errors.New("EMAIL_BACKEND=log prints every message to the log and is allowed only while developing; use off or smtp"))
-		}
-	case "off":
-	case "smtp":
-		if c.SMTPHost == "" || c.SMTPUser == "" || c.SMTPPass == "" {
-			errs = append(errs, errors.New("EMAIL_BACKEND=smtp needs SMTP_HOST, SMTP_USER and SMTP_PASS"))
-		}
-	default:
-		errs = append(errs, fmt.Errorf("EMAIL_BACKEND must be off, log or smtp, not %q", c.EmailBackend))
-	}
-	if c.EmailBackend != "off" {
-		a, err := mail.ParseAddress(env("EMAIL_FROM", ""))
-		if err != nil {
-			errs = append(errs, errors.New("EMAIL_FROM must be an address, such as Monitor <starter@example.org>"))
-		} else {
-			c.EmailFrom = *a
 		}
 	}
 	return c, errors.Join(errs...)

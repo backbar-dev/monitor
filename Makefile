@@ -10,7 +10,7 @@ PORT ?= 8080
 run:
 	DEV_DB=$${DEV_DB:-./data/dev.db}; mkdir -p ./data; \
 	LISTEN_ADDR=127.0.0.1:$(PORT) PUBLIC_URL=http://127.0.0.1:$(PORT) SQLITE_PATH=$$DEV_DB \
-	SNAPSHOT_PATH=./data/snapshot/dev.db EMAIL_BACKEND=log EMAIL_FROM='Dev <dev@example.org>' \
+	SNAPSHOT_PATH=./data/snapshot/dev.db \
 	go run -tags dev ./cmd/server
 
 test:
