@@ -10,7 +10,6 @@ import (
 	"embed"
 	"io/fs"
 
-	"github.com/backbar-dev/circuit/jobs"
 	"github.com/backbar-dev/circuit/lease"
 	"github.com/backbar-dev/circuit/ownership"
 	"github.com/backbar-dev/circuit/sqlitex"
@@ -92,12 +91,6 @@ func (s *Store) Ready(ctx context.Context) error {
 	}
 	sub, _ := fs.Sub(migrations, "migrations")
 	return sqlitex.Applied(ctx, s.db, sub)
-}
-
-// Jobs returns the job queue kept in the app's database, for work done
-// outside a request (see docs/RECIPES.md).
-func (s *Store) Jobs(ctx context.Context, o jobs.Options) (*jobs.Queue, error) {
-	return jobs.New(ctx, s.db, o)
 }
 
 // Lease returns the named lease kept in the app's database, for work that

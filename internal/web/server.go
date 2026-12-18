@@ -15,8 +15,6 @@ import (
 	"github.com/backbar-dev/circuit/access"
 	"github.com/backbar-dev/circuit/assets"
 	"github.com/backbar-dev/circuit/gateway"
-	"github.com/backbar-dev/circuit/jobs"
-	"github.com/backbar-dev/circuit/mail"
 	"github.com/backbar-dev/circuit/ownership"
 	"github.com/backbar-dev/circuit/router"
 
@@ -42,17 +40,11 @@ type Deps struct {
 	// HTTP is the only client for outside services. It reaches only the
 	// hosts listed under outbound in backbar.yaml (see docs/RECIPES.md).
 	HTTP *http.Client
-	// Mail sends email: through SES, to the log, or nowhere, as
-	// EMAIL_BACKEND says.
-	Mail mail.Sender
 	// Members reads a group's members from the gateway, for work done when
 	// nobody is signed in. It answers ErrMembersNotConfigured until the
 	// platform owner has enabled it for the app (see docs/RECIPES.md).
 	Members *gateway.MembersClient
-	// Jobs is the queue for work done outside a request. Register each
-	// kind's handler in New, before the app starts (see docs/RECIPES.md).
-	Jobs *jobs.Queue
-	Site Site
+	Site    Site
 	// Evidence reads the collector's snapshots. New makes one from
 	// Config.EvidenceDir when it is nil.
 	Evidence *evidence.Source
@@ -68,7 +60,6 @@ type Server struct {
 	own      *ownership.Policy
 	log      *slog.Logger
 	http     *http.Client
-	mail     mail.Sender
 	members  *gateway.MembersClient
 	static   *assets.Set
 	brand    *assets.Set
@@ -126,7 +117,7 @@ func New(d Deps) (*Server, error) {
 	if d.Evidence == nil {
 		d.Evidence = &evidence.Source{Dir: d.Config.EvidenceDir, Log: d.Log}
 	}
-	s := &Server{live: livemonitor.New(), cfg: d.Config, store: d.Store, log: d.Log, http: d.HTTP, mail: d.Mail, members: d.Members,
+	s := &Server{live: livemonitor.New(), cfg: d.Config, store: d.Store, log: d.Log, http: d.HTTP, members: d.Members,
 		static: static, brand: brandSet, site: d.Site, evidence: d.Evidence, now: time.Now}
 	if d.Evidence.Now != nil {
 		s.now = d.Evidence.Now

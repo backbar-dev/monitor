@@ -14,7 +14,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -24,10 +23,8 @@ import (
 	"github.com/backbar-dev/circuit/declaration"
 	"github.com/backbar-dev/circuit/egress"
 	"github.com/backbar-dev/circuit/gateway"
-	"github.com/backbar-dev/circuit/jobs"
 	"github.com/backbar-dev/circuit/lease"
 	"github.com/backbar-dev/circuit/lifecycle"
-	"github.com/backbar-dev/circuit/mail"
 	"github.com/backbar-dev/circuit/ownership"
 	"github.com/backbar-dev/circuit/router"
 	"github.com/backbar-dev/circuit/serve"
@@ -163,12 +160,6 @@ func main() {
 		})
 	})
 
-	// Work done outside a request goes on the job queue (docs/RECIPES.md).
-	queue, err := st.Jobs(ctx, jobs.Options{Log: log})
-	if err != nil {
-		fatal(err)
-	}
-
 	membersClient, err := gateway.NewMembersClient(cfg.MembersURL, cfg.MembersToken)
 	if err != nil {
 		fatal(err)
@@ -177,16 +168,13 @@ func main() {
 		Members: membersClient,
 		Config:  cfg,
 		Store:   st,
-		Jobs:    queue,
 		Log:     log,
 		HTTP:    egress.New(m.Hosts()),
-		Mail:    mailer(cfg, log),
 		Site:    site,
 	})
 	if err != nil {
 		fatal(err)
 	}
-	lc.OnActive("jobs", queue.Run)
 	lc.OnActive("monitor-live", srv.RunLive)
 	lc.Started()
 	if err := serve.RunWith(ctx, serve.Options{
@@ -206,25 +194,6 @@ func snapshotLoop(ctx context.Context, log *slog.Logger, dbPath, dest string) {
 	sqlitex.SnapshotEvery(ctx, dbPath, dest, time.Hour, func(err error) {
 		log.Error("snapshot failed", "err", err)
 	})
-}
-
-// mailer picks the email back end from EMAIL_BACKEND.
-func mailer(cfg config.Config, log *slog.Logger) mail.Sender {
-	switch cfg.EmailBackend {
-	case "smtp":
-		return mail.SMTP{Host: cfg.SMTPHost, Port: 587, Username: cfg.SMTPUser, Password: cfg.SMTPPass}
-	case "log":
-		return mail.Log{Logger: log}
-	}
-	return noMail{}
-}
-
-// noMail refuses to send, so a feature that sends email fails visibly when
-// EMAIL_BACKEND is off rather than dropping the message.
-type noMail struct{}
-
-func (noMail) Send(context.Context, mail.Message) error {
-	return errors.New("email is off (EMAIL_BACKEND=off)")
 }
 
 func envOr(k, def string) string {
