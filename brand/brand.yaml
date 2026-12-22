@@ -14,7 +14,7 @@ contact_email: maintainers@example.invalid
 pack:
   name: helm
   module: github.com/backbar-dev/label
-  version: v0.0.0-20261214003639-9093813d9db6
+  version: v0.13.0
 
 # The app's five colours: paste a Coolors link (https://coolors.co), or give
 # five hex values in quotes, on one line or as a list:
