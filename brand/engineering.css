@@ -85,7 +85,7 @@
 .bb-engineering .bb-panel { background: var(--brand-surface); border: 1px solid var(--brand-rule); border-radius: var(--bb-radius); padding: var(--bb-panel-padding); min-width: 0; }
 .bb-engineering .bb-panel > :last-child { margin-bottom: 0; }
 .bb-engineering .bb-panel-note { font-size: .8rem; color: var(--brand-muted); margin: .75rem 0 0; }
-.bb-engineering .bb-table-wrap { max-width: 100%; overflow-x: auto; border: 0; border-radius: 0; }
+.bb-engineering .bb-table-wrap { max-width: 100%; border: 0; border-radius: 0; }
 .bb-engineering .bb-table { width: 100%; border-collapse: collapse; font-size: .82rem; background: transparent; }
 .bb-engineering .bb-table th, .bb-engineering .bb-table td { padding: var(--bb-space-3); border: 0; border-bottom: 1px solid var(--brand-rule); vertical-align: middle; }
 .bb-engineering .bb-table thead th { background: transparent; color: var(--brand-muted); font-size: .75rem; font-weight: 550; text-align: left; white-space: normal; }
@@ -143,10 +143,10 @@
 @media (max-width: 800px) {
   .bb-engineering { --bb-panel-padding: 1.25rem; }
   .bb-engineering .bb-rail { position: static; width: auto; padding: 1rem; gap: .8rem; overflow: visible; border-right: 0; border-bottom: 1px solid var(--brand-rule); }
-  .bb-engineering .bb-nav { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: .3rem; }
-  .bb-engineering .bb-nav ul { display: flex; gap: .25rem; }
+  .bb-engineering .bb-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .bb-engineering .bb-nav ul { display: flex; flex-wrap: wrap; gap: .25rem; }
   .bb-engineering .bb-nav li { margin: 0; }
-  .bb-engineering .bb-nav a { min-height: 44px; white-space: nowrap; padding: .5rem .7rem; }
+  .bb-engineering .bb-nav a { min-height: 44px; overflow-wrap: anywhere; padding: .5rem .7rem; }
   .bb-engineering .bb-nav-label, .bb-engineering .bb-rail-foot { display: none; }
   .bb-engineering .bb-topbar { margin: 0; padding: .75rem 1rem; min-height: 48px; }
   .bb-engineering .bb-page { margin: 0; width: 100%; padding: var(--bb-space-5) var(--bb-gutter) var(--bb-space-6); }
@@ -172,6 +172,5 @@
 @media print {
   .bb-engineering .bb-rail, .bb-engineering .bb-topbar, .bb-engineering .bb-skip { display: none; }
   .bb-engineering .bb-page, .bb-engineering .bb-footer { margin: 0; padding: 0; width: 100%; max-width: none; }
-  .bb-engineering .bb-table-wrap { overflow: visible; }
   .bb-engineering .bb-panel, .bb-engineering .bb-stat { break-inside: avoid; }
 }
