@@ -3,6 +3,23 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
+def check_first_reading(browser, base):
+    page = browser.new_page()
+    dashboard = base + "/api/monitor/v1/dashboard"
+    # Keep the public deep link while the first usable reading is pending.
+    page.route(dashboard, lambda route: route.fulfill(json={"data": None}), times=1)
+    url = base + "/#ubuntu/resources"
+    page.goto(url)
+    page.locator("#age", has_text="Refresh unavailable").wait_for()
+    assert not page.locator("nav a").count()
+    page.get_by_role("button", name="Pause").click()
+    page.get_by_role("button", name="Resume").click()
+    page.locator('nav a[href="#ubuntu"][aria-current="page"]').wait_for()
+    page.locator('main a[href="#ubuntu/resources"][aria-current="page"]').wait_for()
+    assert page.url == url
+    page.close()
+
+
 def check_gaps(browser, base):
     page = browser.new_page()
     page.add_init_script("""window.EventSource = class extends EventTarget {
@@ -80,5 +97,6 @@ if __name__ == "__main__":
         chromium = pw.chromium.launch()
         for w in [390, 1280]:
             check(chromium, sys.argv[1].rstrip("/"), w)
+        check_first_reading(chromium, sys.argv[1].rstrip("/"))
         check_gaps(chromium, sys.argv[1].rstrip("/"))
         chromium.close()
