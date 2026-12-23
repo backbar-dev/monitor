@@ -20,6 +20,7 @@
         ? new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC"
         : "—";
   let data,
+    staleAt,
     stream,
     paused = false,
     samples = [],
@@ -109,10 +110,11 @@
       Date.parse(x.measured_at) / 1000,
       Number.isFinite(x[field]) ? x[field] / div : null,
     ]);
+    const value = points.at(-1)?.[1];
     el.innerHTML =
       metric(
         "Monitor process · " + signal,
-        num(points.at(-1)?.[1], signal === "CPU" ? 3 : 2) + unit,
+        value == null ? "—" : num(value, signal === "CPU" ? 3 : 2) + unit,
         signal === "Stream"
           ? "Event stream payload only"
           : "One reading per second · last minute",
@@ -1144,7 +1146,9 @@
   }
 
   let section = "host";
-  function navigate() {
+  function navigate(resetScroll = true) {
+    // Leave the server overview alone until there is a dashboard to navigate.
+    if (!data) return;
     if (location.hash === "#main" && page) return;
     const [route, interval] = location.hash.slice(1).split("/");
     section = [
@@ -1169,9 +1173,9 @@
       )
       .join("");
     render();
-    scrollTo(0, 0);
+    if (resetScroll) scrollTo(0, 0);
   }
-  addEventListener("hashchange", navigate);
+  addEventListener("hashchange", () => navigate());
   document.addEventListener("click", (e) => {
     const k = e.target.dataset.set,
       x = e.target.textContent;
@@ -1200,14 +1204,15 @@
     $("#clock").className = live ? "on" : "";
     if (data) {
       const at = data.summary.generated_at;
-      if (!paused && Date.now() - Date.parse(at) > 90000) {
+      const stale = Date.now() > staleAt;
+      if (!paused && stale) {
         $("#clock").className = "";
         $("#clock").textContent = "Stale · " + time(at) + " UTC";
       }
       $("#age").textContent =
         (paused
           ? "Paused · "
-          : Date.now() - Date.parse(at) > 90000
+          : stale
             ? "Stale · "
             : "") +
         "Host sample · " +
@@ -1227,9 +1232,15 @@
       const next = response.data;
       if (!next) throw Error("No snapshot");
       if (i !== serial || paused) return;
+      // Use the collector interval and age judged by the server. Keep ageing
+      // the last good reading if subsequent refreshes fail.
+      const f = response.snapshot.freshness;
+      staleAt = f.state === "fresh"
+        ? Date.now() + (f.stale_after_seconds - f.age_seconds) * 1000
+        : 0;
       data = next;
     } catch (e) {
-      if (!data)
+      if (i === serial && !paused && !data)
         $("#age").textContent = "Refresh unavailable. Retrying shortly.";
       return;
     }
@@ -1242,7 +1253,8 @@
       ?.closest("details")
       ?.querySelector("summary")?.textContent;
     const href = active?.getAttribute("href");
-    render();
+    if (page) render();
+    else navigate(false);
     tick();
     if (focused || href) {
       Array.from(main.querySelectorAll("summary,a"))
@@ -1302,7 +1314,6 @@
       stream?.close();
     } else if (!paused) start();
   });
-  navigate();
   if (!document.hidden) start();
   setInterval(
     () => {
