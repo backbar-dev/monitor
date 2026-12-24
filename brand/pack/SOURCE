@@ -1,8 +1,8 @@
 # Copied by make pack from the release below. Do not edit: run make pack.
 module github.com/backbar-dev/label
-version v0.13.0
+version v0.14.0
 pack helm
-sum h1:WG6Oe4CjPWjAq4NH1yNgr1VdOwC+DSJRHVNznmvukvg=
+sum h1:ZGmasbb3vQVgx6bwArr2Bx7/toiyxb8l6H5ViEHEd8M=
 file brand.css 7026ba0885b3d9e0a7d6ea87a09140219e7e8f5cbe345e4223696d40662497b8
 file brand.yaml 786299dc1c09d757b887b68baa581da13461b5daaea5bad05de0c493de78fd9e
 file icon.svg 16e470fbffd708b2cb7356bae9850b30c79c3268dcf4f404927b3fd62a22629d
