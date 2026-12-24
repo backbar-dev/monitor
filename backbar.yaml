@@ -45,7 +45,6 @@ routes:
   - { path: /timeline, methods: [GET], who: public }
 settings:
   - { name: SITE_ORIGIN, secret: false, required: false, purpose: "the one website allowed to read the evidence API from a browser" }
-deploy: { migration: none }
 circuit:
   libraries:
     - module: gopkg.in/yaml.v3
