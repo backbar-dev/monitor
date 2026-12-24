@@ -127,6 +127,32 @@ main {
   margin-bottom: 20px;
   flex-wrap: wrap;
 }
+.lead .title {
+  flex: 1 1 24rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+#choices:empty, #caption:empty, #sample-problem:not(:empty) + #caption {
+  display: none;
+}
+#sample-problem {
+  color: var(--gold);
+  max-width: none;
+}
+#sample-problem:empty {
+  margin: 0;
+}
+/* Reserve space for the collection warning without moving the controls. */
+@container (width < 39rem) {
+  .title p:not(:empty) {
+    min-block-size: 2lh;
+  }
+}
+@container (width < 21rem) {
+  .title p:not(:empty) {
+    min-block-size: 3lh;
+  }
+}
 h1,
 h2,
 p {
@@ -486,13 +512,13 @@ summary {
     height: 14px;
   }
 }
-.cockpit main > .message svg, .cockpit .bb-statusbar svg { width: 1em; height: 1em; }
+.cockpit #readings > .message svg, .cockpit .bb-statusbar svg { width: 1em; height: 1em; }
 .cockpit .value { display:block; }
 .cockpit footer { justify-content: flex-start; }
 .cockpit #age { margin-right: auto; }
 
 .first-reading strong {display:block;font-size:1.65rem;margin-block:.4rem}
-.cockpit main > .grid {margin-block:1rem}
+.cockpit #readings > .grid {margin-block:1rem}
 
 .cockpit details { min-width: 0; overflow-wrap: anywhere; }
 .cockpit summary { cursor: pointer; padding-block: .7rem; color: var(--brand-link); font-weight: 600; }

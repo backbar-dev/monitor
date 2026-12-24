@@ -53,8 +53,7 @@
       : `<progress aria-hidden="true" class="bb-helm-capacity" max="1" value="${Math.max(0, Math.min(1, x))}"></progress>`;
   const choice = (items, key, active) =>
     `<div class="options">${items.map((x) => `<button data-set="${key}" aria-pressed="${x === active}">${x}</button>`).join("")}</div>`;
-  const heading = (title, sub, controls = "") =>
-    `<div class="lead"><div><h1>${title}</h1><p>${sub}</p></div>${controls}</div>`;
+  const heading = (title, sub, controls = "") => ({ title, sub, controls });
   let uid = 0;
   function plot(
     pts,
@@ -1022,7 +1021,7 @@
           body = workloads(apps);
         } else body = ubuntuPanels(data, section);
       }
-      head += navigation;
+      head.navigation = navigation;
     } else if (page === "backbar") {
       head = heading(
         "Backbar operations",
@@ -1139,7 +1138,11 @@
         (e) => e.textContent,
       ),
     );
-    $("#main").innerHTML = head + '<div class="grid">' + body + "</div>";
+    $("#main h1").textContent = head.title;
+    $("#caption").textContent = head.sub;
+    $("#choices").innerHTML = head.controls;
+    $("#readings").innerHTML =
+      (head.navigation || "") + '<div class="grid">' + body + "</div>";
     for (const el of document.querySelectorAll("details summary"))
       if (expanded.has(el.textContent)) el.parentNode.open = true;
     pulse();
@@ -1238,6 +1241,11 @@
       staleAt = f.state === "fresh"
         ? Date.now() + (f.stale_after_seconds - f.age_seconds) * 1000
         : 0;
+      // The previous sample may still be recent when a new collection fails.
+      // Keep the live region in place across redraws and announce each change once.
+      const notice = $("#sample-problem");
+      const problem = response.snapshot.problem || "";
+      if (notice.textContent !== problem) notice.textContent = problem;
       data = next;
     } catch (e) {
       if (i === serial && !paused && !data)
