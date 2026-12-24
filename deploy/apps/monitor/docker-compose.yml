@@ -24,12 +24,8 @@ services:
         required: false
     volumes:
       - monitor_data:/data
-      # The host collector's public snapshots, read-only. Monitor reads
-      # nothing else from the host: no Docker socket, no /proc, no logs and
-      # no secrets (backbar-dev/monitor-collector). The volume belongs to
-      # the platform, which creates it and points the collector's out_dir
-      # at it; provisional: the owner has not yet decided where it lives.
-      - evidence:/evidence:ro
+      # Machine's collector publishes only its public snapshots here.
+      - /var/lib/backbar-monitor/public:/evidence:ro
     # A person waits on this app, so it does not swap (see the scaffold's
     # docs/04-server-repo.md). Raise the limit only after measuring.
     cgroup_parent: vps-noswap.slice
@@ -48,6 +44,3 @@ services:
 
 volumes:
   monitor_data:
-  evidence:
-    name: backbar-monitor-evidence
-    external: true

@@ -24,11 +24,11 @@ page sets out what each of you does.
    access to the package (on GitHub: Packages, then the image, then Package
    settings) so that the server's update bot can see new builds. An image
    in the same organisation as the server's token needs no extra access.
-5. **Send the platform owner a short note** with the repository's address,
-   the address the app should be served at, any settings it needs in its
-   `.env` (the names from `deploy/apps/<name>/.env.example`, never the
-   values), and who should hold each of its roles, such as "the user role
-   for everyone at example.org, and the admin role for me".
+5. **Send the platform owner the handover.** Include the repository,
+   the verified image digest, Monitor’s public address and the names of
+   the [settings](../deploy/apps/monitor/.env.example) it needs.
+   If a website reads Monitor’s API from a browser, confirm its origin
+   for `SITE_ORIGIN`.
 
 Never send a secret by email or chat. Settings such as API keys are entered
 on the server by the platform owner, or handed over in person.
@@ -40,11 +40,14 @@ These steps run in the server repo, as the scaffold's
 `docs/16-working-on-a-server.md` covers settings and one-off commands on the
 server in detail (https://github.com/backbar-dev/machine/blob/main/docs/16-working-on-a-server.md).
 
-1. **Add the app.** Copy `deploy/apps/<name>/` from the app's repository to
-   `apps/<name>/`. Pin the image by digest:
-   `image: ghcr.io/<owner>/<repo>:main@sha256:<digest>`, where
-   `docker buildx imagetools inspect ghcr.io/<owner>/<repo>:main` shows the
-   digest. Add `- apps/<name>/docker-compose.yml` to the `include:` list in
+1. **Add Monitor first.** Copy `deploy/apps/monitor/` to `apps/monitor/`
+   in the server repository. Use the [supplied Compose file](../deploy/apps/monitor/docker-compose.yml).
+   It mounts `/var/lib/backbar-monitor/public` read-only at `/evidence`
+   in the `monitor` service. Keep `EVIDENCE_DIR=/evidence`. Machine’s
+   app generator omits this mount.
+   Set the image to `ghcr.io/backbar-dev/monitor:main@sha256:<digest>`
+   with the verified digest.
+   Add `- apps/monitor/docker-compose.yml` to the `include:` list in
    the root `docker-compose.yml`. If the image is private, the server must
    be signed in to GHCR before the first deploy, as "A private image" below
    describes.
@@ -98,6 +101,24 @@ server in detail (https://github.com/backbar-dev/machine/blob/main/docs/16-worki
 9. **DNS and deploy.** Point `<subdomain>.<domain>` at the server, then
    commit signed and push. The server deploys the push by itself; the guide
    says how to tell the deploy has finished.
+10. **Enable the collector after Monitor is running.** Machine leaves the
+    collector off by default. In the server inventory, list the apps to
+    show in `monitor_collector_apps` and set `monitor_collector_enabled`
+    to `true`. For example, to show only Monitor, use its actual hostname
+    in place of `monitor.example.org`.
+
+    ```yaml
+    monitor_collector_enabled: true
+    monitor_collector_apps:
+      - name: monitor
+        title: Monitor
+        services: [monitor]
+        hosts: [monitor.example.org]
+    ```
+
+    Apply the inventory with the host play `site-quick.yml`.
+    [Check for a new reading](RECIPES.md#trace-a-reading-through-monitor)
+    after a change on the server. Confirm the overview reflects that change.
 
 ### A private image
 
