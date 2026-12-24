@@ -40,7 +40,15 @@
   </header>
   <main class="wrap" id="main" tabindex="-1" data-interval="{{if and .Data.Snap (ge .Data.Snap.Summary.SampleInterval 10) (le .Data.Snap.Summary.SampleInterval 3600)}}{{.Data.Snap.Summary.SampleInterval}}{{else}}30{{end}}">
     {{with .Data}}
-    <div class="lead"><h1>Server overview</h1></div>
+    <div class="lead">
+      <div class="title">
+        <h1>Server overview</h1>
+        <p id="sample-problem" role="status"></p>
+        <p id="caption"></p>
+      </div>
+      <div id="choices"></div>
+    </div>
+    <div id="readings">
     {{template "freshness" .}}
     {{with .Snap}}
     {{$s := .Summary}}{{$warning := firstOverdue .}}
@@ -105,6 +113,7 @@
       {{with $.Data.Records}}{{with index . 0}}{{with measureOf .Measures "availability"}}<dl><dt>{{.Label}}</dt><dd>{{measure .}}</dd></dl>{{end}}{{end}}{{end}}
     </details>
     {{end}}
+    </div>
     {{end}}
   </main>
   <footer class="wrap"><span id="age"></span>

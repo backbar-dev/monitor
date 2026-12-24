@@ -1,10 +1,10 @@
 """Check the dev server against internal/evidence/testdata/evidence."""
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def check_first_reading(browser, base):
-    page = browser.new_page()
+    page = browser.new_page(viewport={"width": 320, "height": 740})
     dashboard = base + "/api/monitor/v1/dashboard"
     # Keep the public deep link while the first usable reading is pending.
     page.route(dashboard, lambda route: route.fulfill(json={"data": None}), times=1)
@@ -17,6 +17,24 @@ def check_first_reading(browser, base):
     page.locator('nav a[href="#ubuntu"][aria-current="page"]').wait_for()
     page.locator('main a[href="#ubuntu/resources"][aria-current="page"]').wait_for()
     assert page.url == url
+
+    # An interrupted collection can leave usable readings in the dashboard.
+    sample = page.request.get(dashboard).json()
+    sample["snapshot"]["problem"] = "The newest evidence could not be verified, so the previous snapshot is still shown."
+    page.route(dashboard, lambda route: route.fulfill(json=sample), times=1)
+    notice = page.locator("#sample-problem")
+    control = page.locator('button[data-set="hours"]').first
+    top = control.bounding_box()["y"]
+    page.get_by_role("button", name="Pause").click()
+    page.get_by_role("button", name="Resume").click()
+    expect(notice).to_have_text(sample["snapshot"]["problem"])
+    expect(notice).to_be_visible()
+    assert control.bounding_box()["y"] == top
+    page.locator('nav a[href="#overview"]').click()
+    expect(notice).to_be_visible()
+    page.get_by_role("button", name="Pause").click()
+    page.get_by_role("button", name="Resume").click()
+    expect(notice).to_be_empty()
     page.close()
 
 
