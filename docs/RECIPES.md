@@ -14,9 +14,19 @@ and [the overview's refresh interval](../internal/web/refresh_test.go).
 go test -count=1 ./internal/evidence ./internal/web
 ```
 
-Check availability and freshness separately. The app can serve its overview
-while the collector has supplied no reading. Check `snapshot.freshness` and
-`data` in `/api/monitor/v1/summary` as well as the response status.
+On an installation, check the collector separately. Monitor can return
+HTTP 200 with no data or keep showing a previous reading.
+
+1. Open `/api/monitor/v1/summary`. Check that `data` is present and not
+   `null`, `snapshot.freshness.state` is `fresh` and `snapshot.problem`
+   is absent. If there is a problem, check the collector’s public output
+   and the folder Monitor reads.
+2. After another collection, reload the summary without the browser cache.
+   Repeat step 1 and confirm that `snapshot.freshness.generated_at` has
+   advanced. A later `served_at` only tells you when Monitor answered.
+3. On the overview at `/`, compare **Host sample** with the
+   reading’s `data.generated_at` to the UTC minute. **Stream** has its
+   own clock. The local fixtures stay at their recorded times.
 
 ## Using the Gas examples
 
