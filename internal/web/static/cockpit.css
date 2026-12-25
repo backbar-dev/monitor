@@ -48,6 +48,9 @@ nav,
   justify-content: space-between;
   gap: 14px;
 }
+.actions[hidden] {
+  visibility: hidden;
+}
 .bar {
   padding: 19px 0;
 }
@@ -511,6 +514,17 @@ summary {
     width: 14px;
     height: 14px;
   }
+}
+.cockpit #readings > .message {
+  display: flex;
+  align-items: start;
+  gap: .65rem;
+  margin-block: .8rem;
+}
+.cockpit #readings > .message svg {
+  flex: none;
+  margin-top: .18rem;
+  color: var(--gold);
 }
 .cockpit #readings > .message svg, .cockpit .bb-statusbar svg { width: 1em; height: 1em; }
 .cockpit .value { display:block; }

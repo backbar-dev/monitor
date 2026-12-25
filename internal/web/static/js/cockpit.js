@@ -773,7 +773,7 @@
           metric(
             "Containers",
             running + " / " + count,
-            "Running across " + apps.length + " services",
+            "Running across " + apps.length + " named services",
           ) + link("#apps", "Explore apps"),
         ) +
         card(
@@ -1087,9 +1087,9 @@
         running +
           " of " +
           count +
-          " containers running · " +
+          " containers running across " +
           apps.length +
-          " services",
+          " named services",
       );
       body =
         [
@@ -1246,6 +1246,11 @@
       const notice = $("#sample-problem");
       const problem = response.snapshot.problem || "";
       if (notice.textContent !== problem) notice.textContent = problem;
+      // Keep the server links usable until there is a dashboard to navigate.
+      if (!data) {
+        for (const link of document.querySelectorAll("a[data-dashboard]"))
+          link.href = link.dataset.dashboard;
+      }
       data = next;
     } catch (e) {
       if (i === serial && !paused && !data)
@@ -1315,6 +1320,7 @@
     $("#pause").textContent = paused ? "Resume" : "Pause";
     tick();
   };
+  $(".actions").hidden = false;
   // poll: match the host collector cadence. Stop both feeds while hidden.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {

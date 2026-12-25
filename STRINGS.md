@@ -1,9 +1,18 @@
-# Monitor wording and approval record
+# Monitor wording
 
-Every user-facing string Monitor adds to the Gas template is listed below, with the strings the collector (backbar-dev/monitor-collector) publishes that Monitor shows. Each section records its approval; unapproved wording remains a draft.
+This file records wording from the Monitor interface and its collector
+(`backbar-dev/monitor-collector`). Dated entries preserve earlier decisions.
 
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
+
+## Dashboard and detail pages
+
+- The container count on the dashboard covers named services. The service
+  inventory also shows containers outside the catalogue.
+- The detail pages link to Overview, Resources, Services, Activity, Checks and Method.
+- Running across … named services
+- … of … containers running across … named services
 
 ## Engineering dashboard, approved 10 December 2026
 

@@ -10,7 +10,7 @@ versioned JSON at `/api/monitor/v1/` and pages at `/` from the same
 model, lets one website read the API from a browser (`SITE_ORIGIN`), reads only the snapshot folder the host's
 collector writes (`backbar-dev/monitor-collector`), and is public with no
 sign-in. `design-docs/` sets out its decisions, its view matrix and its
-privacy; `STRINGS.md` lists its wording, which awaits the owner's approval.
+privacy practices. [Monitor wording](STRINGS.md) records the text used in the interface.
 
 To run it locally against the fixture snapshot:
 

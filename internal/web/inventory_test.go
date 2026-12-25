@@ -13,7 +13,7 @@ func TestInventoryJourney(t *testing.T) {
 	for _, age := range []int{20, 600} {
 		h := newServer(t, Site{}, opts{now: fixtureGen.Add(time.Duration(age) * time.Second)})
 		home := get(h, "/").Body.String()
-		m := regexp.MustCompile(`href="#apps" data-service="(service-[0-9a-f]{64})"`).FindStringSubmatch(home)
+		m := regexp.MustCompile(`href="/services/#(service-[0-9a-f]{64})"`).FindStringSubmatch(home)
 		if len(m) != 2 || !strings.Contains(home, "Latest recorded container") || strings.Contains(home, "out of date") != (age == 600) {
 			t.Fatalf("overview age %d", age)
 		}
