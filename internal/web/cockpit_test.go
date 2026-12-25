@@ -17,8 +17,13 @@ func TestDashboardHome(t *testing.T) {
 			t.Errorf("retired path %s returned %d", path, old.Code)
 		}
 	}
-	if strings.Contains(page.Body.String(), `<a href="/`) || strings.Contains(page.Body.String(), "Standard Monitor") || !strings.Contains(page.Body.String(), "cockpit.js") {
+	if strings.Contains(page.Body.String(), `href="/cockpit/`) || strings.Contains(page.Body.String(), "Standard Monitor") || !strings.Contains(page.Body.String(), "cockpit.js") {
 		t.Fatal("expected the live dashboard directly at the root")
+	}
+	for _, path := range []string{"/services/", "/timeline/", "/assurance/"} {
+		if !strings.Contains(page.Body.String(), `href="`+path+`"`) || get(h, path).Code != 200 {
+			t.Errorf("missing dashboard fallback for %s", path)
+		}
 	}
 	if page.Code != 200 || !strings.Contains(page.Body.String(), "backbar-logo-on-band") || !strings.Contains(page.Body.String(), "engineering") {
 		t.Fatalf("missing Label assets: %d", page.Code)

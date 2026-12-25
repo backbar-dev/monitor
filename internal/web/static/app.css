@@ -563,8 +563,6 @@ tbody tr:nth-child(even) { background: var(--brand-primary-tint); }
 
 /* Moving around a page (js/ux.js). Movement is transform and opacity only,
    between 150 and 200 ms, and none at all under reduced motion below. */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 .masthead {
   position: sticky;
   top: 0;
@@ -629,7 +627,6 @@ h2:hover > .copy-link, h3:hover > .copy-link, .copy-link:focus-visible { opacity
     transition: none !important;
     animation: none !important;
   }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
   .button--primary:hover { transform: none; }
   .sticker:hover { transform: rotate(8deg); }
 }

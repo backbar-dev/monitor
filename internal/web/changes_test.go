@@ -30,7 +30,7 @@ func TestServiceReadings(t *testing.T) {
 	advance()
 	now = fixtureGen.Add(20 * time.Second)
 	body := section()
-	for _, want := range []string{"21:45:13 UTC", "21:45:43 UTC", "1 of 1 to 0 of 1", "4 to 5", "Sign-in gateway", `href="#apps" data-service="service-`} {
+	for _, want := range []string{"21:45:13 UTC", "21:45:43 UTC", "1 of 1 to 0 of 1", "4 to 5", "Sign-in gateway", `href="/services/#service-`} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("missing %s in %s", want, body)
 		}
