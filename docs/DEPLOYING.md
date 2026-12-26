@@ -96,8 +96,12 @@ server in detail (https://github.com/backbar-dev/machine/blob/main/docs/16-worki
 8. **Backups.** If the app holds anything worth keeping, set the names from
    `backup.env.example` with `set-app-secret.sh --backup <name> <KEY>`, which
    writes `secrets/backup/services/<name>.env.sops`. The deploy installs it
-   for restic. The backup copies the hourly snapshot in `/data/snapshot`,
-   never the live database.
+   for restic. Set `BACKUP_PATHS` to the root of the Monitor data volume.
+   Keep `SQLITE_SNAPSHOT=true` so Machine takes a consistent copy of the
+   database. Set `BACKUP_EXCLUDE` to the `snapshot` folder inside that volume.
+   After a test restore, compare the tables and rows in `/data/app.db`
+   with the ones you backed up. Monitor reads the collector's reports
+   separately from `/evidence`.
 9. **DNS and deploy.** Point `<subdomain>.<domain>` at the server, then
    commit signed and push. The server deploys the push by itself; the guide
    says how to tell the deploy has finished.
