@@ -146,9 +146,8 @@ func main() {
 	defer st.Close()
 	lc.Check("database", st.Ready)
 
-	// The hourly snapshot the backup reads. During a deploy two containers
-	// share the database, so the snapshot takes a lease and only one of
-	// them writes it.
+	// During a deploy two containers share the database. The lease
+	// lets only one write the hourly copy.
 	snapLease, err := st.Lease(ctx, "snapshot", lease.Options{Log: log})
 	if err != nil {
 		fatal(err)
@@ -189,7 +188,7 @@ func main() {
 	}
 }
 
-// snapshotLoop writes the hourly copy the backup reads.
+// snapshotLoop writes the app's hourly copy separately from Machine's backup.
 func snapshotLoop(ctx context.Context, log *slog.Logger, dbPath, dest string) {
 	sqlitex.SnapshotEvery(ctx, dbPath, dest, time.Hour, func(err error) {
 		log.Error("snapshot failed", "err", err)

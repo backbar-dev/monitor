@@ -22,8 +22,7 @@ type Config struct {
 	PublicURL string
 	// AuthURL is the gateway's address, for the sign-out link.
 	AuthURL string
-	// SQLitePath is the live database; SnapshotPath is the copy the
-	// backup reads.
+	// SQLitePath is the live database. SnapshotPath is the app's hourly copy.
 	SQLitePath   string
 	SnapshotPath string
 

@@ -45,8 +45,9 @@ of compliance.
 
 ## Backups
 
-The app writes an hourly `VACUUM INTO` snapshot, and the platform's restic
-backup copies the snapshot off the server and checks the repository weekly.
-A failed snapshot is logged at error level. The scaffold's
-`docs/09-recovery.md` describes the restore drill; run it before the app
-holds anything that matters.
+Machine uses SQLite to take a consistent copy of the database before
+restic backs up the data volume. The backup example excludes Monitor's
+separate hourly copy. Follow the restore drill in the scaffold's
+`docs/09-recovery.md`. Check that the database opens at `/data/app.db`
+with the expected tables and rows. The collector supplies the readings
+in `/evidence` through a separate read-only mount.
