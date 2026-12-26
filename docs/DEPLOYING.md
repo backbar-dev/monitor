@@ -99,6 +99,8 @@ server in detail (https://github.com/backbar-dev/machine/blob/main/docs/16-worki
    for restic. Set `BACKUP_PATHS` to the root of the Monitor data volume.
    Keep `SQLITE_SNAPSHOT=true` so Machine takes a consistent copy of the
    database. Set `BACKUP_EXCLUDE` to the `snapshot` folder inside that volume.
+   After changing these settings on an existing installation, run a
+   backup before relying on a restore.
    After a test restore, compare the tables and rows in `/data/app.db`
    with the ones you backed up. Monitor reads the collector's reports
    separately from `/evidence`.
