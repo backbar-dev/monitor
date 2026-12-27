@@ -1,6 +1,5 @@
-// Package store holds the app's data in SQLite. Keep one file per concern
-// (notes.go, and so on). Every query takes its values as parameters: never
-// build SQL from strings.
+// Package store holds the app's data in SQLite. Pass query values as
+// parameters. Never build SQL from strings.
 package store
 
 import (
@@ -36,8 +35,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 }
 
 // OpenWith opens the store as Open does, with the SQLite driver passed
-// through wrap first. The access-matrix test passes testkit's query counter,
-// so that a list which runs a query for each record fails the test.
+// through wrap first.
 func OpenWith(ctx context.Context, path string, wrap func(driver.Driver) driver.Driver) (*Store, error) {
 	db, err := sqlitex.OpenWith(path, wrap)
 	if err != nil {
@@ -75,13 +73,6 @@ func (s *Store) Close() error { return s.db.Close() }
 
 // Path is the live database's path, for the snapshot.
 func (s *Store) Path() string { return s.path }
-
-// Sentence is an error whose text is a complete sentence for the person,
-// shown exactly as written, full stop included, such as the empty-draft
-// error in docs/RECIPES.md.
-type Sentence string
-
-func (s Sentence) Error() string { return string(s) }
 
 // Ready reports whether the database answers and every migration this
 // release embeds has run, for the app's readiness check (/readyz).

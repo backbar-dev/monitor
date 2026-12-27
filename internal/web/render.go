@@ -13,8 +13,7 @@ import (
 	"github.com/backbar-dev/circuit/secure"
 )
 
-// pages holds one parsed template set per page. Files starting with "_" are
-// partials: parsed into every page, and renderable on their own for htmx.
+// Each page includes layout.html and the shared templates prefixed with an underscore.
 type pages struct {
 	byName map[string]*template.Template
 }
@@ -45,11 +44,6 @@ func parsePages(s *Server) (*pages, error) {
 		}
 		p.byName[base] = t
 	}
-	partialSet, err := template.New("partials").Funcs(funcs).ParseFS(embedded, partials...)
-	if err != nil {
-		return nil, err
-	}
-	p.byName["_partials"] = partialSet
 	return p, nil
 }
 
@@ -79,24 +73,6 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, page
 	}
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", s.newView(r, title, data)); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(status)
-	_, _ = buf.WriteTo(w)
-}
-
-// renderPartial writes one partial, for an htmx response. A refused form
-// answers 422: htmx (configured in layout.html) still shows the partial, with
-// its error, but reports the request as failed, so the form keeps its text.
-// The starter's notes are its only caller; an app that removes them keeps it
-// for its own htmx responses (docs/CONVENTIONS.md).
-//
-//lint:ignore U1000 kept for htmx responses after the starter's notes are removed
-func (s *Server) renderPartial(w http.ResponseWriter, r *http.Request, status int, name string, data any) {
-	var buf bytes.Buffer
-	if err := s.pages.byName["_partials"].ExecuteTemplate(&buf, name, s.newView(r, "", data)); err != nil {
 		s.fail(w, r, err)
 		return
 	}

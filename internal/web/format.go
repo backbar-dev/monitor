@@ -17,7 +17,7 @@ import (
 func funcs() template.FuncMap {
 	f := template.FuncMap{
 		"inventory": inventory, "serviceAnchor": serviceAnchor, "attention": attention,
-		"memoryLeader": memoryLeader, "checkSummary": checkSummary, "serviceState": serviceState, "instruments": instruments, "otherTrend": otherTrend, "changes": changes, "changeTime": changeTime,
+		"memoryLeader": memoryLeader, "serviceState": serviceState, "instruments": instruments, "otherTrend": otherTrend, "changes": changes, "changeTime": changeTime,
 		"firstOverdue": firstOverdue,
 		"metric":       metricText,
 		"share":        shareText,
@@ -34,7 +34,6 @@ func funcs() template.FuncMap {
 			return whenText(*s)
 		},
 		"ago":       agoText,
-		"agoSince":  agoSince,
 		"result":    resultLabel,
 		"resultsOf": func() []string { return resultOrder },
 		"count":     countOf,
@@ -56,20 +55,12 @@ func funcs() template.FuncMap {
 			}
 			return strconv.Itoa(*n)
 		},
-		"gapText":    gapText,
-		"hasPrefix":  strings.HasPrefix,
 		"targetText": targetText,
 		"fact": func(label, icon string, m evidence.Metric, of string) map[string]any {
 			return map[string]any{"Label": label, "Icon": icon, "M": m, "Of": of}
 		},
 		"deref2":   func(b *bool) bool { return b != nil && *b },
 		"countsOf": func(c evidence.Counts) map[string]any { return map[string]any{"C": c} },
-		"pctOf": func(n, d int) string {
-			if d == 0 {
-				return ""
-			}
-			return fmt.Sprintf("%.0f%%", float64(n)/float64(d)*100)
-		},
 	}
 	for k, v := range recordFuncs() {
 		f[k] = v
@@ -205,19 +196,6 @@ func agoText(sec *int64) string {
 		return fmt.Sprintf("%d hours ago", s/3600)
 	}
 	return fmt.Sprintf("%d days ago", s/86400)
-}
-
-// agoSince shows how long ago an RFC 3339 time was, from now.
-func agoSince(s string, now time.Time) string {
-	t, err := time.Parse(time.RFC3339, s)
-	if err != nil {
-		return ""
-	}
-	sec := int64(now.Sub(t).Seconds())
-	if sec < 0 {
-		sec = 0
-	}
-	return agoText(&sec)
 }
 
 func targetText(t string) string {
