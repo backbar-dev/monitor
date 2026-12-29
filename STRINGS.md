@@ -13,6 +13,8 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 - The detail pages link to Overview, Resources, Services, Activity, Checks and Method.
 - Running across … named services
 - … of … containers running across … named services
+- The Lynis hardening index is … out of ….
+- Open a hardening check to see each result and any published explanation.
 
 ## Engineering dashboard, approved 10 December 2026
 

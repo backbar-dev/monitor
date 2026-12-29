@@ -20,12 +20,19 @@
   <div><dt>Collected:</dt><dd>{{when $r.Collected}}</dd></div>
   <div><dt>Source:</dt><dd>SHA-256 <code>{{short $r.SourceSHA256 16}}</code></dd></div>
 </dl>
+{{if eq $r.Suite "lynis"}}{{with $r.Score}}{{with .Excluded}}<p class="hint">{{.}}</p>{{end}}{{end}}{{end}}
 <p class="hint">{{$r.Withheld}} The hash lets an operator match this run to the original kept on the server. It is not a certification, and it does not prove the results were not changed.</p>
 </details>
 <section aria-labelledby="results">
 <h2 id="results">Results</h2>
 {{template "counts" (countsOf $r.Counts)}}
-{{with $r.Score}}<p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>{{end}}
+{{with $r.Score}}
+  {{if eq $r.Suite "lynis"}}
+  <p>The Lynis hardening index is <strong>{{.Numerator}} out of {{.Denominator}}</strong>.</p>
+  {{else}}
+  <p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>
+  {{end}}
+{{end}}
 <form class="reading-tools" id="check-search" method="get" action="/assurance/{{$r.Suite}}/{{$r.RunID}}/"
       hx-get="/assurance/{{$r.Suite}}/{{$r.RunID}}/" hx-target="#check-results"
       hx-trigger="submit, input changed delay:250ms from:#check-query, change from:#check-result"
