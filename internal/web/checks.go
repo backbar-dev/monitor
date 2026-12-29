@@ -12,6 +12,7 @@ import (
 const checkPageSize = 25
 
 type checkSection struct {
+	Label string
 	Name  string
 	Count int
 }
@@ -19,18 +20,25 @@ type checkSection struct {
 // Index identifies an occurrence in this immutable, dated run. A rule ID alone
 // can name results for several containers. Sorting and filtering never change it.
 type checkRow struct {
-	Check *evidence.Result
-	Index int
-	Link  string
+	SectionLabel             string
+	Index                    int
+	Link                     string
+	Check                    *evidence.Result
+	Text                     *evidence.RuleText
+	Omission                 *evidence.OmittedRule
+	Title, Section, Severity string
 }
 
 type checkDetail struct {
-	Check                *evidence.Result
+	checkRow
 	Position, Total      int
 	Back, Previous, Next string
 }
 
 type checkList struct {
+	Catalogue *evidence.Catalogue
+	Omitted   bool
+
 	Run                              *evidence.Run
 	Query, Filter, Section           string
 	Sections                         []checkSection
@@ -41,42 +49,85 @@ type checkList struct {
 	MissingRule                      bool
 }
 
-func listChecks(run *evidence.Run, q url.Values) checkList {
-	chars := []rune(strings.TrimSpace(q.Get("q")))
-	d := checkList{Run: run, Query: string(chars[:min(len(chars), 120)])}
-	if resultFilters[q.Get("result")] {
-		d.Filter = q.Get("result")
+func firstText(value string, fallback *string) string {
+	if value == "" && fallback != nil {
+		return *fallback
 	}
+	return value
+}
 
-	// Keep the publisher's section order, even while an active filter has no hits.
-	sections := make(map[string]int)
-	for i := range run.Results {
-		name := run.Results[i].Section
-		if strings.TrimSpace(name) == "" {
-			continue
+func (r checkRow) matches(needle string) bool {
+	if needle == "" {
+		return true
+	}
+	searchable := []string{r.Title, r.SectionLabel, r.Severity}
+	if o := r.Omission; o != nil {
+		searchable = append(searchable, o.ID, o.Reason)
+	} else {
+		res := r.Check
+		searchable = append(searchable, res.ID, res.Detail, res.Service, firstText("", res.Expected))
+		if ex := res.Exception; ex != nil {
+			searchable = append(searchable, ex.Title, ex.Section, ex.Reason)
 		}
-		if n, ok := sections[name]; ok {
-			d.Sections[n].Count++
-		} else {
-			sections[name] = len(d.Sections)
-			d.Sections = append(d.Sections, checkSection{Name: name, Count: 1})
+		if ref := r.Text; ref != nil {
+			searchable = append(searchable, ref.Requires, ref.Why, firstText("", ref.MetByText))
 		}
 	}
-	if _, ok := sections[q.Get("section")]; ok {
-		d.Section = q.Get("section")
+	for _, label := range searchable {
+		if strings.Contains(strings.ToLower(label), needle) {
+			return true
+		}
 	}
+	return false
+}
+
+func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkList {
+	chars := []rune(strings.TrimSpace(q.Get("q")))
+	d := checkList{Run: run, Catalogue: cat, Query: string(chars[:min(len(chars), 120)]), Omitted: q.Get("view") == "omitted"}
+	// Omissions belong to the reference, never to a run's result totals.
+	if d.Omitted {
+		if cat == nil {
+			return d
+		}
+		for i := range cat.LeftOut {
+			o := &cat.LeftOut[i]
+			d.Rows = append(d.Rows, checkRow{Omission: o, Title: firstText("", o.Title), Section: firstText("", o.Section), Severity: firstText("", o.Severity)})
+		}
+	} else {
+		if resultFilters[q.Get("result")] {
+			d.Filter = q.Get("result")
+		}
+		for i := range run.Results {
+			res := &run.Results[i]
+			row := checkRow{Check: res, Index: i + 1, Title: res.Title, Section: res.Section, Severity: res.Severity}
+			if cat != nil {
+				if ref := cat.Checks[res.ID]; ref != nil {
+					row.Text = ref
+					row.Title = firstText(row.Title, ref.Title)
+					row.Section = firstText(row.Section, ref.Section)
+					row.Severity = firstText(row.Severity, ref.Severity)
+				}
+			}
+			d.Rows = append(d.Rows, row)
+		}
+	}
+	d.sectionOptions(q.Get("section"))
 	needle := strings.ToLower(d.Query)
-	for i := range run.Results {
-		res := &run.Results[i]
-		if (d.Section == "" || d.Section == res.Section) && (d.Filter == "" || d.Filter == res.Result) && matchesCheck(*res, needle) {
-			d.Rows = append(d.Rows, checkRow{Check: res, Index: i + 1})
+	filtered := d.Rows[:0]
+	for _, row := range d.Rows {
+		if (d.Section == "" || row.Section == d.Section || strings.HasPrefix(row.Section, d.Section+".")) &&
+			(d.Filter == "" || (row.Check != nil && row.Check.Result == d.Filter)) && row.matches(needle) {
+			filtered = append(filtered, row)
 		}
 	}
-	// Sort a view, never the evidence shared with other readers.
-	order := map[string]int{"fail": 0, "error": 1, "accepted_exception": 2, "not_checked": 3, "pass": 4, "not_applicable": 5}
-	sort.SliceStable(d.Rows, func(i, j int) bool { return order[d.Rows[i].Check.Result] < order[d.Rows[j].Check.Result] })
+	d.Rows = filtered
+	if !d.Omitted {
+		// Sort a view, never the evidence shared with other readers.
+		order := map[string]int{"fail": 0, "error": 1, "accepted_exception": 2, "not_checked": 3, "pass": 4, "not_applicable": 5}
+		sort.SliceStable(d.Rows, func(i, j int) bool { return order[d.Rows[i].Check.Result] < order[d.Rows[j].Check.Result] })
+	}
 	d.CheckTotal = len(d.Rows)
-	if raw := q.Get("rule"); raw != "" {
+	if raw := q.Get("rule"); !d.Omitted && raw != "" {
 		index, err := strconv.Atoi(raw)
 		if err == nil {
 			d.Rule = d.position(index)
@@ -94,7 +145,9 @@ func listChecks(run *evidence.Run, q url.Values) checkList {
 	d.CheckEnd = min(page*checkPageSize, d.CheckTotal)
 	d.Rows = d.Rows[d.CheckStart-1 : d.CheckEnd]
 	for i := range d.Rows {
-		d.Rows[i].Link = d.link(page, d.Rows[i].Index)
+		if d.Rows[i].Check != nil {
+			d.Rows[i].Link = d.link(page, d.Rows[i].Index)
+		}
 	}
 	if page > 1 {
 		d.CheckPrevious = d.link(page-1, 0)
@@ -105,8 +158,51 @@ func listChecks(run *evidence.Run, q url.Values) checkList {
 	return d
 }
 
+// The publisher can label both "5" and "5.1". Keep their order and
+// count each rule once in every section that contains it.
+func (d *checkList) sectionOptions(requested string) {
+	var names map[string]string
+	if d.Catalogue != nil {
+		names = d.Catalogue.Sections
+	}
+	seen := make(map[string]int)
+	add := func(name string) string {
+		if n, ok := seen[name]; ok {
+			d.Sections[n].Count++
+			return d.Sections[n].Label
+		}
+		label := name
+		if text := names[name]; text != "" && text != name {
+			label += " · " + text
+		}
+		seen[name] = len(d.Sections)
+		d.Sections = append(d.Sections, checkSection{Name: name, Label: label, Count: 1})
+		return label
+	}
+	for i, row := range d.Rows {
+		name := row.Section
+		if strings.TrimSpace(name) == "" {
+			continue
+		}
+		if len(name) <= 64 {
+			for j, c := range name {
+				if c == '.' && j > 0 {
+					add(name[:j])
+				}
+			}
+		}
+		d.Rows[i].SectionLabel = add(name)
+	}
+	if _, ok := seen[requested]; ok {
+		d.Section = requested
+	}
+}
+
 func (d *checkList) link(page, index int) string {
 	q := url.Values{}
+	if d.Omitted {
+		q.Set("view", "omitted")
+	}
 	if d.Query != "" {
 		q.Set("q", d.Query)
 	}
@@ -135,7 +231,7 @@ func (d *checkList) position(index int) *checkDetail {
 		if row.Index != index {
 			continue
 		}
-		selection := &checkDetail{Check: row.Check, Position: i + 1, Total: len(d.Rows),
+		selection := &checkDetail{checkRow: row, Position: i + 1, Total: len(d.Rows),
 			Back: d.link(i/checkPageSize+1, 0) + "#rule-" + strconv.Itoa(row.Index)}
 		if i > 0 {
 			selection.Previous = d.link((i-1)/checkPageSize+1, d.Rows[i-1].Index)

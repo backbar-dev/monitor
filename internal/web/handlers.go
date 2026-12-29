@@ -290,7 +290,12 @@ func (s *Server) runPage(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	d := pageData{state: st, checkList: listChecks(run, r.URL.Query())}
+	catalogue := st.Snap.Catalogues[suite]
+	if r.URL.Query().Get("download") == "json" {
+		writeAuditDownload(w, run, catalogue)
+		return
+	}
+	d := pageData{state: st, checkList: listChecks(run, catalogue, r.URL.Query())}
 	if partial {
 		w.Header().Set("Cache-Control", "no-cache")
 		s.renderPartial(w, r, http.StatusOK, "check-results", d)
@@ -301,6 +306,20 @@ func (s *Server) runPage(w http.ResponseWriter, r *http.Request) {
 		title = d.Rule.Check.ID + " · " + title
 	}
 	s.page(w, r, "run.html", title, d)
+}
+
+// The existing run API keeps its file ETag. This download additionally
+// includes the verified reference from the same snapshot, without filters.
+func writeAuditDownload(w http.ResponseWriter, run *evidence.Run, catalogue *evidence.Catalogue) {
+	h := w.Header()
+	h.Set("Content-Type", "application/json; charset=utf-8")
+	h.Set("Content-Disposition", `attachment; filename="`+run.RunID+`.json"`)
+	h.Set("Cache-Control", "private, no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	writeJSON(w, http.StatusOK, struct {
+		Run       *evidence.Run       `json:"run"`
+		Catalogue *evidence.Catalogue `json:"catalogue"`
+	}{run, catalogue})
 }
 
 func suiteTitle(sn *evidence.Snapshot, suite string) string {

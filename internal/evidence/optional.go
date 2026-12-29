@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -97,7 +98,7 @@ func isOptionalName(path string) bool {
 	case "system.json", "packages.json", "updates.json", "jobs.json", "vulnerabilities.json":
 		return true
 	default:
-		return false
+		return catalogueSuites[path] != ""
 	}
 }
 
@@ -109,8 +110,17 @@ func optionalLogName(path string) string {
 }
 
 func loadOptionalFile(dir string, entry optionalEntry, snap *Snapshot) error {
-	// loadOptional calls this only for the five exact names in
-	// isOptionalName, so no manifest-supplied path reaches the OS here.
+	// Only fixed optional names reach this point. The catalogue adds one
+	// directory to the path. Refuse a link there as well as at the file.
+	if !isOptionalName(entry.Path) {
+		return errors.New("unknown name")
+	}
+	if catalogueSuites[entry.Path] != "" {
+		info, err := os.Lstat(filepath.Join(dir, "catalogue"))
+		if err != nil || !info.IsDir() {
+			return errors.New("unavailable catalogue directory")
+		}
+	}
 	data, err := readRegular(filepath.Join(dir, entry.Path), entry.Size)
 	if err != nil {
 		return errors.New("unavailable")
@@ -150,6 +160,10 @@ func loadOptionalFile(dir string, entry optionalEntry, snap *Snapshot) error {
 			return errors.New("invalid data")
 		}
 		snap.Vulnerabilities = &value
+	default:
+		if err := snap.attachCatalogue(entry.Path, data); err != nil {
+			return err
+		}
 	}
 	snap.Hashes[entry.Path] = entry.SHA256
 	return nil

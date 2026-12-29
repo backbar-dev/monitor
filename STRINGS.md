@@ -6,6 +6,15 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 29 December 2026 · Reading an audit with its rule reference
+
+- Requirement · Why it matters · Expected value · Finding · How the rule is handled · How to address a failure
+- Tested on GitHub, not on this server. · Tested on this server.
+- Rules left out · Back to the run results · Service · Rule reference
+- The profile leaves these rules out of the audit. They have no result and do not count as exceptions.
+- Download full results and rules (JSON) · Download all results (JSON)
+- The rule reference is unavailable for this run.
+
 ## 29 December 2026 · Finding a rule in an audit
 
 - Audit reports · Browse audit reports · How to read this audit
