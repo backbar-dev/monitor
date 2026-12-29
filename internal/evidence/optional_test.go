@@ -195,3 +195,68 @@ func TestSourceLogsOptionalFailure(t *testing.T) {
 		t.Fatalf("optional failure was not logged: %q", output.String())
 	}
 }
+
+func TestCatalogueNeedsVerifiedMatchAndNotice(t *testing.T) {
+	const name = "catalogue/cis-host.json"
+	for _, mode := range []string{"valid", "wrong suite", "no notice", "different link", "directory link", "digest"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := copyFixture(t)
+			rewrite(t, dir, "assurance/index.json", func(b []byte) []byte {
+				var index Index
+				if err := json.Unmarshal(b, &index); err != nil {
+					t.Fatal(err)
+				}
+				for i, item := range index.Suites {
+					if item.Suite == "cis-host" {
+						index.Suites[i].Catalogue = name
+						if mode == "different link" {
+							index.Suites[i].Catalogue = "catalogue/ssh.json"
+						}
+					}
+				}
+				b, err := json.Marshal(index)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return b
+			}, true)
+			base := filepath.Join(snapDir(dir), "catalogue")
+			if mode == "directory link" {
+				target := t.TempDir()
+				if err := os.Symlink(target, base); err != nil {
+					t.Fatal(err)
+				}
+				base = target
+			}
+			if err := os.MkdirAll(base, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			c := Catalogue{Schema: Schema, Kind: "check catalogue", Suite: "cis-host", Source: CatalogueSource{Notice: "Fixture"}}
+			if mode == "wrong suite" {
+				c.Suite = "ssh"
+			}
+			if mode == "no notice" {
+				c.Source.Notice = ""
+			}
+			raw, err := json.Marshal(c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(base, "cis-host.json"), raw, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			entry := optionalTestFile(name, raw)
+			if mode == "digest" {
+				entry.SHA256 = strings.Repeat("0", 64)
+			}
+			addOptionalManifest(t, dir, entry)
+			snap, err := loadWithOptional(dir)
+			if err != nil || len(snap.Runs) == 0 {
+				t.Fatalf("lost verified results: %v", err)
+			}
+			if (snap.Catalogues["cis-host"] != nil) != (mode == "valid") {
+				t.Error("incorrect catalogue availability")
+			}
+		})
+	}
+}

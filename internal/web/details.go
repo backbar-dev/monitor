@@ -65,22 +65,6 @@ func publicLink(v any) string {
 	return text
 }
 
-func matchesCheck(res evidence.Result, needle string) bool {
-	if needle == "" {
-		return true
-	}
-	searchable := []string{res.ID, res.Title, res.Section, res.Severity, res.Detail}
-	if ex := res.Exception; ex != nil {
-		searchable = append(searchable, ex.Title, ex.Section, ex.Reason)
-	}
-	for _, label := range searchable {
-		if strings.Contains(strings.ToLower(label), needle) {
-			return true
-		}
-	}
-	return false
-}
-
 // A Compose service and the app that contains it need not have the same name.
 // Only link to an app that appears in this snapshot.
 func servicePath(sn *evidence.Snapshot, name string) string {

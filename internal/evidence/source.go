@@ -50,7 +50,10 @@ type Snapshot struct {
 	// Timeline and Traffic are nil when the collector published neither.
 	Timeline *Timeline
 	Traffic  *Traffic
-	// These five sections are nil when the collector did not publish a
+	// Catalogues holds verified descriptions keyed by suite. The recorded
+	// outcome still comes from the dated run, never the reference text.
+	Catalogues map[string]*Catalogue
+	// These sections are nil when the collector did not publish a
 	// verified optional file for them.
 	System          *System
 	Packages        *Packages

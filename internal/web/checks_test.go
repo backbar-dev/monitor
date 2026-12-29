@@ -1,9 +1,11 @@
 package web
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"net/url"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -25,7 +27,7 @@ func TestCheckNavigation(t *testing.T) {
 	run.Results[26].Result = "fail"
 	run.Results = append(run.Results, evidence.Result{ID: "repeat", Title: "Mount 27", Section: section, Result: "pass"})
 	q := url.Values{"q": {"mount"}, "section": {section}}
-	first := listChecks(run, q)
+	first := listChecks(run, nil, q)
 	if len(first.Sections) != 2 || first.Sections[1].Name != section || first.Sections[1].Count != 27 || first.CheckTotal != 26 || len(first.Rows) != 25 || first.Rows[0].Index != 27 || first.Rows[24].Index != 26 {
 		t.Fatalf("unexpected section, order or count: %+v", first)
 	}
@@ -35,7 +37,7 @@ func TestCheckNavigation(t *testing.T) {
 		if err != nil || u.Path != "/assurance/"+run.Suite+"/"+run.RunID+"/" || u.Query().Get("q") != "mount" || u.Query().Get("section") != section {
 			t.Fatalf("lost filter in %q", link)
 		}
-		return listChecks(run, u.Query())
+		return listChecks(run, nil, u.Query())
 	}
 	if row := follow(first.Rows[0].Link).Rule; row == nil || row.Previous != "" || row.Position != 1 {
 		t.Fatal("wrong first rule")
@@ -55,7 +57,7 @@ func TestCheckNavigation(t *testing.T) {
 		t.Fatal("wrong previous rule")
 	}
 	q.Set("rule", "1")
-	if out := listChecks(run, q); !out.MissingRule || out.Rule != nil {
+	if out := listChecks(run, nil, q); !out.MissingRule || out.Rule != nil {
 		t.Fatal("linked to a result outside the filter")
 	}
 }
@@ -93,5 +95,83 @@ func TestAuditWalk(t *testing.T) {
 	}
 	if strings.Contains(detail, "Next rule") || strings.Contains(detail, "Check disk usage") {
 		t.Fatal("left the exception filter")
+	}
+}
+
+func TestAuditCatalogue(t *testing.T) {
+	const suite = "container-policy"
+	const id = suite + "-2026-12-06T10-31-05Z-012345"
+	const path = "/assurance/" + suite + "/" + id + "/"
+	const ref = "catalogue/" + suite + ".json"
+	snap := rvNewSnap(t)
+	index := rvJSONOf(t, snap.files["assurance/index.json"])
+	for _, v := range index["suites"].([]any) {
+		item := v.(map[string]any)
+		if item["suite"] == suite {
+			item["catalogue"] = ref
+			item["next_due"] = "2026-12-13T10:31:05Z"
+		}
+	}
+	snap.put("assurance/index.json", index)
+	expected := "read-only"
+	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed", TestedOn: "this server",
+		Missing: []evidence.MissingField{{Field: "started", Reason: "Start was not captured."}},
+		Counts:  evidence.Counts{Pass: 1, Fail: 1},
+		Results: []evidence.Result{
+			{ID: "root", Service: "api", Result: "pass", Detail: "read-only", Expected: &expected},
+			{ID: "root", Service: "worker", Result: "fail", Detail: "writeable", Expected: &expected},
+		}}
+	dir := snap.put(strings.Trim(path, "/")+".json", run).write()
+	cat := map[string]any{
+		"schema": evidence.Schema, "kind": "check catalogue", "suite": suite, "version": "2",
+		"source":   map[string]any{"name": "Fixture", "licence": "Example licence", "notice": "Fixture notice <only>", "url": "https://example.org/reference"},
+		"sections": map[string]any{"5": "Containers", "5.1": "Storage"},
+		"checks":   map[string]any{"root": map[string]any{"section": "5.1", "title": "Root file system", "requires": "Use a read-only root.", "why": "Avoid unexpected writes.", "met_by": "machine", "met_by_text": "The profile sets this.", "fix": "Check the image settings.", "other": "unpublished"}},
+		"left_out": []any{map[string]any{"id": "hardware", "title": "Test switch", "section": "6", "reason": "There is no switch."}},
+	}
+	writeOptionalDocuments(t, filepath.Join(dir, "snapshots", reviewerSnapID), map[string]any{ref: cat})
+	h := newServer(t, Site{}, opts{dir: dir})
+	body := rvBody(t, h, path+"?section=5&result=fail")
+	for _, want := range []string{"5 · Containers (2)", "5.1 · Storage (2)", "Root file system", "worker", "Rules left out (1)", "Fixture notice &lt;only&gt;", "?download=json"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("list missing %q", want)
+		}
+	}
+	if !strings.Contains(rvBody(t, h, "/assurance/"), "Next check due") {
+		t.Error("missing due time")
+	}
+	detail := rvTextOf(rvMainOf(rvBody(t, h, path+"?rule=2&q=unexpected")))
+	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Expected value read-only", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "The profile sets this.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
+		if !strings.Contains(detail, want) {
+			t.Errorf("detail missing %q", want)
+		}
+	}
+	omitted := rvMainOf(rvBody(t, h, path+"?view=omitted&result=fail&q=switch"))
+	if !strings.Contains(omitted, "There is no switch.") || strings.Contains(omitted, "Root file system") || strings.Contains(omitted, `id="check-result"`) {
+		t.Error("mixed omissions with measured results")
+	}
+	answer := get(h, path+"?download=json&result=fail&section=5")
+	var download struct {
+		Run       evidence.Run        `json:"run"`
+		Reference *evidence.Catalogue `json:"catalogue"`
+	}
+	if err := json.Unmarshal(answer.Body.Bytes(), &download); err != nil {
+		t.Fatal(err)
+	}
+	if answer.Code != 200 || !strings.HasPrefix(answer.Header().Get("Content-Disposition"), "attachment;") || answer.Header().Get("ETag") != "" || strings.Contains(answer.Body.String(), "unpublished") || len(download.Run.Results) != 2 || download.Run.Results[0].Service != "api" || download.Run.Results[1].Service != "worker" || download.Reference == nil || len(download.Reference.LeftOut) != 1 || download.Reference.Source.Notice != "Fixture notice <only>" {
+		t.Error("download must contain the unfiltered results, omissions and notice, using only supported fields")
+	}
+}
+
+func TestGatewayRunLocation(t *testing.T) {
+	const id = "gateway-2026-12-06T10-31-05Z-012345"
+	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: "gateway", RunID: id, Outcome: "completed", TestedOn: "GitHub", URL: "https://example.org/run", Results: []evidence.Result{{ID: "g1", Result: "pass", URL: "https://example.org/step"}}}
+	path := "assurance/gateway/" + id
+	h := rvNewSnap(t).put(path+".json", run).server()
+	for _, q := range []string{"", "?rule=1"} {
+		body := rvBody(t, h, "/"+path+"/"+q)
+		if !strings.Contains(body, "Tested on GitHub, not on this server.") || !strings.Contains(body, run.URL) || (q != "" && !strings.Contains(body, run.Results[0].URL)) {
+			t.Error("missing test location or source link")
+		}
 	}
 }

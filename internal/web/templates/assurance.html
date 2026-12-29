@@ -34,6 +34,7 @@
   </div>
   {{if .About}}<p>{{.About}}</p>{{end}}
   {{if .LastSuccess}}
+  {{if eq .Suite "gateway"}}<p><strong>Tested on GitHub, not on this server.</strong></p>{{end}}
   <dl class="provenance bb-provenance">
     <div><dt>Checked:</dt><dd>{{targetText .TargetClass}}</dd></div>
     <div><dt>Last completed:</dt><dd>{{whenp .LastSuccess.Completed}} ({{ago .AgeSeconds}})</dd></div>
@@ -51,6 +52,7 @@
   {{else if .Reason}}<p>{{.Reason}}</p>
   {{else}}<p>This check has not run against this server yet. When it does, its results will appear here with the date it ran.</p>{{end}}
   {{end}}
+  {{with .NextDue}}<p class="reading-note">Next check due <time datetime="{{.}}">{{whenp .}}</time>.</p>{{end}}
   {{with .Repeat}}{{template "reading-repeat" .}}{{end}}
   {{$suiteName := .Suite}}
   {{with .Change}}

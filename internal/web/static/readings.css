@@ -266,7 +266,14 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
 }
 .rule-reader h1 { line-height: 1.2; }
 .rule-reader h2 { margin-block: 1.5rem .5rem; }
-.rule-text { white-space: pre-wrap; }
+.rule-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rule-source {
+  max-width: 78ch;
+  border-top: 1px solid var(--brand-rule);
+  overflow-wrap: anywhere;
+}
+.rule-source .reading-note { line-height: 1.5; }
+.rule-reader .reading-row > span { overflow-wrap: anywhere; }
 @media (max-width: 45rem) {
   .monitor-detail .rule-nav { grid-template-columns: 1fr 1fr; }
   .rule-nav span { justify-self: end; }

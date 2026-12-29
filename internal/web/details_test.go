@@ -100,12 +100,6 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 
 func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 	t.Helper()
-	check := func(err error) {
-		t.Helper()
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
 	header := func(kind string) evidence.DetailHeader {
 		return evidence.DetailHeader{
 			Schema: evidence.Schema, Kind: kind, Status: evidence.Measured,
@@ -145,10 +139,22 @@ func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 		},
 	}
 
+	writeOptionalDocuments(t, dir, documents)
+}
+
+func writeOptionalDocuments(t *testing.T, dir string, documents map[string]any) {
+	t.Helper()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	var optional []evidence.ManifestFile
 	for path, document := range documents {
 		raw, err := json.Marshal(document)
 		check(err)
+		check(os.MkdirAll(filepath.Dir(filepath.Join(dir, path)), 0o755))
 		check(os.WriteFile(filepath.Join(dir, path), raw, 0o644))
 		optional = append(optional, evidence.ManifestFile{
 			Path: path, SHA256: fmt.Sprintf("%x", sha256.Sum256(raw)), Size: int64(len(raw)),
