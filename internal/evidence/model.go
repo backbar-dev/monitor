@@ -65,6 +65,12 @@ type Collector struct {
 	Cost    *CollectorCost `json:"cost"`
 }
 
+// UnconfirmedDeployments identifies a collector that could attribute
+// successful probes of the restored release to the attempted release.
+func (c Collector) UnconfirmedDeployments() bool {
+	return c.Version == "0.4.1" || c.Version == "v0.4.1"
+}
+
 // Disk is one filesystem, by label.
 type Disk struct {
 	Label           string `json:"label"`
@@ -145,6 +151,17 @@ type History struct {
 	Windows     []Window `json:"windows"`
 }
 
+// Applicability is the inventory's statement of scope. Missing readings
+// alone never establish whether a check applies.
+type Applicability struct {
+	Applies *bool   `json:"applies"`
+	Note    *string `json:"note"`
+}
+
+func (a *Applicability) Excluded() bool {
+	return a != nil && a.Applies != nil && !*a.Applies
+}
+
 // App is one allowlisted app.
 type App struct {
 	Containers        []ServiceContainer  `json:"containers,omitempty"`
@@ -155,7 +172,8 @@ type App struct {
 	HealthAt          *string             `json:"health_at,omitempty"`
 	IdentityReason    *string             `json:"identity_reason,omitempty"`
 	Purpose           *string             `json:"purpose,omitempty"`
-	BackupNote        *string             `json:"backup_note,omitempty"`
+	BackupScope       *Applicability      `json:"backup,omitempty"`
+	IdentityScope     *Applicability      `json:"identity,omitempty"`
 	Name              string              `json:"name"`
 	Title             string              `json:"title"`
 	Status            string              `json:"status"`

@@ -39,7 +39,7 @@
       <div><dt>Memory</dt><dd>{{metric .MemoryMiB}}</dd></div>
       <div><dt>Restarts</dt><dd>{{metric .Restarts}}</dd></div>
       <div><dt>Stopped for lack of memory</dt><dd>{{metric .OOMKills}}</dd></div>
-      <div><dt>Signed identity check</dt><dd>{{with .IdentityCheck}}{{if eq .Mode "enforce"}}Enforced{{else if eq .Mode "warn"}}Warns only{{else if eq .Mode "off"}}Off{{else}}Unavailable{{end}}{{else}}Unavailable{{with .IdentityReason}} <span class="reading-note">{{.}}</span>{{end}}{{end}}</dd></div>
+      <div><dt>Signed identity check</dt><dd>{{with .IdentityCheck}}{{if eq .Mode "enforce"}}Enforced{{else if eq .Mode "warn"}}Warns only{{else if eq .Mode "off"}}Off{{else}}Unavailable{{end}}{{else}}{{template "missing-identity" .}}{{end}}</dd></div>
     </dl>
     {{if gt (len .Containers) 1}}
     <details class="reading-more"><summary>Additional container services</summary>

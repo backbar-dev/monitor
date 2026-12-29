@@ -6,6 +6,14 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 29 December 2026 · Deployment outcomes and service scope
+
+- Recorded at · Deployment failed after the release went live · Full deployment history
+- Collector 0.4.1 can report successful checks after a rollback. The sites may have answered on the previous release.
+- Sites answered. The release is unconfirmed. · Release unconfirmed
+- Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.
+- Not applicable appears for a missing service check only when the inventory explicitly excludes it.
+
 ## 29 December 2026 · Reading an audit with its rule reference
 
 - Requirement · Why it matters · Expected value · Finding · How the rule is handled · How to address a failure
@@ -221,12 +229,11 @@ engineering displays and accepted the resulting visual design and wording.
 `…` marks a value filled in when the page is drawn.
 
 - Deployments
-- This page lists each time a new release went live on the server, with the outcome its deploy recorded.
-- Went live
+- Each row shows a deployment attempt, its outcome and how many sites answered.
+- Recorded at
 - Outcome
 - Sites answering
 - Release
-- Interruption
 - Live, and every site answered
 - Rolled back to the previous release
 - Live, but a site did not answer
@@ -234,7 +241,7 @@ engineering displays and accepted the resulting visual design and wording.
 - Containers recreated
 - No outcome recorded
 - Withheld
-- Interruption is shown only where a load probe measured it during the deploy. No deploy is described as uninterrupted without that measurement. This server does not publish its release identifiers.
+- This server does not publish its release identifiers.
 - No deployment is recorded yet.
 - This server does not yet record its deployments for Monitor.
 - The collector could not read the deployment record on its last run.
@@ -600,7 +607,7 @@ These pages read the evidence records, the operational timeline and the traffic 
 - Information an app holds: No personal information; Personal information; Health information.
 - Yes; No; Not recorded; Not measured; No limit set.
 - The eight categories and what each covers: Host hardening (The CIS baseline and its documented exceptions.); Container isolation (Containment test results.); Authentication (The sign-in service's stateful and exhaustive policy tests.); Application authorisation (Record ownership and role regression tests.); Supply chain (Image digests, signatures and dependency scans.); Cryptographic readiness (The algorithm inventory and active negotiation checks.); Secrets management (Encryption, scanning and rotation tests.); Recovery (Backup verification and destructive rebuilds.).
-- Timeline events: Release deployed; Backup; Backup check; Restore drill; Host maintenance; Security updates; Vulnerability scan; CIS host scan; Conformance check; App updated; A person acted on the server.
+- Timeline events: Deployment; Backup; Backup check; Restore drill; Host maintenance; Security updates; Vulnerability scan; CIS host scan; Conformance check; App updated; A person acted on the server.
 - Timeline outcomes: Succeeded; Failed; Rolled back to the previous release; Held for a person; Recorded.
 - What a person did (from the interventions ledger): A person confirmed an upgrade step and let the host update go ahead. A person retried a host update that had failed. A person held back the automatic host updates. A person deployed a release by hand. A person rolled back a release by hand. A person ran the host configuration by hand. A person released the host configuration lock by force. The server was reset from outside after it stopped responding.
 - How a cost was taken: The month's invoice; Metered billing for the month; A yearly charge, divided by twelve; Free, open-source software.
