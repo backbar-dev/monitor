@@ -226,7 +226,7 @@ func hostUpdate(run evidence.HostUpdateRun, query string) *hostUpdateView {
 	needle := strings.ToLower(query)
 	v := &hostUpdateView{
 		Run: run, SourceText: updateSource(run.By), OutcomeText: hostOutcome(run.Outcome),
-		RestartText: restartText(run.Restart.State), Changes: make([]hostPackageChangeView, 0, len(run.Changes)),
+		RestartText: restartText(stringValue(run.Restart.State)), Changes: make([]hostPackageChangeView, 0, len(run.Changes)),
 		SearchQuery: query, ChangesFiltered: query != "",
 	}
 	for _, change := range run.Changes {
