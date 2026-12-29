@@ -14,8 +14,9 @@ type CheckChanges struct {
 // when that side of the comparison does not apply, as for an added or removed
 // rule.
 type CheckChangeRow struct {
-	ID    string  `json:"id"`
-	Title string  `json:"title"`
-	Was   *string `json:"was"`
-	Now   *string `json:"now"`
+	Service string  `json:"service,omitempty"`
+	ID      string  `json:"id"`
+	Title   string  `json:"title"`
+	Was     *string `json:"was"`
+	Now     *string `json:"now"`
 }
