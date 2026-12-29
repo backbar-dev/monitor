@@ -18,8 +18,10 @@ A feature usually touches four places, in this order.
 
 ## Forms
 
-A form must work without JavaScript. Give it `method` and `action`, and
-validate input on the server.
+Keep forms usable without JavaScript. Give each form a `method` and an
+`action` and validate input on the server. For a filtered list, follow
+`packages.go`. Return the full page on a normal visit or history restore.
+Use `s.renderPartial` for the requested htmx results only.
 
 ## Times and text
 

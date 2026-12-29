@@ -55,6 +55,7 @@ func funcs() template.FuncMap {
 			}
 			return strconv.Itoa(*n)
 		},
+		"hasPrefix":  strings.HasPrefix,
 		"targetText": targetText,
 		"fact": func(label, icon string, m evidence.Metric, of string) map[string]any {
 			return map[string]any{"Label": label, "Icon": icon, "M": m, "Of": of}
