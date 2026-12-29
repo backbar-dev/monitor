@@ -6,6 +6,14 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 30 December 2026 · Earlier audits and the current profile
+
+- Rules outside the current profile · Outside the current profile
+- The latest profile leaves these rules out of the scan. Earlier reports may include them.
+- Read the entry in this run · How the current profile handles this rule
+- Download run and current rules (JSON) · Current rule reference
+- Settings and guidance may have changed since this run.
+
 ## 29 December 2026 · Links from the dashboard
 
 - Open this report · All audit reports · Hardening reports

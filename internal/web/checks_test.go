@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"net/http"
 	"net/url"
 	"path/filepath"
 	"regexp"
@@ -98,21 +99,51 @@ func TestAuditWalk(t *testing.T) {
 	}
 }
 
-func TestAuditCatalogue(t *testing.T) {
-	const suite = "container-policy"
-	const id = suite + "-2026-12-06T10-31-05Z-012345"
-	const path = "/assurance/" + suite + "/" + id + "/"
-	const ref = "catalogue/" + suite + ".json"
+func auditWithCatalogue(t *testing.T, run evidence.Run, cat any) http.Handler {
+	t.Helper()
+	ref := "catalogue/" + run.Suite + ".json"
 	snap := rvNewSnap(t)
 	index := rvJSONOf(t, snap.files["assurance/index.json"])
 	for _, v := range index["suites"].([]any) {
 		item := v.(map[string]any)
-		if item["suite"] == suite {
+		if item["suite"] == run.Suite {
 			item["catalogue"] = ref
 			item["next_due"] = "2026-12-13T10:31:05Z"
 		}
 	}
 	snap.put("assurance/index.json", index)
+	dir := snap.put("assurance/"+run.Suite+"/"+run.RunID+".json", run).write()
+	writeOptionalDocuments(t, filepath.Join(dir, "snapshots", reviewerSnapID), map[string]any{ref: cat})
+	return newServer(t, Site{}, opts{dir: dir})
+}
+
+func TestEarlierCISExceptionOutsideCurrentProfile(t *testing.T) {
+	const suite = "cis-host"
+	const id = suite + "-2026-12-06T10-31-05Z-012345"
+	const path = "/assurance/" + suite + "/" + id + "/"
+	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed",
+		Counts:  evidence.Counts{AcceptedException: 1},
+		Results: []evidence.Result{{ID: "media", Title: "Media access", Result: "accepted_exception", Exception: &evidence.Exception{Reason: "Earlier exception."}}}}
+	cat := evidence.Catalogue{Schema: evidence.Schema, Kind: "check catalogue", Suite: suite, Version: "2",
+		Source:  evidence.CatalogueSource{Name: "Fixture", Notice: "Fixture notice"},
+		LeftOut: []evidence.OmittedRule{{ID: "media", Reason: "No removable media."}, {ID: "serial", Reason: "No serial ports."}}}
+	h := auditWithCatalogue(t, run, cat)
+	omissions := rvMainOf(rvBody(t, h, path+"?view=omitted"))
+	if strings.Count(omissions, `href="`+path+`?rule=1"`) != 1 || strings.Contains(omissions, "Earlier exception.") || strings.Contains(omissions, "They have no result") {
+		t.Error("the current reference should link to the dated entry without treating it as a current result")
+	}
+	detail := rvTextOf(rvMainOf(rvBody(t, h, path+"?rule=1&result=accepted_exception")))
+	for _, want := range []string{"Older CIS reports", "Rule 1 of 1", "Media access", "Earlier exception.", "Outside the current profile", "No removable media."} {
+		if !strings.Contains(detail, want) {
+			t.Errorf("earlier entry missing %q", want)
+		}
+	}
+}
+
+func TestAuditCatalogue(t *testing.T) {
+	const suite = "container-policy"
+	const id = suite + "-2026-12-06T10-31-05Z-012345"
+	const path = "/assurance/" + suite + "/" + id + "/"
 	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed", TestedOn: "this server",
 		Missing: []evidence.MissingField{{Field: "started", Reason: "Start was not captured."}},
 		Counts:  evidence.Counts{Pass: 1, Fail: 1},
@@ -120,7 +151,6 @@ func TestAuditCatalogue(t *testing.T) {
 			{ID: "root", Service: "api", Result: "pass", Detail: "read-only"},
 			{ID: "root", Service: "worker", Result: "fail", Detail: "writeable"},
 		}}
-	dir := snap.put(strings.Trim(path, "/")+".json", run).write()
 	cat := map[string]any{
 		"schema": evidence.Schema, "kind": "check catalogue", "suite": suite, "version": "2",
 		"source":   map[string]any{"name": "Fixture", "licence": "Example licence", "notice": "Fixture notice <only>", "url": "https://example.org/reference"},
@@ -128,10 +158,9 @@ func TestAuditCatalogue(t *testing.T) {
 		"checks":   map[string]any{"root": map[string]any{"section": "5.1", "title": "Root file system", "requires": "Use a read-only root.", "why": "Avoid unexpected writes.", "met_by": "switched off", "met_by_text": "The profile leaves this off.", "fix": "Check the image settings.", "other": "unpublished"}},
 		"left_out": []any{map[string]any{"id": "hardware", "title": "Test switch", "section": "6", "reason": "There is no switch."}},
 	}
-	writeOptionalDocuments(t, filepath.Join(dir, "snapshots", reviewerSnapID), map[string]any{ref: cat})
-	h := newServer(t, Site{}, opts{dir: dir})
+	h := auditWithCatalogue(t, run, cat)
 	body := rvBody(t, h, path+"?section=5&result=fail")
-	for _, want := range []string{"5 · Containers (2)", "5.1 · Storage (2)", "Root file system", "worker", "Rules left out (1)", "Fixture notice &lt;only&gt;", "?download=json"} {
+	for _, want := range []string{"5 · Containers (2)", "5.1 · Storage (2)", "Root file system", "worker", "Rules outside the current profile (1)", "Fixture notice &lt;only&gt;", "?download=json"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("list missing %q", want)
 		}
@@ -140,7 +169,7 @@ func TestAuditCatalogue(t *testing.T) {
 		t.Error("missing due time")
 	}
 	detail := rvTextOf(rvMainOf(rvBody(t, h, path+"?rule=2&q=unexpected")))
-	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "This setting is switched off on this server.", "The profile leaves this off.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
+	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "How the current profile handles this rule", "This setting is switched off on this server.", "The profile leaves this off.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
 		if !strings.Contains(detail, want) {
 			t.Errorf("detail missing %q", want)
 		}

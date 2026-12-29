@@ -6,7 +6,7 @@
 {{if .Rows}}
 <ol class="reading-list check-results-list" start="{{.CheckStart}}">
   {{range .Rows}}{{$row := .}}
-  {{with .Omission}}
+  {{if not .Check}}{{with .Omission}}
   <li class="card bb-panel check-result">
     <div class="reading-row">
       <h3>{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}</h3>
@@ -14,15 +14,16 @@
     </div>
     <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{with $row.SectionLabel}} · {{.}}{{end}}{{with $row.Severity}} · {{.}}{{end}}</p>
     {{with .Reason}}<p class="rule-text">{{.}}</p>{{end}}
+    {{with $row.Link}}<p><a href="{{.}}">Read the entry in this run</a></p>{{end}}
   </li>
-  {{end}}
+  {{end}}{{end}}
   {{with .Check}}
   <li class="card bb-panel check-result check-result--{{.Result}}">
     <div class="reading-row">
       <h3><a id="rule-{{$row.Index}}" href="{{$row.Link}}">{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}{{with .Service}} · {{.}}{{end}}</a></h3>
       <span class="result result--{{.Result}}">{{result .Result}}</span>
     </div>
-    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
+    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}{{if $row.Omission}} · Outside the current profile{{end}}</p>
     {{if or $row.SectionLabel $row.Severity}}
     <dl class="reading-grid">
       {{with $row.SectionLabel}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
@@ -79,9 +80,13 @@
   {{with .Detail}}<h2>Finding</h2><p class="rule-text">{{.}}</p>{{end}}
   {{with publicLink .URL}}<p><a href="{{.}}">Open the check on GitHub</a></p>{{end}}
   {{template "rule-exception" .}}
+  {{with $row.Omission}}
+    <h2>Outside the current profile</h2>
+    {{with .Reason}}<p class="rule-text">{{.}}</p>{{end}}
+  {{end}}
   {{with $row.Text}}
     {{if or .MetBy .MetByText}}
-    <h2>How the rule is handled</h2>
+    <h2>How the current profile handles this rule</h2>
     {{if eq .MetBy "machine"}}<p>Machine sets this in its configuration.</p>
     {{else if eq .MetBy "switched off"}}<p>This setting is switched off on this server.</p>
     {{else if eq .MetBy "ubuntu"}}<p>Ubuntu provides this by default.</p>

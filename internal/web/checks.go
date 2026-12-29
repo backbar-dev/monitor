@@ -25,7 +25,7 @@ type checkRow struct {
 	Link                     string
 	Check                    *evidence.Result
 	Text                     *evidence.RuleText
-	Omission                 *evidence.OmittedRule
+	Omission                 *evidence.OmittedRule // Current profile, even if Check has a dated entry.
 	Title, Section, Severity string
 }
 
@@ -36,9 +36,10 @@ type checkDetail struct {
 }
 
 type checkList struct {
-	Catalogue      *evidence.Catalogue
-	Omitted        bool
-	MissingService bool
+	Catalogue           *evidence.Catalogue
+	Omitted             bool
+	MissingService      bool
+	ExceptionLeftOutNow bool
 
 	Run                              *evidence.Run
 	Query, Filter, Section, Service  string
@@ -65,8 +66,8 @@ func (r checkRow) matches(needle string) bool {
 	searchable := []string{r.Title, r.SectionLabel, r.Severity}
 	if o := r.Omission; o != nil {
 		searchable = append(searchable, o.ID, o.Reason)
-	} else {
-		res := r.Check
+	}
+	if res := r.Check; res != nil {
 		searchable = append(searchable, res.ID, res.Detail, res.Service)
 		if ex := res.Exception; ex != nil {
 			searchable = append(searchable, ex.Title, ex.Section, ex.Reason)
@@ -91,9 +92,19 @@ func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkL
 		if cat == nil {
 			return d
 		}
+		// A dated run can predate this profile. Only link an unambiguous entry.
+		var positions map[checkKey]int
+		if run.Suite != "container-policy" && len(cat.LeftOut) > 0 {
+			positions = rulePositions(run)
+		}
+		results := checkList{Run: run}
 		for i := range cat.LeftOut {
 			o := &cat.LeftOut[i]
-			d.Rows = append(d.Rows, checkRow{Omission: o, Title: firstText("", o.Title), Section: firstText("", o.Section), Severity: firstText("", o.Severity)})
+			row := checkRow{Omission: o, Title: firstText("", o.Title), Section: firstText("", o.Section), Severity: firstText("", o.Severity)}
+			if n := positions[checkKey{id: o.ID}]; n > 0 {
+				row.Link = results.link(1, n)
+			}
+			d.Rows = append(d.Rows, row)
 		}
 	} else {
 		if resultFilters[q.Get("result")] {
@@ -105,10 +116,26 @@ func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkL
 				return d
 			}
 		}
+		// Every run in the snapshot shares the latest reference. Keep the
+		// run's original result even when today's profile omits that rule.
+		var omitted map[string]*evidence.OmittedRule
+		if cat != nil && len(cat.LeftOut) > 0 {
+			omitted = make(map[string]*evidence.OmittedRule, len(cat.LeftOut))
+			for i := range cat.LeftOut {
+				o := &cat.LeftOut[i]
+				omitted[o.ID] = o
+			}
+		}
 		for i := range run.Results {
 			res := &run.Results[i]
 			row := checkRow{Check: res, Index: i + 1, Title: res.Title, Section: res.Section, Severity: res.Severity}
-			if cat != nil {
+			if o := omitted[res.ID]; o != nil {
+				row.Omission = o
+				row.Title = firstText(row.Title, o.Title)
+				if res.Result == "accepted_exception" {
+					d.ExceptionLeftOutNow = true
+				}
+			} else if cat != nil {
 				if ref := cat.Checks[res.ID]; ref != nil {
 					row.Text = ref
 					row.Title = firstText(row.Title, ref.Title)

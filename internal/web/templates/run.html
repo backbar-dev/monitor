@@ -13,7 +13,7 @@
 {{with publicLink $r.URL}}<p><a href="{{.}}">Open the original run</a></p>{{end}}
 {{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
 {{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
-{{if and (eq $r.Suite "cis-host") (not .Catalogue) (gt $r.Counts.AcceptedException 0)}}<p class="reading-note">Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.</p>{{end}}
+{{if and (eq $r.Suite "cis-host") (or (not .Catalogue) .ExceptionLeftOutNow) (gt $r.Counts.AcceptedException 0)}}<p class="reading-note">Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.</p>{{end}}
 {{with .Rule}}{{template "rule-view" .}}{{end}}
 <details class="reading-more">
 <summary>Where the results come from</summary>
@@ -36,8 +36,8 @@
 {{if not .Rule}}
 <section aria-labelledby="results">
 {{if .Omitted}}
-<h2 id="results">Rules left out</h2>
-<p>The profile leaves these rules out of the audit. They have no result and do not count as exceptions.</p>
+<h2 id="results">Rules outside the current profile</h2>
+{{if .Catalogue}}<p>The latest profile leaves these rules out of the scan. Earlier reports may include them.</p>{{end}}
 <p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/">Back to the run results</a></p>
 {{if not .Catalogue}}<p class="message">The rule reference is unavailable for this run.</p>{{end}}
 {{else}}
@@ -51,7 +51,7 @@
   {{end}}
 {{end}}
 {{with .Catalogue}}{{with .LeftOut}}
-<p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?view=omitted">Rules left out ({{len .}})</a></p>
+<p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?view=omitted">Rules outside the current profile ({{len .}})</a></p>
 {{end}}{{end}}
 {{end}}
 <form class="reading-tools" id="check-search" method="get" action="/assurance/{{$r.Suite}}/{{$r.RunID}}/"
@@ -88,10 +88,11 @@
 <div id="check-results">{{template "check-results" $}}</div>
 </section>
 {{end}}
-<p><a class="button bb-button" href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?download=json" download>Download {{if .Catalogue}}full results and rules{{else}}all results{{end}} (JSON)</a></p>
+<p><a class="button bb-button" href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?download=json" download>Download {{if .Catalogue}}run and current rules{{else}}all results{{end}} (JSON)</a></p>
 {{with .Catalogue}}
 <section class="rule-source" aria-labelledby="rule-source">
-  <h2 id="rule-source">Rule reference{{with .Version}} · {{.}}{{end}}</h2>
+  <h2 id="rule-source">Current rule reference{{with .Version}} · {{.}}{{end}}</h2>
+  <p>Settings and guidance may have changed since this run.</p>
   <p>{{.Source.Name}}{{with .Source.Version}} · {{.}}{{end}}{{with .Source.Licence}} · {{.}}{{end}}
   {{with publicLink .Source.URL}} · <a href="{{.}}">Source</a>{{end}}</p>
   <p class="reading-note rule-text">{{.Source.Notice}}</p>
