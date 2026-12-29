@@ -47,6 +47,11 @@
 
 <section aria-labelledby="container-hardening">
   <h2 id="container-hardening">Container hardening</h2>
+  {{with .AuditLinks}}
+  <ul class="links">
+    {{range .}}<li><a href="{{.Path}}">Checks for {{.Service}}</a>{{with .Completed}} · <time datetime="{{.}}">{{whenp .}}</time>{{end}}</li>{{end}}
+  </ul>
+  {{end}}
   {{with $a.Hardening}}
   <dl class="facts bb-metrics">
     <div class="fact bb-stat{{if not .User}} fact--missing bb-stat--missing{{end}}"><dt>Container user</dt><dd><span class="fact-value bb-value">{{known .User}}</span></dd></div>

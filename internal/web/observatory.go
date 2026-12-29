@@ -99,18 +99,10 @@ func timelineItems(st state, app string) []timelineItem {
 			if app != "" && (e.App == nil || *e.App != app) {
 				continue
 			}
-			// Collector 0.6.1 knows that the release directory changed.
-			// The new containers may never have started. Keep the original
-			// evidence intact, including any other reason for a failed check.
-			if e.Kind == "deploy" && e.Outcome == "failed" && e.Reason != nil && *e.Reason == "The new release went live, but a step of the deploy failed." {
-				view := *e
-				reason := "The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it."
-				view.Reason = &reason
-				e = &view
-			}
+			e = deploymentView(e)
 			out = append(out, timelineItem{At: e.At, Event: e,
 				Unconfirmed: e.Kind == "deploy" && e.Outcome == "succeeded" && st.Snap.Summary.Collector.UnconfirmedDeployments(),
-				Failure:     e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == "held"})
+				Failure:     e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == rollbackChecksFailed || e.Outcome == "held"})
 		}
 	}
 	if app == "" {
@@ -325,12 +317,38 @@ func eventTitle(e evidence.Event) string {
 	return "Event"
 }
 
+const rollbackChecksFailed = "rolled back, probes failed"
+
+// The timeline flattens both rollback outcomes into "rolled back". Only
+// the collector's specific reason distinguishes the failed recovery.
+// Keep the published snapshot unchanged for the API and other readers.
+func deploymentView(e *evidence.Event) *evidence.Event {
+	if e.Kind != "deploy" || e.Reason == nil {
+		return e
+	}
+	switch {
+	case e.Outcome == "rolled back" && *e.Reason == "The previous release was restored, but a site did not answer its checks then either.":
+		view := *e
+		view.Outcome = rollbackChecksFailed
+		return &view
+	case e.Outcome == "failed" && *e.Reason == "The new release went live, but a step of the deploy failed.":
+		// Collector 0.6.1 only observes a release directory switch.
+		view := *e
+		reason := "The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it."
+		view.Reason = &reason
+		return &view
+	}
+	return e
+}
+
 func outcomeText(o string) string {
 	switch o {
 	case "succeeded":
 		return "Succeeded"
 	case "failed":
 		return "Failed"
+	case rollbackChecksFailed:
+		return "Checks failed after rollback"
 	case "rolled back":
 		return "Rolled back to the previous release"
 	case "held":
@@ -345,7 +363,7 @@ func outcomeBadge(o string) string {
 	switch o {
 	case "succeeded":
 		return "badge--success"
-	case "failed":
+	case "failed", rollbackChecksFailed:
 		return "badge--danger"
 	case "rolled back", "held":
 		return "badge--warning"

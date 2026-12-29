@@ -41,7 +41,7 @@
 <p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/">Back to the run results</a></p>
 {{if not .Catalogue}}<p class="message">The rule reference is unavailable for this run.</p>{{end}}
 {{else}}
-<h2 id="results">Results</h2>
+<h2 id="results">{{if .Services}}Run totals{{else}}Results{{end}}</h2>
 {{template "counts" (countsOf $r.Counts)}}
 {{with $r.Score}}
   {{if eq $r.Suite "lynis"}}
@@ -56,10 +56,17 @@
 {{end}}
 <form class="reading-tools" id="check-search" method="get" action="/assurance/{{$r.Suite}}/{{$r.RunID}}/"
       hx-get="/assurance/{{$r.Suite}}/{{$r.RunID}}/" hx-target="#check-results"
-      hx-trigger="submit, input changed delay:250ms from:#check-query{{if not .Omitted}}, change from:#check-result{{end}}{{if .Sections}}, change from:#check-section{{end}}"
+      hx-trigger="submit, input changed delay:250ms from:#check-query{{if not .Omitted}}, change from:#check-result{{end}}{{if .Sections}}, change from:#check-section{{end}}{{if .Services}}, change from:#check-service{{end}}"
       hx-replace-url="true" hx-sync="this:replace" hx-swap="innerHTML show:none focus-scroll:false">
   <div class="field"><label for="check-query">Find a rule</label>
   <input type="search" id="check-query" name="q" maxlength="120" value="{{.Query}}" autocomplete="off"></div>
+  {{if .Services}}
+  <div class="field"><label for="check-service">Service</label>
+  <select id="check-service" name="service">
+    <option value="">All services</option>
+    {{range .Services}}<option value="{{.}}"{{if eq $.Data.Service .}} selected{{end}}>{{.}}</option>{{end}}
+  </select></div>
+  {{end}}
   {{if .Sections}}
   <div class="field"><label for="check-section">Section</label>
   <select id="check-section" name="section">

@@ -17,9 +17,10 @@ var recordTopics = map[string]bool{"security": true, "drill": true, "benchmark":
 
 // appData is one app's page and API answer.
 type appData struct {
-	App     evidence.App          `json:"app"`
-	Backup  *evidence.Backup      `json:"backup"`
-	Records []evidence.RecordView `json:"records"`
+	AuditLinks []auditLink           `json:"-"`
+	App        evidence.App          `json:"app"`
+	Backup     *evidence.Backup      `json:"backup"`
+	Records    []evidence.RecordView `json:"records"`
 }
 
 func findApp(sn *evidence.Snapshot, name string) (appData, bool) {
@@ -55,6 +56,7 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	d.AuditLinks = containerChecks(st.Snap, d.App)
 	s.page(w, r, "app.html", d.App.Title, pageData{state: st, App: &d, Items: timelineItems(st, name)})
 }
 
