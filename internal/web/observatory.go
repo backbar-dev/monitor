@@ -81,10 +81,11 @@ func (s *Server) drillsPage(w http.ResponseWriter, r *http.Request) {
 // timelineItem is one line of the timeline: a collector event or a record
 // (a drill or a rejected build) placed by its date.
 type timelineItem struct {
-	At      string
-	Event   *evidence.Event
-	Record  *evidence.RecordView
-	Failure bool
+	At          string
+	Event       *evidence.Event
+	Record      *evidence.RecordView
+	Failure     bool
+	Unconfirmed bool
 }
 
 func timelineItems(st state, app string) []timelineItem {
@@ -98,7 +99,9 @@ func timelineItems(st state, app string) []timelineItem {
 			if app != "" && (e.App == nil || *e.App != app) {
 				continue
 			}
-			out = append(out, timelineItem{At: e.At, Event: e, Failure: e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == "held"})
+			out = append(out, timelineItem{At: e.At, Event: e,
+				Unconfirmed: e.Kind == "deploy" && e.Outcome == "succeeded" && st.Snap.Summary.Collector.UnconfirmedDeployments(),
+				Failure:     e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == "held"})
 		}
 	}
 	if app == "" {
@@ -288,7 +291,7 @@ func (s *Server) outsidePage(w http.ResponseWriter, r *http.Request) {
 func eventTitle(e evidence.Event) string {
 	switch e.Kind {
 	case "deploy":
-		return "Release deployed"
+		return "Deployment"
 	case "backup":
 		return "Backup"
 	case "backup check":

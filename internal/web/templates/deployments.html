@@ -1,18 +1,22 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><h1>Deployments</h1>
-<p class="lede">This page lists each time a new release went live on the server, with the outcome its deploy recorded.</p></div></div>
+<p class="lede">Each row shows a deployment attempt, its outcome and how many sites answered.</p></div></div>
 {{template "freshness" .}}
 {{with .Snap}}{{$d := .Deployments}}
 {{if eq $d.Status "measured"}}
 {{if $d.Deployments}}
+{{$legacy := .Summary.Collector.UnconfirmedDeployments}}
+{{if $legacy}}<p class="message message--warning">Collector 0.4.1 can report successful checks after a rollback. The sites may have answered on the previous release.</p>{{end}}
 <div class="table-wrap bb-table-wrap">
 <table class="table bb-table">
-  <thead><tr><th scope="col">Went live</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th></tr></thead>
+  <thead><tr><th scope="col">Recorded at</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th></tr></thead>
   <tbody>
   {{range $d.Deployments}}
   <tr>
     <td>{{when .At}}</td>
-    <td>{{if eq .Outcome "live, probes passed"}}<span class="badge badge--success">Live, and every site answered</span>{{else if eq .Outcome "rolled back"}}<span class="badge badge--warning">Rolled back to the previous release</span>{{else if eq .Outcome "live, probes failed"}}<span class="badge badge--danger">Live, but a site did not answer</span>{{else if eq .Outcome "containers did not start"}}<span class="badge badge--danger">The containers did not start</span>{{else if eq .Outcome "recreated"}}<span class="badge">Containers recreated</span>{{else}}<span class="badge">No outcome recorded</span>{{end}}</td>
+    <td>{{if eq .Outcome "the deploy did not finish"}}<span class="badge badge--danger">Deployment failed after the release went live</span>
+    {{else if and $legacy (eq .Outcome "live, probes passed")}}<span class="badge badge--warning">Sites answered. The release is unconfirmed.</span>
+    {{else if eq .Outcome "live, probes passed"}}<span class="badge badge--success">Live, and every site answered</span>{{else if eq .Outcome "rolled back"}}<span class="badge badge--warning">Rolled back to the previous release</span>{{else if eq .Outcome "live, probes failed"}}<span class="badge badge--danger">Live, but a site did not answer</span>{{else if eq .Outcome "containers did not start"}}<span class="badge badge--danger">The containers did not start</span>{{else if eq .Outcome "recreated"}}<span class="badge">Containers recreated</span>{{else}}<span class="badge">No outcome recorded</span>{{end}}</td>
     <td class="num">{{if .SitesAnswered}}{{derefInt .SitesAnswered}}{{else}}–{{end}}</td>
     <td>{{if .Release}}<code>{{deref .Release}}</code>{{else}}Withheld{{end}}</td>
   </tr>

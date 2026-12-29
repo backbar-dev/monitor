@@ -301,7 +301,7 @@ func TestServiceInventoryReadings(t *testing.T) {
 	app["health_at"] = "2026-12-06T21:45:00Z"
 	app["identity_check"] = nil
 	app["identity_reason"] = "This service has no sign-in setting."
-	app["backup_note"] = "Demonstration data expires every twelve hours."
+	app["backup"] = map[string]any{"applies": false, "note": "Demonstration data expires every twelve hours."}
 	app["containers"] = []any{
 		map[string]any{"service": "app", "main": true, "running": true},
 		map[string]any{"service": "worker", "running": true, "health": nil, "health_reason": "No fresh reading for this worker."},
@@ -317,11 +317,66 @@ func TestServiceInventoryReadings(t *testing.T) {
 				t.Errorf("%s missing %q", p, want)
 			}
 		}
-		if p == path && (!strings.Contains(body, "Demonstration data expires every twelve hours.") || strings.Contains(body, "Evidence about this app")) {
+		if p == path && (!strings.Contains(body, "Backups Not applicable Demonstration data expires every twelve hours.") || strings.Contains(body, "Evidence about this app")) {
 			t.Error("missing backup explanation or empty app evidence panel")
 		}
 	}
 	if strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/deployments/"))), "Interruption") {
 		t.Error("unsupported interruption column")
+	}
+}
+
+func TestMissingServiceScope(t *testing.T) {
+	for _, applies := range []any{nil, true, false} {
+		snap := rvNewSnap(t)
+		summary := rvJSONOf(t, snap.files["summary.json"])
+		summary["backups"] = []any{}
+		snap.put("summary.json", summary)
+		services := rvJSONOf(t, snap.files["services.json"])
+		app := services["apps"].([]any)[0].(map[string]any)
+		app["identity_check"] = nil
+		app["identity_reason"] = nil
+		app["backup"] = map[string]any{"applies": nil}
+		app["identity"] = map[string]any{"applies": applies}
+		want := "Signed identity check Unavailable"
+		if applies == false {
+			app["identity"].(map[string]any)["note"] = "No signed identity for this service."
+			want = "Signed identity check Not applicable No signed identity for this service."
+		}
+		h := snap.put("services.json", services).server()
+		path := "/services/" + app["name"].(string) + "/"
+		for _, p := range []string{path, "/services/"} {
+			body := rvTextOf(rvMainOf(rvBody(t, h, p)))
+			if !strings.Contains(body, want) || p == path && !strings.Contains(body, "Last backup Not recorded") {
+				t.Errorf("%s scope %v: want %q and unknown backup", p, applies, want)
+			}
+		}
+	}
+}
+
+func TestDeploymentOutcomes(t *testing.T) {
+	for _, version := range []string{"0.4.1", "v0.4.1", "0.6.1"} {
+		snap := rvNewSnap(t)
+		summary := rvJSONOf(t, snap.files["summary.json"])
+		summary["collector"] = map[string]any{"version": version}
+		snap.put("summary.json", summary)
+		d := rvJSONOf(t, snap.files["deployments.json"])
+		d["status"] = "measured"
+		d["deployments"] = []any{
+			map[string]any{"outcome": "the deploy did not finish", "at": "2026-12-06T20:01:00Z"},
+			map[string]any{"outcome": "live, probes passed", "at": "2026-12-06T20:00:00Z", "sites_answered": 3},
+			map[string]any{"outcome": "rolled back", "at": "2026-12-06T19:00:00Z"},
+		}
+		snap.put("deployments.json", d)
+		h := snap.put("timeline.json", rvTimelineFile()).server()
+		body := rvMainOf(rvBody(t, h, "/deployments/"))
+		legacy := version != "0.6.1"
+		if !strings.Contains(body, `class="badge badge--danger">Deployment failed after the release went live`) || !strings.Contains(body, "Rolled back to the previous release") || strings.Contains(body, "No outcome recorded") || strings.Contains(body, "The release is unconfirmed.") != legacy || strings.Contains(body, "Live, and every site answered") == legacy {
+			t.Errorf("deployment report for %s lost the failure, rollback or release status", version)
+		}
+		timeline := rvTextOf(rvMainOf(rvBody(t, h, "/timeline/")))
+		if strings.Contains(timeline, "Release unconfirmed") != legacy || !strings.Contains(timeline, "Succeeded") {
+			t.Errorf("timeline for %s should qualify only affected deployments", version)
+		}
 	}
 }

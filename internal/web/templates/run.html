@@ -13,6 +13,7 @@
 {{with publicLink $r.URL}}<p><a href="{{.}}">Open the original run</a></p>{{end}}
 {{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
 {{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
+{{if and (eq $r.Suite "cis-host") (not .Catalogue) (gt $r.Counts.AcceptedException 0)}}<p class="reading-note">Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.</p>{{end}}
 {{with .Rule}}{{template "rule-view" .}}{{end}}
 <details class="reading-more">
 <summary>Where the results come from</summary>

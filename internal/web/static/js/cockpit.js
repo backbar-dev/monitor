@@ -29,6 +29,16 @@
     signal = "CPU",
     page,
     serial = 0;
+  function deploymentOutcome(outcome, version) {
+    if (outcome === "the deploy did not finish")
+      return '<span class="deployment-failed">Deployment failed after the release went live</span>';
+    if (["0.4.1", "v0.4.1"].includes(version)) {
+      if (outcome === "live, probes passed")
+        return "Sites answered. The release is unconfirmed.";
+      if (outcome === "succeeded") return "Release unconfirmed";
+    }
+    return esc(outcome);
+  }
   const row = (a, b) =>
     `<div class="row"><span>${a}</span><strong>${b}</strong></div>`;
   const link = (href, label) => `<a href="${href}">${label}</a>`;
@@ -759,7 +769,9 @@
               "<br><small>" +
               date(e.at) +
               "</small>",
-            esc(e.outcome),
+            e.kind === "deploy"
+              ? deploymentOutcome(e.outcome, s.collector?.version)
+              : esc(e.outcome),
           ),
         )
         .join("") || "<p>No recorded events</p>";
@@ -1101,10 +1113,11 @@
                     "<br><small>" +
                     date(e.at) +
                     "</small>",
-                  esc(e.outcome),
+                  deploymentOutcome(e.outcome, s.collector?.version),
                 ),
               )
-              .join(""),
+              .join("") +
+            link("/deployments/", "Full deployment history"),
         );
       if (section === "activity") {
         head = heading("Activity history", "Recorded events · UTC");

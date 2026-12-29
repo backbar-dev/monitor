@@ -19,10 +19,12 @@
     {{template "identity-check" $a}}
     {{with .Backup}}
     <div class="fact bb-stat{{if not .AgeHours.OK}} fact--missing bb-stat--missing{{end}}{{if and .Fresh (not (deref2 .Fresh))}} fact--edge{{end}}"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value metric-figure">{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{metric .AgeHours}}{{end}}</span><span class="fact-of bb-unit"> limit {{.LimitHours}} h</span></dd></div>
-    {{else with $a.BackupNote}}
-    <div class="fact bb-stat"><dt>{{template "lucide-archive"}}Backups</dt><dd>{{$a.BackupNote}}</dd></div>
     {{else}}
-    <div class="fact bb-stat fact--missing bb-stat--missing"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value">Not recorded</span></dd></div>
+    {{if $a.BackupScope.Excluded}}
+    <div class="fact bb-stat"><dt>{{template "lucide-archive"}}Backups</dt><dd>Not applicable{{with $a.BackupScope.Note}} <span class="reading-note">{{.}}</span>{{end}}</dd></div>
+    {{else}}
+    <div class="fact bb-stat fact--missing bb-stat--missing"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value">Not recorded</span>{{with $a.BackupScope}}{{with .Note}} <span class="reading-note">{{.}}</span>{{end}}{{end}}</dd></div>
+    {{end}}
     {{end}}
   </dl>
 </section>
