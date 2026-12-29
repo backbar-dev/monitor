@@ -251,3 +251,27 @@ func TestServiceMemoryWithoutAReading(t *testing.T) {
 		}
 	}
 }
+
+func TestServiceDeclarationDescribesRequests(t *testing.T) {
+	for _, tc := range []struct {
+		status string
+		hosts  []string
+		want   string
+	}{
+		{evidence.DeclDeclared, []string{"api.example.org"}, "The app requests access to these outside services. api.example.org"},
+		{evidence.DeclDeclared, []string{}, "Outside services None listed"},
+		{evidence.DeclDeclared, nil, "Outside services Not recorded"},
+		{evidence.DeclNotDeclared, nil, "The collector did not find a declaration for this app."},
+	} {
+		snap := rvNewSnap(t)
+		services := rvJSONOf(t, snap.files["services.json"])
+		app := services["apps"].([]any)[0].(map[string]any)
+		app["declaration"] = evidence.Declaration{Status: tc.status, Outbound: tc.hosts}
+		h := snap.put("services.json", services).server()
+		body := rvTextOf(rvMainOf(rvBody(t, h, "/services/"+app["name"].(string)+"/")))
+		detail := rvAfterUntil(body, "What the app declares", 800, "Limits")
+		if !strings.Contains(detail, tc.want) || strings.Contains(detail, "cannot call one") || strings.Contains(detail, "refuses any other") {
+			t.Errorf("declaration %q, want %q without inferring access", detail, tc.want)
+		}
+	}
+}

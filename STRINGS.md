@@ -21,6 +21,18 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 - The Lynis hardening index is … out of ….
 - Open a hardening check to see each result and any published explanation.
 
+## App declarations, updated 29 December 2026
+
+- The collector read these requirements from the app image. They do not show which permissions the server has granted.
+- Data class
+- Outside services · None listed · Not recorded
+- Email access requested
+- Member groups
+- Public paths
+- Webhooks
+- The app requests access to these outside services.
+- The collector did not find a declaration for this app.
+
 ## Engineering dashboard, approved 10 December 2026
 
 This section supersedes the wording of the layout, overview and resource
