@@ -55,37 +55,31 @@
   {{with .NextDue}}<p class="reading-note">Next check due <time datetime="{{.}}">{{whenp .}}</time>.</p>{{end}}
   {{with .Repeat}}{{template "reading-repeat" .}}{{end}}
   {{$suiteName := .Suite}}
-  {{with .Change}}
+  {{with $.Data.AuditChanges .}}
   <section class="suite-change" aria-labelledby="change-{{$suiteName}}">
     <h3 id="change-{{$suiteName}}">Changes in results</h3>
     {{if .SinceRunID}}
     <p class="reading-note">Compared with run <code class="reading-code">{{deref .SinceRunID}}</code>{{with .Since}}, completed {{when .}}{{end}}.</p>
     {{else}}<p class="reading-note">No earlier run was recorded for comparison.</p>{{end}}
-    {{if or .Changed .Added .Removed}}
+    {{if .MissingService}}
+    <p class="reading-note">Some changes have no service name. Open each run to compare its results.</p>
+    {{end}}
+    {{if .Rows}}
     <ul class="reading-list">
-      {{range .Changed}}
+      {{range .Rows}}
       <li>
-        <div class="reading-row"><strong>{{.Title}}</strong><span class="badge">Changed</span></div>
+        <div class="reading-row">
+          <strong>{{if .Link}}<a href="{{.Link}}">{{template "change-subject" .}}</a>{{else}}{{template "change-subject" .}}{{end}}</strong>
+          <span class="badge">{{.Action}}</span>
+        </div>
         <p class="reading-note"><code class="reading-code">{{.ID}}</code></p>
-        <p>{{with .Was}}{{result .}}{{else}}Not recorded{{end}} → {{with .Now}}{{result .}}{{else}}Not recorded{{end}}</p>
-      </li>
-      {{end}}
-      {{range .Added}}
-      <li>
-        <div class="reading-row"><strong>{{.Title}}</strong><span class="badge">Added</span></div>
-        <p class="reading-note"><code class="reading-code">{{.ID}}</code></p>
-        <p>Now {{with .Now}}{{result .}}{{else}}not recorded{{end}}</p>
-      </li>
-      {{end}}
-      {{range .Removed}}
-      <li>
-        <div class="reading-row"><strong>{{.Title}}</strong><span class="badge">Removed</span></div>
-        <p class="reading-note"><code class="reading-code">{{.ID}}</code></p>
-        <p>Was {{with .Was}}{{result .}}{{else}}not recorded{{end}}</p>
+        {{if eq .Action "Added"}}<p>Now {{with .Now}}{{result .}}{{else}}not recorded{{end}}</p>
+        {{else if eq .Action "Removed"}}<p>Was {{with .Was}}{{result .}}{{else}}not recorded{{end}}</p>
+        {{else}}<p>{{with .Was}}{{result .}}{{else}}Not recorded{{end}} → {{with .Now}}{{result .}}{{else}}Not recorded{{end}}</p>{{end}}
       </li>
       {{end}}
     </ul>
-    {{else if .SinceRunID}}<p>No rule results changed in this run.</p>{{end}}
+    {{else if and .SinceRunID (not .MissingService)}}<p>No rule results changed in this run.</p>{{end}}
   </section>
   {{end}}
   {{if gt (len .Runs) 1}}
@@ -99,3 +93,5 @@
 </section>
 {{end}}
 {{end}}{{end}}
+
+{{define "change-subject"}}{{if .Title}}{{.Title}}{{else}}{{.ID}}{{end}}{{with .Service}} · {{.}}{{end}}{{end}}

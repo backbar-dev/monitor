@@ -314,3 +314,71 @@ func containerChecks(sn *evidence.Snapshot, app evidence.App) []auditLink {
 	}
 	return nil
 }
+
+type auditChange struct {
+	evidence.CheckChangeRow
+	Action, Link string
+}
+
+type auditChanges struct {
+	*evidence.CheckChanges
+	Rows           []auditChange
+	MissingService bool
+}
+
+// Link only a unique occurrence in the dated run. Do not recompute the
+// collector's findings or assume a service from the order of the rows.
+func (d pageData) AuditChanges(suite evidence.SuiteView) *auditChanges {
+	if suite.Change == nil {
+		return nil
+	}
+	c := &auditChanges{CheckChanges: suite.Change}
+	var current, previous string
+	if len(suite.Runs) > 0 {
+		current = suite.Runs[0].RunID
+	}
+	if c.SinceRunID != nil {
+		previous = *c.SinceRunID
+	}
+	links := map[string]map[checkKey]int{}
+	add := func(action, runID string, rows []evidence.CheckChangeRow) {
+		if len(rows) == 0 {
+			return
+		}
+		run, _, _ := d.Snap.Run(suite.Suite, runID)
+		if run != nil && links[runID] == nil {
+			links[runID] = rulePositions(run)
+		}
+		for _, row := range rows {
+			if suite.Suite == "container-policy" && row.Service == "" {
+				c.MissingService = true
+				continue
+			}
+			item := auditChange{CheckChangeRow: row, Action: action}
+			if n := links[runID][checkKey{row.Service, row.ID}]; n > 0 {
+				view := checkList{Run: run, Service: row.Service}
+				item.Link = view.link(1, n)
+			}
+			c.Rows = append(c.Rows, item)
+		}
+	}
+	add("Changed", current, c.Changed)
+	add("Added", current, c.Added)
+	add("Removed", previous, c.Removed)
+	return c
+}
+
+type checkKey struct{ service, id string }
+
+func rulePositions(run *evidence.Run) map[checkKey]int {
+	positions := make(map[checkKey]int, len(run.Results))
+	for i, r := range run.Results {
+		k := checkKey{r.Service, r.ID}
+		if _, duplicate := positions[k]; duplicate {
+			positions[k] = 0
+		} else {
+			positions[k] = i + 1
+		}
+	}
+	return positions
+}

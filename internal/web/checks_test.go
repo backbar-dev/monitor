@@ -125,7 +125,7 @@ func TestAuditCatalogue(t *testing.T) {
 		"schema": evidence.Schema, "kind": "check catalogue", "suite": suite, "version": "2",
 		"source":   map[string]any{"name": "Fixture", "licence": "Example licence", "notice": "Fixture notice <only>", "url": "https://example.org/reference"},
 		"sections": map[string]any{"5": "Containers", "5.1": "Storage"},
-		"checks":   map[string]any{"root": map[string]any{"section": "5.1", "title": "Root file system", "requires": "Use a read-only root.", "why": "Avoid unexpected writes.", "met_by": "machine", "met_by_text": "The profile sets this.", "fix": "Check the image settings.", "other": "unpublished"}},
+		"checks":   map[string]any{"root": map[string]any{"section": "5.1", "title": "Root file system", "requires": "Use a read-only root.", "why": "Avoid unexpected writes.", "met_by": "switched off", "met_by_text": "The profile leaves this off.", "fix": "Check the image settings.", "other": "unpublished"}},
 		"left_out": []any{map[string]any{"id": "hardware", "title": "Test switch", "section": "6", "reason": "There is no switch."}},
 	}
 	writeOptionalDocuments(t, filepath.Join(dir, "snapshots", reviewerSnapID), map[string]any{ref: cat})
@@ -140,7 +140,7 @@ func TestAuditCatalogue(t *testing.T) {
 		t.Error("missing due time")
 	}
 	detail := rvTextOf(rvMainOf(rvBody(t, h, path+"?rule=2&q=unexpected")))
-	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "The profile sets this.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
+	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "This setting is switched off on this server.", "The profile leaves this off.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
 		if !strings.Contains(detail, want) {
 			t.Errorf("detail missing %q", want)
 		}
@@ -229,6 +229,53 @@ func TestGatewayRunLocation(t *testing.T) {
 		body := rvBody(t, h, "/"+path+"/"+q)
 		if !strings.Contains(body, "Tested on GitHub, not on this server.") || !strings.Contains(body, run.URL) || (q != "" && !strings.Contains(body, run.Results[0].URL)) {
 			t.Error("missing test location or source link")
+		}
+	}
+}
+
+func TestChangesOpenTheRightServiceAndRun(t *testing.T) {
+	const suite = "container-policy"
+	const old = "container-policy-2026-12-05T10-40-00Z-123456"
+	const latest = "container-policy-2026-12-06T10-40-00Z-abcdef"
+	snap := rvNewSnap(t)
+	write := func(id string, results ...evidence.Result) evidence.RunRef {
+		path := "assurance/" + suite + "/" + id + ".json"
+		snap.put(path, evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed", Results: results})
+		return evidence.RunRef{RunID: id, Outcome: "completed", Path: path}
+	}
+	row := func(name, result string) evidence.Result {
+		return evidence.Result{ID: "disk", Title: "Mount", Service: name, Result: result}
+	}
+	prev := write(old, row("register", "fail"), row("retired", "pass"), row("bookings", "pass"))
+	cur := write(latest, row("bookings", "pass"), row("register", "pass"), row("requests", "fail"))
+	index := rvJSONOf(t, snap.files["assurance/index.json"])
+	for _, item := range index["suites"].([]any) {
+		s := item.(map[string]any)
+		if s["suite"] != suite {
+			continue
+		}
+		s["runs"] = []evidence.RunRef{cur, prev}
+		s["last_success"] = cur
+		s["change"] = map[string]any{
+			"since_run_id": old,
+			"changed":      []any{map[string]any{"id": "disk", "service": "register", "title": "Mount", "was": "fail", "now": "pass"}},
+			"added":        []any{map[string]any{"id": "disk", "service": "requests", "title": "Mount", "now": "fail"}, map[string]any{"id": "disk", "title": "Unattributed finding", "now": "fail"}},
+			"removed":      []any{map[string]any{"id": "disk", "service": "retired", "title": "Mount", "was": "pass"}},
+		}
+	}
+	h := snap.put("assurance/index.json", index).server()
+	body := rvBody(t, h, "/assurance/")
+	if strings.Contains(body, "Unattributed finding") || !strings.Contains(body, "Some changes have no service name") {
+		t.Error("unscoped container change looks like a confirmed finding")
+	}
+	for _, tc := range []struct{ run, service, index string }{{latest, "register", "2"}, {latest, "requests", "3"}, {old, "retired", "2"}} {
+		link := "/assurance/" + suite + "/" + tc.run + "/?rule=" + tc.index + "&service=" + tc.service
+		if !strings.Contains(body, `href="`+html.EscapeString(link)+`">Mount · `+tc.service+`</a>`) {
+			t.Errorf("expected link to %s", link)
+		}
+		detail := rvTextOf(rvMainOf(rvBody(t, h, link)))
+		if !strings.Contains(detail, "Service "+tc.service) || !strings.Contains(detail, "Rule 1 of 1") {
+			t.Errorf("wrong service for %s", link)
 		}
 	}
 }

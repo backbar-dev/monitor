@@ -83,6 +83,7 @@
     {{if or .MetBy .MetByText}}
     <h2>How the rule is handled</h2>
     {{if eq .MetBy "machine"}}<p>Machine sets this in its configuration.</p>
+    {{else if eq .MetBy "switched off"}}<p>This setting is switched off on this server.</p>
     {{else if eq .MetBy "ubuntu"}}<p>Ubuntu provides this by default.</p>
     {{else if eq .MetBy "exception"}}<p>The profile names an exception.</p>
     {{else if eq .MetBy "not applicable"}}<p>The profile marks this rule as inapplicable.</p>

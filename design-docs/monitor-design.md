@@ -124,3 +124,7 @@ A service link appears only where the inventory and the published run
 agree on the exact name. An app can have several services. In the report,
 select one service, narrow by result or section and open a rule. Returning
 keeps those choices. The totals and download always cover the entire run.
+
+A change links to the matching service and rule in its dated run. For a
+removed rule, follow the link to the earlier run. If the same pair occurs
+twice, keep the result visible without guessing which row to open.
