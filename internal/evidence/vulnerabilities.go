@@ -4,23 +4,17 @@ package evidence
 type Vulnerabilities struct {
 	DetailHeader
 	Completed         *string              `json:"completed"`
-	Tool              *VulnerabilityTool   `json:"tool"`
+	Tool              *Tool                `json:"tool"`
 	DatabaseUpdatedAt *string              `json:"database_updated_at"`
 	Severities        []string             `json:"severities"`
 	Images            []VulnerabilityImage `json:"images"`
 	Repeat            *Repeat              `json:"repeat"`
 }
 
-// VulnerabilityTool identifies the scanner used for the report.
-type VulnerabilityTool struct {
-	Name    string `json:"name"`
-	Version string `json:"version"`
-}
-
 // VulnerabilityImage is one running image and the scoped results for it.
 type VulnerabilityImage struct {
 	Image           string                 `json:"image"`
-	Digest          string                 `json:"digest"`
+	Digest          *string                `json:"digest"`
 	Services        []string               `json:"services"`
 	Apps            []string               `json:"apps"`
 	Scanned         *bool                  `json:"scanned"`
@@ -39,7 +33,7 @@ type VulnerabilityCounts struct {
 // VulnerabilityFinding is one sanitised finding from the image scan.
 type VulnerabilityFinding struct {
 	ID        string  `json:"id"`
-	Title     string  `json:"title"`
+	Title     *string `json:"title"`
 	Package   string  `json:"package"`
 	Installed string  `json:"installed"`
 	Fixed     *string `json:"fixed"`

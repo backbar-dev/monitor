@@ -27,7 +27,7 @@
             <div><dt>Fixable findings</dt><dd>{{known .Fixable}}</dd></div>
           </dl>
           {{else}}<p class="reading-note">The image was scanned, but its severity counts were not recorded.</p>{{end}}
-        {{else}}<p class="message message--warning" role="status">Trivy could not scan this image. Severity counts are unavailable.</p>{{end}}
+        {{else}}<p class="message message--warning" role="status">This scan has no result for this image. Severity counts are unavailable.</p>{{end}}
       {{else}}<p class="message message--warning" role="status">The scan state was not recorded. Severity counts are unavailable.</p>{{end}}
       <dl class="reading-grid">
         <div><dt>Services</dt><dd>{{if eq .Services nil}}Not recorded{{else}}{{range $i, $service := .Services}}{{if $i}}, {{end}}{{$service}}{{else}}None listed{{end}}{{end}}</dd></div>
@@ -41,12 +41,12 @@
         <ul class="reading-list">
         {{range .Findings}}
           <li>
-            <div class="reading-row"><strong>{{known .Title}}</strong><span class="badge badge--warning">{{known .Severity}}</span></div>
+            <div class="reading-row"><strong>{{if .Title}}{{.Title}}{{else}}{{known .ID}}{{end}}</strong><span class="badge badge--warning">{{known .Severity}}</span></div>
             <dl class="reading-grid">
-              <div><dt>Finding</dt><dd><code>{{known .ID}}</code></dd></div>
+              {{if .Title}}<div><dt>Finding</dt><dd><code>{{known .ID}}</code></dd></div>{{end}}
               <div><dt>Package</dt><dd><code class="reading-code">{{known .Package}}</code></dd></div>
               <div><dt>Installed version</dt><dd><code class="reading-code">{{known .Installed}}</code></dd></div>
-              <div><dt>Fixed version</dt><dd>{{with .Fixed}}<code class="reading-code">{{.}}</code>{{else}}No fixed version recorded{{end}}</dd></div>
+              <div><dt>Fixed versions</dt><dd>{{with .Fixed}}<code class="reading-code">{{.}}</code>{{else}}Not published{{end}}</dd></div>
               <div><dt>First seen</dt><dd>{{known .FirstSeen}}</dd></div>
             </dl>
             {{with publicLink .URL}}<p><a href="{{.}}">Published vulnerability reference</a></p>{{end}}
