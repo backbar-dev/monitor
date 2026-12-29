@@ -2,9 +2,12 @@
 <div class="bb-page-head"><div><h1>Backbar at work</h1>
 <p class="lede">This page lists the work done on the club's server, newest first: deploys, backups, host maintenance, updates that were held back, recovery drills and builds the platform refused. Failures stay listed beside the successes.</p></div></div>
 {{template "freshness" .}}
-{{with .Snap}}{{with .Timeline}}
+{{with .Snap}}{{$system := .System}}{{with .Timeline}}
 <ul class="links">
 {{range .Sources}}<li>{{sourceName .Name}}: {{if eq .Status "collected"}}collected.{{else if eq .Status "unavailable"}}unavailable on the last run.{{else}}not recorded. {{.Reason}}{{end}}</li>{{end}}
+{{if and $system (eq $system.Status "measured") $system.Machine (deref $system.Machine.AppliedCommit)}}
+  <li><a href="/system/#machine">Check the settings in use</a></li>
+{{end}}
 </ul>
 {{else}}
 <div class="message" role="status">{{template "icon-info"}}<p>The collector on this server does not publish its operational timeline yet, so only drills and refused builds are listed.</p></div>

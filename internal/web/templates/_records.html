@@ -35,12 +35,16 @@
 </ul>
 {{end}}
 
+{{define "maintenance-result"}}<span><span class="badge">Job completed</span><br><span class="hint-inline">Settings may be unchanged.</span></span>{{end}}
+
 {{define "timeline-row"}}
 <tr{{if .Failure}} class="row--edge"{{end}}>
   <td>{{when .At}}</td>
   {{$unconfirmed := .Unconfirmed}}{{with .Event}}
   <th scope="row">{{eventTitle .}}{{if .App}}: {{deref .App}}{{end}}{{if gt .Count 1}} <span class="hint-inline">({{.Count}} that day{{if .FirstAt}}, from {{whenp .FirstAt}}{{end}})</span>{{end}}{{with interventionText .Detail}}<br><span class="hint-inline">{{.}}</span>{{end}}</th>
-  <td>{{if $unconfirmed}}<a class="badge badge--warning" href="/deployments/">Release unconfirmed</a>{{else}}<span class="badge {{outcomeBadge .Outcome}}">{{outcomeText .Outcome}}</span>{{end}}{{if .Reason}}<br><span class="hint-inline">{{deref .Reason}}</span>{{end}}</td>
+  <td>{{if $unconfirmed}}<a class="badge badge--warning" href="/deployments/">Release unconfirmed</a>
+    {{else if and (eq .Kind "host maintenance") (eq .Outcome "succeeded")}}{{template "maintenance-result"}}
+    {{else}}<span class="badge {{outcomeBadge .Outcome}}">{{outcomeText .Outcome}}</span>{{end}}{{if .Reason}}<br><span class="hint-inline">{{deref .Reason}}</span>{{end}}</td>
   <td>{{.Evidence.Kind}}{{if .Evidence.Ref}} <code>{{deref .Evidence.Ref}}</code>{{end}}{{if .Release}}<br><span class="hint-inline">release <code>{{deref .Release}}</code></span>{{end}}</td>
   {{end}}
   {{with .Record}}
