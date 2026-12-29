@@ -6,6 +6,14 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 29 December 2026 · Service readings and reports
+
+- The service list and app pages use the purpose published in the inventory.
+- Version or image · Revision · Digest · Container health · Checked · Unavailable
+- The collector supplies the reason for an unavailable reading and any backup note.
+- Not yet checked · Monitor has no published report for these categories.
+- A deployment shows its outcome and the sites that answered. It has no measured interruption time.
+
 ## Dashboard and detail pages
 
 - The container count on the dashboard covers named services. The service

@@ -150,7 +150,12 @@ type App struct {
 	Containers        []ServiceContainer  `json:"containers,omitempty"`
 	Image             *ServiceImage       `json:"image,omitempty"`
 	Hardening         *ContainerHardening `json:"hardening,omitempty"`
-	Health            *string             `json:"health,omitempty"`
+	Health            *string             `json:"health"`
+	HealthReason      *string             `json:"health_reason,omitempty"`
+	HealthAt          *string             `json:"health_at,omitempty"`
+	IdentityReason    *string             `json:"identity_reason,omitempty"`
+	Purpose           *string             `json:"purpose,omitempty"`
+	BackupNote        *string             `json:"backup_note,omitempty"`
 	Name              string              `json:"name"`
 	Title             string              `json:"title"`
 	Status            string              `json:"status"`

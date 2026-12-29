@@ -7,7 +7,7 @@
 {{if $d.Deployments}}
 <div class="table-wrap bb-table-wrap">
 <table class="table bb-table">
-  <thead><tr><th scope="col">Went live</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th><th scope="col">Interruption</th></tr></thead>
+  <thead><tr><th scope="col">Went live</th><th scope="col">Outcome</th><th scope="col" class="num">Sites answering</th><th scope="col">Release</th></tr></thead>
   <tbody>
   {{range $d.Deployments}}
   <tr>
@@ -15,13 +15,12 @@
     <td>{{if eq .Outcome "live, probes passed"}}<span class="badge badge--success">Live, and every site answered</span>{{else if eq .Outcome "rolled back"}}<span class="badge badge--warning">Rolled back to the previous release</span>{{else if eq .Outcome "live, probes failed"}}<span class="badge badge--danger">Live, but a site did not answer</span>{{else if eq .Outcome "containers did not start"}}<span class="badge badge--danger">The containers did not start</span>{{else if eq .Outcome "recreated"}}<span class="badge">Containers recreated</span>{{else}}<span class="badge">No outcome recorded</span>{{end}}</td>
     <td class="num">{{if .SitesAnswered}}{{derefInt .SitesAnswered}}{{else}}–{{end}}</td>
     <td>{{if .Release}}<code>{{deref .Release}}</code>{{else}}Withheld{{end}}</td>
-    <td>{{metric .Interruption}}</td>
   </tr>
   {{end}}
   </tbody>
 </table>
 </div>
-<p class="hint">Interruption is shown only where a load probe measured it during the deploy. No deploy is described as uninterrupted without that measurement.{{if eq $d.ReleaseIDs "withheld"}} This server does not publish its release identifiers.{{end}}</p>
+{{if eq $d.ReleaseIDs "withheld"}}<p class="hint">This server does not publish its release identifiers.</p>{{end}}
 {{else}}
 <div class="empty">{{template "shapes" ""}}<p class="empty-title">No deployment is recorded yet.</p></div>
 {{end}}

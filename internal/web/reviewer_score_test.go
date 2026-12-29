@@ -38,14 +38,15 @@ func TestReviewerAllEightCategoriesAlways(t *testing.T) {
 				checked = 3
 			}
 			h := s.server()
-			text := rvTextOf(rvMainOf(rvBody(t, h, "/security/")))
+			page := rvMainOf(rvBody(t, h, "/security/"))
+			text := rvTextOf(page)
 			for _, c := range rvCategories {
 				if !rvContainsFold(text, c.words...) {
 					t.Errorf("the security page does not list %s", c.slug)
 				}
 			}
-			if n := strings.Count(strings.ToLower(text), "not yet checked"); n < 8-checked {
-				t.Errorf("the security page says not yet checked %d times; %d categories have no record", n, 8-checked)
+			if strings.Count(page, "<summary>Not yet checked</summary>") != 1 || strings.Count(page, `<div id="cat-`) != len(rvCategories)-checked {
+				t.Errorf("expected one disclosure for %d unchecked categories", len(rvCategories)-checked)
 			}
 			ans := rvApiJSON(t, h, "/api/monitor/v1/records?topic=security")
 			// If the API lists rvCategories, it lists all eight.
