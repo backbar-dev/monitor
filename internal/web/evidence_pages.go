@@ -55,9 +55,6 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	d.Records = evidence.RecordsFor(st.Snap, st.Now, func(rec *evidence.Record) bool {
-		return rec.Scope != nil && rec.Scope.Kind == "app" && rec.Scope.Name == name
-	})
 	s.page(w, r, "app.html", d.App.Title, pageData{state: st, App: &d, Items: timelineItems(st, name)})
 }
 

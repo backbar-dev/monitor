@@ -1,16 +1,25 @@
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><h1>How the club's data is protected</h1>
-<p class="lede">Each claim below is one check, with what it covered, how it was made, when, against which release and what it found. The claims are listed in eight categories and are never added into a single score.</p></div></div>
+<p class="lede">Each report describes the check, the release it covered and what it found.</p></div></div>
 {{template "freshness" .}}
-{{range .Categories}}
+{{$unpublished := false}}
+{{range .Categories}}{{if .Records}}
 <section class="card suite bb-panel" aria-labelledby="cat-{{.ID}}">
   <div class="suite-head bb-panel-head">
     <h2 id="cat-{{.ID}}">{{.Title}}</h2>
   </div>
   <p class="hint">{{.Scope}}</p>
-  {{if .Records}}{{template "record-table" .Records}}
-  {{else}}<p class="fact--missing-line">Not yet checked. No claim in this category has been published.</p>{{end}}
+  {{template "record-table" .Records}}
 </section>
+{{else}}{{$unpublished = true}}{{end}}{{end}}
+{{if $unpublished}}
+<details class="reading-more">
+  <summary>Not yet checked</summary>
+  <p>Monitor has no published report for these categories.</p>
+  <dl class="reading-grid">
+  {{range .Categories}}{{if not .Records}}<div id="cat-{{.ID}}"><dt>{{.Title}}</dt><dd>{{.Scope}}</dd></div>{{end}}{{end}}
+  </dl>
+</details>
 {{end}}
 <section aria-labelledby="related-evidence">
   <h2 id="related-evidence">Related security evidence</h2>

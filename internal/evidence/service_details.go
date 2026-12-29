@@ -27,10 +27,12 @@ type ContainerHardening struct {
 // ServiceContainer is one Compose service grouped under an app. The app-level
 // image, hardening and health fields describe the entry marked Main.
 type ServiceContainer struct {
-	Service   string              `json:"service"`
-	Main      bool                `json:"main"`
-	Running   bool                `json:"running"`
-	Image     *ServiceImage       `json:"image"`
-	Hardening *ContainerHardening `json:"hardening"`
-	Health    *string             `json:"health"`
+	Service      string              `json:"service"`
+	Main         bool                `json:"main"`
+	Running      bool                `json:"running"`
+	Image        *ServiceImage       `json:"image"`
+	Hardening    *ContainerHardening `json:"hardening"`
+	Health       *string             `json:"health"`
+	HealthReason *string             `json:"health_reason,omitempty"`
+	HealthAt     *string             `json:"health_at,omitempty"`
 }

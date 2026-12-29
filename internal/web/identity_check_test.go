@@ -9,7 +9,7 @@ import (
 
 // The identity check cell (CRM-007-F1): only enforce reads as checked; warn
 // and off are failing cells; an app that has not reported its mode is
-// "not reported", never a pass, and never a badge.
+// "unavailable", never a pass, and never a badge.
 func TestIdentityCheckCell(t *testing.T) {
 	cell := regexp.MustCompile(`(?s)<div class="fact[^"]*"><dt>.{0,600}?Signed identity check</dt>.*?</div>`)
 	for _, c := range []struct {
@@ -18,11 +18,11 @@ func TestIdentityCheckCell(t *testing.T) {
 		class     string
 		forbidden []string
 	}{
-		{nil, "Not reported", "fact fact--missing", []string{"Enforced"}},
+		{nil, "Unavailable", "fact fact--missing", []string{"Enforced"}},
 		{map[string]any{"mode": "warn"}, "Warns only", "fact fact--edge", []string{"Enforced"}},
 		{map[string]any{"mode": "off"}, "Off", "fact fact--edge", []string{"Enforced"}},
 		{map[string]any{"mode": "enforce"}, "Enforced", "fact\"", nil},
-		{map[string]any{"mode": "sometimes"}, "Not reported", "fact fact--missing", []string{"Enforced"}},
+		{map[string]any{"mode": "sometimes"}, "Unavailable", "fact fact--missing", []string{"Enforced"}},
 	} {
 		s := rvNewSnap(t)
 		rvServicesWithRelease(t, s, rvMonitorPublished)

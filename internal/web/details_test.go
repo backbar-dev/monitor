@@ -261,7 +261,7 @@ func TestServiceDeclarationDescribesRequests(t *testing.T) {
 		{evidence.DeclDeclared, []string{"api.example.org"}, "The app requests access to these outside services. api.example.org"},
 		{evidence.DeclDeclared, []string{}, "Outside services None listed"},
 		{evidence.DeclDeclared, nil, "Outside services Not recorded"},
-		{evidence.DeclNotDeclared, nil, "The collector did not find a declaration for this app."},
+		{evidence.DeclNotDeclared, nil, ""},
 	} {
 		snap := rvNewSnap(t)
 		services := rvJSONOf(t, snap.files["services.json"])
@@ -269,9 +269,53 @@ func TestServiceDeclarationDescribesRequests(t *testing.T) {
 		app["declaration"] = evidence.Declaration{Status: tc.status, Outbound: tc.hosts}
 		h := snap.put("services.json", services).server()
 		body := rvTextOf(rvMainOf(rvBody(t, h, "/services/"+app["name"].(string)+"/")))
+		if tc.status == evidence.DeclNotDeclared {
+			if strings.Contains(body, "What the app declares") {
+				t.Error("empty declaration panel")
+			}
+			continue
+		}
 		detail := rvAfterUntil(body, "What the app declares", 800, "Limits")
 		if !strings.Contains(detail, tc.want) || strings.Contains(detail, "cannot call one") || strings.Contains(detail, "refuses any other") {
 			t.Errorf("declaration %q, want %q without inferring access", detail, tc.want)
 		}
+	}
+}
+
+func TestServiceInventoryReadings(t *testing.T) {
+	snap := rvNewSnap(t)
+	summary := rvJSONOf(t, snap.files["summary.json"])
+	summary["backups"] = []any{}
+	snap.put("summary.json", summary)
+	services := rvJSONOf(t, snap.files["services.json"])
+	app := services["apps"].([]any)[0].(map[string]any)
+	app["purpose"] = "Tracks equipment loans."
+	app["health"] = nil
+	app["health_reason"] = "The container has no health check."
+	app["health_at"] = "2026-12-06T21:45:00Z"
+	app["identity_check"] = nil
+	app["identity_reason"] = "This service has no sign-in setting."
+	app["backup_note"] = "Demonstration data expires every twelve hours."
+	app["containers"] = []any{
+		map[string]any{"service": "app", "main": true, "running": true},
+		map[string]any{"service": "worker", "running": true, "health": nil, "health_reason": "No fresh reading for this worker."},
+	}
+	app["image"] = map[string]any{"digest": "sha256:" + strings.Repeat("c", 64)}
+	app["version"] = map[string]any{"status": "unknown"}
+	h := snap.put("services.json", services).server()
+	path := "/services/" + app["name"].(string) + "/"
+	for _, p := range []string{"/services/", path} {
+		body := rvTextOf(rvMainOf(rvBody(t, h, p)))
+		for _, want := range []string{"Tracks equipment loans.", "Digest sha256:cccccccccccc", "Unavailable The container has no health check.", "Checked 6 December 2026, 21:45 UTC", "Unavailable No fresh reading for this worker.", "Unavailable This service has no sign-in setting."} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s missing %q", p, want)
+			}
+		}
+		if p == path && (!strings.Contains(body, "Demonstration data expires every twelve hours.") || strings.Contains(body, "Evidence about this app")) {
+			t.Error("missing backup explanation or empty app evidence panel")
+		}
+	}
+	if strings.Contains(rvTextOf(rvMainOf(rvBody(t, h, "/deployments/"))), "Interruption") {
+		t.Error("unsupported interruption column")
 	}
 }

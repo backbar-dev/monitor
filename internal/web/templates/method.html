@@ -9,7 +9,7 @@
 <p>CPU is the busy share of all cores together over the interval between two readings, so 100% means every core was busy. Load is divided by the number of cores, so 1 per core means as much work was waiting as the cores could run.</p>
 <p>The history keeps each sample for an hour, the mean of each five minutes for a day, and the mean of each hour for a week. A period with no sample is drawn as a gap.</p>
 <h2>Traffic</h2>
-<p>Network rates and totals cover the whole server. The collector does not read the proxy access log, so per-app request counts, response times and failure rates are unavailable.</p>
+<p>Network rates and totals cover the whole server. Where the server publishes <a href="/load/">app traffic</a>, the collector groups apps with few requests to protect visitors.</p>
 <h2>Checks</h2>
 <p>Open a <a href="/assurance/">hardening check</a> to see each result and any published explanation. An accepted exception keeps the underlying result and the reason for accepting it. Each check has its own counts.</p>
 <h2>What is shared</h2>

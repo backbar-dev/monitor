@@ -15,7 +15,7 @@
   {{with $r.Benchmark}}<div><dt>Benchmark:</dt><dd>{{.Name}}{{if .Content}}, content {{deref .Content}}{{end}}</dd></div>
   <div><dt>Tailoring:</dt><dd>{{if .TailoringSHA256}}SHA-256 <code>{{short (deref .TailoringSHA256) 16}}</code>{{else}}Not recorded{{end}}</dd></div>{{end}}
   <div><dt>Component:</dt><dd>{{$r.Component.Name}}{{if $r.Component.Commit}}, commit <code>{{short (deref $r.Component.Commit) 12}}</code>{{end}}</dd></div>
-  <div><dt>Started:</dt><dd>{{if $r.Started}}{{whenp $r.Started}}{{else}}Not recorded{{end}}</dd></div>
+  {{with $r.Started}}<div><dt>Started:</dt><dd>{{whenp .}}</dd></div>{{end}}
   <div><dt>Completed:</dt><dd>{{whenp $r.Completed}}</dd></div>
   <div><dt>Collected:</dt><dd>{{when $r.Collected}}</dd></div>
   <div><dt>Source:</dt><dd>SHA-256 <code>{{short $r.SourceSHA256 16}}</code></dd></div>
