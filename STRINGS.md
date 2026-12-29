@@ -6,6 +6,12 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 30 December 2026 · Host maintenance
+
+- Job completed · Settings may be unchanged.
+- Check the settings in use · Last successful run
+- The last applied commit differs from the deployed commit.
+
 ## 30 December 2026 · Earlier audits and the current profile
 
 - Rules outside the current profile · Outside the current profile

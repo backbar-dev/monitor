@@ -107,18 +107,26 @@ func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 		}
 	}
 	name, no, zero := "Trial OS", false, 0
+	applied, deployed := strings.Repeat("a", 40), strings.Repeat("b", 40)
 	yes, versions := true, "2.9.10.7, 2.8.11.5"
 	documents := map[string]any{
 		"system.json": evidence.System{
 			DetailHeader: header(evidence.KindSystem),
 			OS:           &evidence.OperatingSystem{Name: &name},
+			Machine:      &evidence.SystemMachine{AppliedCommit: &applied, DeployedCommit: &deployed},
 			Restart:      &evidence.SystemRestart{Needed: &no},
 		},
 		"packages.json": evidence.Packages{
 			DetailHeader: header(evidence.KindPackages),
 			Counts:       evidence.PackageCounts{Installed: &zero},
 		},
-		"jobs.json": evidence.Jobs{DetailHeader: header(evidence.KindJobs)},
+		"jobs.json": evidence.Jobs{
+			DetailHeader: header(evidence.KindJobs),
+			Jobs: []evidence.ScheduledJob{
+				{Unit: "vps-host-apply.service", LastResult: "succeeded"},
+				{Unit: "vps-backup.service", LastResult: "succeeded"},
+			},
+		},
 		"updates.json": evidence.Updates{
 			DetailHeader: header(evidence.KindUpdates),
 			Host: evidence.UpdateHost{
@@ -398,5 +406,35 @@ func TestDeploymentOutcomes(t *testing.T) {
 		if strings.Contains(timeline, "Release unconfirmed") != legacy || !strings.Contains(timeline, "Succeeded") {
 			t.Errorf("timeline for %s should qualify only affected deployments", version)
 		}
+	}
+}
+
+// A maintenance job can exit successfully without applying the deployed commit.
+func TestMaintenanceJobAndSettings(t *testing.T) {
+	snap := rvNewSnap(t)
+	timeline := rvTimelineFile()
+	event := timeline["events"].([]any)[0].(map[string]any)
+	event["kind"] = "host maintenance"
+	snap.put("timeline.json", timeline)
+	old := rvMainOf(rvBody(t, snap.server(), "/timeline/"))
+	if !strings.Contains(old, "Job completed") || strings.Contains(old, "/system/#machine") {
+		t.Error("the older feed should show a completed job without linking to missing settings")
+	}
+
+	dir := snap.write()
+	writeDetailReadings(t, filepath.Join(dir, "snapshots", reviewerSnapID), evidence.UpdateApps{Status: "not measured", Reason: "No images have been recorded."})
+	h := newServer(t, Site{}, opts{dir: dir, now: reviewerNow})
+	history := rvMainOf(rvBody(t, h, "/timeline/"))
+	if !strings.Contains(history, `href="/system/#machine"`) || !strings.Contains(history, "Held for a person") {
+		t.Error("the timeline lost the link to current settings or the earlier hold")
+	}
+	system := rvMainOf(rvBody(t, h, "/system/"))
+	for _, body := range []string{history, system} {
+		if strings.Count(body, "Job completed") != 1 || !strings.Contains(body, "Settings may be unchanged.") || !strings.Contains(body, ">Succeeded<") {
+			t.Error("only the successful host maintenance job needs a qualification")
+		}
+	}
+	if !strings.Contains(system, `id="machine"`) || !strings.Contains(system, "The last applied commit differs from the deployed commit.") || !strings.Contains(system, ` open><summary>Compare applied and deployed commits`) || strings.Contains(system, "next maintenance window") {
+		t.Error("show the two commits without promising a future update")
 	}
 }

@@ -47,6 +47,8 @@ Use Overview, Sites and apps, Ubuntu server and Activity as primary navigation. 
 | p95 | 95% of requests finished within about 200 ms | Estimated p95, population, time window and histogram method |
 | Not reported | Explain the reason where known | Last observation, missing source, withheld result or insufficient requests |
 
+A successful maintenance job can leave the server settings unchanged. Compare the applied and deployed commits separately. When they differ, show both without predicting when the server will apply the change.
+
 A snapshot supplies one rule reference per suite. The dated run owns its results, counts and exceptions. Label the reference and settings as current even on an earlier run. If the current profile leaves out a rule that the run recorded, keep the entry and show the current reason separately.
 
 ## Measure once and reuse
