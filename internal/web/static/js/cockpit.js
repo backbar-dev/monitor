@@ -29,9 +29,13 @@
     signal = "CPU",
     page,
     serial = 0;
-  function deploymentOutcome(outcome, version) {
-    if (outcome === "the deploy did not finish")
-      return '<span class="deployment-failed">Deployment failed after the release went live</span>';
+  function deploymentOutcome(outcome, version, reason) {
+    if (outcome === "the deploy did not finish" ||
+        (outcome === "failed" && reason === "The new release went live, but a step of the deploy failed."))
+      return '<span class="deployment-failed">Deployment failed</span><br><small>The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it.</small>';
+    if (outcome === "rolled back, probes failed" ||
+        (outcome === "rolled back" && reason === "The previous release was restored, but a site did not answer its checks then either."))
+      return '<span class="deployment-failed">Checks failed after rollback</span>';
     if (["0.4.1", "v0.4.1"].includes(version)) {
       if (outcome === "live, probes passed")
         return "Sites answered. The release is unconfirmed.";
@@ -799,7 +803,7 @@
               date(e.at) +
               "</small>",
             e.kind === "deploy"
-              ? deploymentOutcome(e.outcome, s.collector?.version)
+              ? deploymentOutcome(e.outcome, s.collector?.version, e.reason)
               : esc(e.outcome),
           ),
         )

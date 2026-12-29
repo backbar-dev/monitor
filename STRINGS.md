@@ -13,7 +13,9 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 
 ## 29 December 2026 · Deployment outcomes and service scope
 
-- Recorded at · Deployment failed after the release went live · Full deployment history
+- Recorded at · Deployment failed · Full deployment history
+- The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it.
+- Checks failed after rollback · The server restored the previous release, but a site still failed its checks.
 - Collector 0.4.1 can report successful checks after a rollback. The sites may have answered on the previous release.
 - Sites answered. The release is unconfirmed. · Release unconfirmed
 - Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.
@@ -21,7 +23,7 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 
 ## 29 December 2026 · Reading an audit with its rule reference
 
-- Requirement · Why it matters · Expected value · Finding · How the rule is handled · How to address a failure
+- Requirement · Why it matters · Finding · How the rule is handled · How to address a failure
 - Tested on GitHub, not on this server. · Tested on this server.
 - Rules left out · Back to the run results · Service · Rule reference
 - The profile leaves these rules out of the audit. They have no result and do not count as exceptions.

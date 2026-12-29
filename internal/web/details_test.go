@@ -364,17 +364,27 @@ func TestDeploymentOutcomes(t *testing.T) {
 		d["status"] = "measured"
 		d["deployments"] = []any{
 			map[string]any{"outcome": "the deploy did not finish", "at": "2026-12-06T20:01:00Z"},
+			map[string]any{"outcome": "rolled back, probes failed", "at": "2026-12-06T19:30:00Z"},
 			map[string]any{"outcome": "live, probes passed", "at": "2026-12-06T20:00:00Z", "sites_answered": 3},
 			map[string]any{"outcome": "rolled back", "at": "2026-12-06T19:00:00Z"},
 		}
 		snap.put("deployments.json", d)
-		h := snap.put("timeline.json", rvTimelineFile()).server()
+		events := rvTimelineFile()
+		entry := events["events"].([]any)[3].(map[string]any)
+		entry["outcome"] = "failed"
+		entry["reason"] = "The new release went live, but a step of the deploy failed."
+		h := snap.put("timeline.json", events).server()
 		body := rvMainOf(rvBody(t, h, "/deployments/"))
 		legacy := version != "0.6.1"
-		if !strings.Contains(body, `class="badge badge--danger">Deployment failed after the release went live`) || !strings.Contains(body, "Rolled back to the previous release") || strings.Contains(body, "No outcome recorded") || strings.Contains(body, "The release is unconfirmed.") != legacy || strings.Contains(body, "Live, and every site answered") == legacy {
+		if !strings.Contains(body, `class="badge badge--danger">Deployment failed</span>`) ||
+			!strings.Contains(body, `class="badge badge--danger">Checks failed after rollback</span>`) ||
+			!strings.Contains(body, "Some or all apps may still run the version before it.") || !strings.Contains(body, "Rolled back to the previous release") || strings.Contains(body, "No outcome recorded") || strings.Contains(body, "The release is unconfirmed.") != legacy || strings.Contains(body, "Live, and every site answered") == legacy {
 			t.Errorf("deployment report for %s lost the failure, rollback or release status", version)
 		}
 		timeline := rvTextOf(rvMainOf(rvBody(t, h, "/timeline/")))
+		if strings.Contains(timeline, "The new release went live") || !strings.Contains(timeline, "Some or all apps may still run the version before it.") {
+			t.Errorf("timeline for %s overstates the result of a directory switch", version)
+		}
 		if strings.Contains(timeline, "Release unconfirmed") != legacy || !strings.Contains(timeline, "Succeeded") {
 			t.Errorf("timeline for %s should qualify only affected deployments", version)
 		}

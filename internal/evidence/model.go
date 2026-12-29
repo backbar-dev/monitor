@@ -319,7 +319,6 @@ type Exception struct {
 
 // Result is one rule or check.
 type Result struct {
-	Expected   *string    `json:"expected"`
 	Service    string     `json:"service,omitempty"`
 	URL        string     `json:"url,omitempty"`
 	Section    string     `json:"section,omitempty"`

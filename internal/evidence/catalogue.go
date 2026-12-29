@@ -51,7 +51,6 @@ var catalogueSuites = map[string]string{
 	"catalogue/docker-host.json":      "docker-host",
 	"catalogue/container-policy.json": "container-policy",
 	"catalogue/ssh.json":              "ssh",
-	"catalogue/gateway.json":          "gateway",
 }
 
 func (s *Snapshot) attachCatalogue(path string, data []byte) error {

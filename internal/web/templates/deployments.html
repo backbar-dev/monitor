@@ -14,7 +14,8 @@
   {{range $d.Deployments}}
   <tr>
     <td>{{when .At}}</td>
-    <td>{{if eq .Outcome "the deploy did not finish"}}<span class="badge badge--danger">Deployment failed after the release went live</span>
+    <td>{{if eq .Outcome "the deploy did not finish"}}<span class="badge badge--danger">Deployment failed</span><br><span class="hint-inline">The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it.</span>
+    {{else if eq .Outcome "rolled back, probes failed"}}<span class="badge badge--danger">Checks failed after rollback</span><br><span class="hint-inline">The server restored the previous release, but a site still failed its checks.</span>
     {{else if and $legacy (eq .Outcome "live, probes passed")}}<span class="badge badge--warning">Sites answered. The release is unconfirmed.</span>
     {{else if eq .Outcome "live, probes passed"}}<span class="badge badge--success">Live, and every site answered</span>{{else if eq .Outcome "rolled back"}}<span class="badge badge--warning">Rolled back to the previous release</span>{{else if eq .Outcome "live, probes failed"}}<span class="badge badge--danger">Live, but a site did not answer</span>{{else if eq .Outcome "containers did not start"}}<span class="badge badge--danger">The containers did not start</span>{{else if eq .Outcome "recreated"}}<span class="badge">Containers recreated</span>{{else}}<span class="badge">No outcome recorded</span>{{end}}</td>
     <td class="num">{{if .SitesAnswered}}{{derefInt .SitesAnswered}}{{else}}–{{end}}</td>

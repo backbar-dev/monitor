@@ -74,7 +74,6 @@
     {{with .Requires}}<h2>Requirement</h2><p class="rule-text">{{.}}</p>{{end}}
     {{with .Why}}<h2>Why it matters</h2><p class="rule-text">{{.}}</p>{{end}}
   {{end}}
-  {{with .Expected}}<h2>Expected value</h2><p class="rule-text">{{.}}</p>{{end}}
   {{with .Detail}}<h2>Finding</h2><p class="rule-text">{{.}}</p>{{end}}
   {{with publicLink .URL}}<p><a href="{{.}}">Open the check on GitHub</a></p>{{end}}
   {{template "rule-exception" .}}

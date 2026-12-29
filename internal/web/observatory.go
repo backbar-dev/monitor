@@ -99,6 +99,15 @@ func timelineItems(st state, app string) []timelineItem {
 			if app != "" && (e.App == nil || *e.App != app) {
 				continue
 			}
+			// Collector 0.6.1 knows that the release directory changed.
+			// The new containers may never have started. Keep the original
+			// evidence intact, including any other reason for a failed check.
+			if e.Kind == "deploy" && e.Outcome == "failed" && e.Reason != nil && *e.Reason == "The new release went live, but a step of the deploy failed." {
+				view := *e
+				reason := "The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it."
+				view.Reason = &reason
+				e = &view
+			}
 			out = append(out, timelineItem{At: e.At, Event: e,
 				Unconfirmed: e.Kind == "deploy" && e.Outcome == "succeeded" && st.Snap.Summary.Collector.UnconfirmedDeployments(),
 				Failure:     e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == "held"})

@@ -113,13 +113,12 @@ func TestAuditCatalogue(t *testing.T) {
 		}
 	}
 	snap.put("assurance/index.json", index)
-	expected := "read-only"
 	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed", TestedOn: "this server",
 		Missing: []evidence.MissingField{{Field: "started", Reason: "Start was not captured."}},
 		Counts:  evidence.Counts{Pass: 1, Fail: 1},
 		Results: []evidence.Result{
-			{ID: "root", Service: "api", Result: "pass", Detail: "read-only", Expected: &expected},
-			{ID: "root", Service: "worker", Result: "fail", Detail: "writeable", Expected: &expected},
+			{ID: "root", Service: "api", Result: "pass", Detail: "read-only"},
+			{ID: "root", Service: "worker", Result: "fail", Detail: "writeable"},
 		}}
 	dir := snap.put(strings.Trim(path, "/")+".json", run).write()
 	cat := map[string]any{
@@ -141,7 +140,7 @@ func TestAuditCatalogue(t *testing.T) {
 		t.Error("missing due time")
 	}
 	detail := rvTextOf(rvMainOf(rvBody(t, h, path+"?rule=2&q=unexpected")))
-	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Expected value read-only", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "The profile sets this.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
+	for _, want := range []string{"Rule 1 of 2", "Root file system", "Service worker", "Finding writeable", "Use a read-only root.", "Avoid unexpected writes.", "The profile sets this.", "Check the image settings.", "Fixture notice <only>", "Start was not captured.", "Tested on this server."} {
 		if !strings.Contains(detail, want) {
 			t.Errorf("detail missing %q", want)
 		}
@@ -158,7 +157,7 @@ func TestAuditCatalogue(t *testing.T) {
 	if err := json.Unmarshal(answer.Body.Bytes(), &download); err != nil {
 		t.Fatal(err)
 	}
-	if answer.Code != 200 || !strings.HasPrefix(answer.Header().Get("Content-Disposition"), "attachment;") || answer.Header().Get("ETag") != "" || strings.Contains(answer.Body.String(), "unpublished") || len(download.Run.Results) != 2 || download.Run.Results[0].Service != "api" || download.Run.Results[1].Service != "worker" || download.Reference == nil || len(download.Reference.LeftOut) != 1 || download.Reference.Source.Notice != "Fixture notice <only>" {
+	if answer.Code != 200 || !strings.HasPrefix(answer.Header().Get("Content-Disposition"), "attachment;") || answer.Header().Get("ETag") != "" || strings.Contains(answer.Body.String(), "unpublished") || strings.Contains(answer.Body.String(), `"expected":`) || len(download.Run.Results) != 2 || download.Run.Results[0].Service != "api" || download.Run.Results[1].Service != "worker" || download.Reference == nil || len(download.Reference.LeftOut) != 1 || download.Reference.Source.Notice != "Fixture notice <only>" {
 		t.Error("download must contain the unfiltered results, omissions and notice, using only supported fields")
 	}
 }
