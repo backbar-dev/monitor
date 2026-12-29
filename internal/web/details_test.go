@@ -150,3 +150,28 @@ func writeDetailReadings(t *testing.T, dir string) {
 	check(err)
 	check(os.WriteFile(manifestPath, raw, 0o644))
 }
+
+func TestRunScore(t *testing.T) {
+	// Lynis can report an index of 72 even when only two checks passed.
+	for _, tc := range []struct {
+		suite      string
+		score      *evidence.Score
+		want, omit string
+	}{
+		{"lynis", &evidence.Score{Numerator: 72, Denominator: 100}, "72 out of 100", "rules that were evaluated passed"},
+		{"cis-host", &evidence.Score{Numerator: 2, Denominator: 3}, "2 of 3 rules that were evaluated passed", "hardening index"},
+		{"lynis", nil, "Every result", "hardening index"},
+	} {
+		run := evidence.Run{
+			Schema: evidence.Schema, Kind: evidence.KindAssuranceRun,
+			Suite: tc.suite, RunID: tc.suite + "-2026-12-06T10-31-05Z-012345",
+			Outcome: "completed", Counts: evidence.Counts{Pass: 2, Fail: 1}, Score: tc.score,
+		}
+		path := "assurance/" + run.Suite + "/" + run.RunID
+		snap := rvNewSnap(t).put(path+".json", run)
+		body := rvTextOf(rvMainOf(rvBody(t, snap.server(), "/"+path+"/")))
+		if !strings.Contains(body, tc.want) || strings.Contains(body, tc.omit) {
+			t.Errorf("%s: want %q without %q, got %q", path, tc.want, tc.omit, body)
+		}
+	}
+}
