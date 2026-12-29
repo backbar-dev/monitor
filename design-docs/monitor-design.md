@@ -47,6 +47,8 @@ Use Overview, Sites and apps, Ubuntu server and Activity as primary navigation. 
 | p95 | 95% of requests finished within about 200 ms | Estimated p95, population, time window and histogram method |
 | Not reported | Explain the reason where known | Last observation, missing source, withheld result or insufficient requests |
 
+A snapshot supplies one rule reference per suite. The dated run owns its results, counts and exceptions. Label the reference and settings as current even on an earlier run. If the current profile leaves out a rule that the run recorded, keep the entry and show the current reason separately.
+
 ## Measure once and reuse
 
 Keep the existing boundary. Producers write bounded results. The host collector normalises them into versioned snapshots. Monitor reads a verified snapshot and builds one presentation model for HTML and refreshes. Keep the public API compatible. The browser never needs a second monitoring stack. Avoid a new resident agent, database, shell command per visitor or direct access to Docker from the web app.
