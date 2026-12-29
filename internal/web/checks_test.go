@@ -162,6 +162,64 @@ func TestAuditCatalogue(t *testing.T) {
 	}
 }
 
+func TestAppContainerChecks(t *testing.T) {
+	const suite = "container-policy"
+	const id = "container-policy-2026-12-06T10-40-00Z-abcdef"
+	const path = "/assurance/" + suite + "/" + id + "/"
+	snap := rvNewSnap(t)
+	services := rvJSONOf(t, snap.files["services.json"])
+	for _, item := range services["apps"].([]any) {
+		a := item.(map[string]any)
+		if a["name"] == "monitor" {
+			a["containers"] = []evidence.ServiceContainer{{Service: "api", Main: true}, {Service: "api"}, {Service: "other"}}
+		}
+	}
+	snap.put("services.json", services)
+	index := rvJSONOf(t, snap.files["assurance/index.json"])
+	counts := evidence.Counts{Pass: 1, Fail: 1}
+	for _, item := range index["suites"].([]any) {
+		s := item.(map[string]any)
+		if s["suite"] == suite {
+			ref := evidence.RunRef{RunID: id, Outcome: "completed", Counts: counts}
+			s["last_success"] = ref
+			s["runs"] = []evidence.RunRef{ref}
+		}
+	}
+	snap.put("assurance/index.json", index)
+	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: suite, RunID: id, Outcome: "completed", Counts: counts,
+		Results: []evidence.Result{
+			{ID: "disk", Title: "Mount", Service: "api-worker", Result: "fail", Detail: "Writable"},
+			{ID: "disk", Title: "Mount", Service: "api", Result: "pass", Detail: "Read only"},
+		}}
+	h := snap.put(strings.Trim(path, "/")+".json", run).server()
+	app := rvBody(t, h, "/services/monitor/")
+	target := path + "?service=api"
+	if strings.Count(app, `href="`+target+`"`) != 1 || strings.Contains(app, path+"?service=other") || strings.Contains(app, path+"?service=api-worker") {
+		t.Fatal("link only to a published check of this app's actual service, once")
+	}
+	all := rvBody(t, h, target)
+	if !strings.Contains(all, `value="api" selected`) || strings.Contains(all, "Writable") || !strings.Contains(all, `change from:#check-service`) {
+		t.Fatal("missing selected service")
+	}
+	part := do(h, "GET", target+"&result=pass", map[string]string{"HX-Request": "true", "HX-Target": "check-results"})
+	htmlBody := part.Body.String()
+	if !strings.Contains(htmlBody, "Read only") || strings.Contains(htmlBody, "Writable") || strings.Contains(htmlBody, "<form") {
+		t.Fatal("the service filter included a worker or replaced the controls")
+	}
+	match := regexp.MustCompile(`id="rule-2" href="([^"]+)"`).FindStringSubmatch(htmlBody)
+	if len(match) != 2 {
+		t.Fatal("missing rule link")
+	}
+	detail := rvBody(t, h, html.UnescapeString(match[1]))
+	if !strings.Contains(detail, `?result=pass&amp;service=api#rule-2`) || !strings.Contains(detail, "Service <strong>api</strong>") {
+		t.Fatal("lost service or result on return")
+	}
+	missing := rvBody(t, h, path+"?service=unknown")
+	if !strings.Contains(missing, "This service is missing") || strings.Contains(missing, "id=\"rule-") {
+		t.Fatal("an absent service broadened the results")
+	}
+}
+
 func TestGatewayRunLocation(t *testing.T) {
 	const id = "gateway-2026-12-06T10-31-05Z-012345"
 	run := evidence.Run{Schema: evidence.Schema, Kind: evidence.KindAssuranceRun, Suite: "gateway", RunID: id, Outcome: "completed", TestedOn: "GitHub", URL: "https://example.org/run", Results: []evidence.Result{{ID: "g1", Result: "pass", URL: "https://example.org/step"}}}

@@ -1,4 +1,5 @@
 {{define "check-results"}}{{with .Data}}
+{{if .MissingService}}<p role="status">This service is missing from the run. <a href="/assurance/{{.Run.Suite}}/{{.Run.RunID}}/">See all results</a></p>{{else}}
 {{if .MissingRule}}<p class="message message--warning">This rule is outside the current results. Choose a rule below or change the filters.</p>{{end}}
 <p class="reading-note" role="status">{{if .CheckTotal}}Showing {{.CheckStart}}–{{.CheckEnd}} of {{.CheckTotal}} {{if .Omitted}}rules left out{{else}}results{{end}}.{{else}}No rules match these filters.{{end}}</p>
 {{template "check-pager" .}}
@@ -18,10 +19,10 @@
   {{with .Check}}
   <li class="card bb-panel check-result check-result--{{.Result}}">
     <div class="reading-row">
-      <h3><a id="rule-{{$row.Index}}" href="{{$row.Link}}">{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}</a></h3>
+      <h3><a id="rule-{{$row.Index}}" href="{{$row.Link}}">{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}{{with .Service}} · {{.}}{{end}}</a></h3>
       <span class="result result--{{.Result}}">{{result .Result}}</span>
     </div>
-    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{with .Service}} · Service <strong>{{.}}</strong>{{end}}{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
+    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
     {{if or $row.SectionLabel $row.Severity}}
     <dl class="reading-grid">
       {{with $row.SectionLabel}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
@@ -33,6 +34,7 @@
   </li>
   {{end}}{{end}}
 </ol>
+{{end}}
 {{end}}
 {{end}}
 {{end}}

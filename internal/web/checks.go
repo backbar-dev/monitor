@@ -36,11 +36,13 @@ type checkDetail struct {
 }
 
 type checkList struct {
-	Catalogue *evidence.Catalogue
-	Omitted   bool
+	Catalogue      *evidence.Catalogue
+	Omitted        bool
+	MissingService bool
 
 	Run                              *evidence.Run
-	Query, Filter, Section           string
+	Query, Filter, Section, Service  string
+	Services                         []string
 	Sections                         []checkSection
 	Rows                             []checkRow
 	CheckStart, CheckEnd, CheckTotal int
@@ -97,6 +99,12 @@ func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkL
 		if resultFilters[q.Get("result")] {
 			d.Filter = q.Get("result")
 		}
+		if run.Suite == "container-policy" {
+			d.serviceOptions(q.Get("service"))
+			if d.MissingService {
+				return d
+			}
+		}
 		for i := range run.Results {
 			res := &run.Results[i]
 			row := checkRow{Check: res, Index: i + 1, Title: res.Title, Section: res.Section, Severity: res.Severity}
@@ -116,6 +124,7 @@ func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkL
 	filtered := d.Rows[:0]
 	for _, row := range d.Rows {
 		if (d.Section == "" || row.Section == d.Section || strings.HasPrefix(row.Section, d.Section+".")) &&
+			(d.Service == "" || (row.Check != nil && row.Check.Service == d.Service)) &&
 			(d.Filter == "" || (row.Check != nil && row.Check.Result == d.Filter)) && row.matches(needle) {
 			filtered = append(filtered, row)
 		}
@@ -156,6 +165,23 @@ func listChecks(run *evidence.Run, cat *evidence.Catalogue, q url.Values) checkL
 		d.CheckNext = d.link(page+1, 0)
 	}
 	return d
+}
+
+// Text search for "api" would include "api-worker". Keep service
+// selection exact and independent of the other filters.
+func (d *checkList) serviceOptions(name string) {
+	seen := runServices(d.Run)
+	for service := range seen {
+		if service != "" && len(seen) > 1 {
+			d.Services = append(d.Services, service)
+		}
+	}
+	sort.Strings(d.Services)
+	if name != "" && !seen[name] {
+		d.MissingService = true
+		return
+	}
+	d.Service = name
 }
 
 // The publisher can label both "5" and "5.1". Keep their order and
@@ -209,6 +235,9 @@ func (d *checkList) link(page, index int) string {
 	if d.Filter != "" {
 		q.Set("result", d.Filter)
 	}
+	if d.Service != "" {
+		q.Set("service", d.Service)
+	}
 	if d.Section != "" {
 		q.Set("section", d.Section)
 	}
@@ -240,6 +269,48 @@ func (d *checkList) position(index int) *checkDetail {
 			selection.Next = d.link((i+1)/checkPageSize+1, d.Rows[i+1].Index)
 		}
 		return selection
+	}
+	return nil
+}
+
+func runServices(run *evidence.Run) map[string]bool {
+	services := make(map[string]bool)
+	for _, r := range run.Results {
+		services[r.Service] = true
+	}
+	return services
+}
+
+type auditLink struct {
+	Service, Path string
+	Completed     *string
+}
+
+// Only connect services named by both the inventory and the dated run.
+// The app name need not be a Compose service. Do not infer a match from it.
+func containerChecks(sn *evidence.Snapshot, app evidence.App) []auditLink {
+	if len(app.Containers) == 0 {
+		return nil
+	}
+	for _, suite := range sn.Index.Suites {
+		if suite.Suite != "container-policy" || suite.LastSuccess == nil {
+			continue
+		}
+		run, _, ok := sn.Run(suite.Suite, suite.LastSuccess.RunID)
+		if !ok {
+			return nil
+		}
+		found := runServices(run)
+		var links []auditLink
+		for _, c := range app.Containers {
+			if c.Service == "" || !found[c.Service] {
+				continue
+			}
+			delete(found, c.Service)
+			filter := checkList{Run: run, Service: c.Service}
+			links = append(links, auditLink{c.Service, filter.link(1, 0), run.Completed})
+		}
+		return links
 	}
 	return nil
 }

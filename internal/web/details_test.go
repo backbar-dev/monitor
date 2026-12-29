@@ -373,6 +373,12 @@ func TestDeploymentOutcomes(t *testing.T) {
 		entry := events["events"].([]any)[3].(map[string]any)
 		entry["outcome"] = "failed"
 		entry["reason"] = "The new release went live, but a step of the deploy failed."
+		rollback := events["events"].([]any)[8].(map[string]any)
+		rollback["outcome"] = "rolled back"
+		rollback["reason"] = "The previous release was restored, but a site did not answer its checks then either."
+		ordinary := events["events"].([]any)[13].(map[string]any)
+		ordinary["outcome"] = "rolled back"
+		ordinary["reason"] = "The new release did not pass its checks, so the previous release was restored."
 		h := snap.put("timeline.json", events).server()
 		body := rvMainOf(rvBody(t, h, "/deployments/"))
 		legacy := version != "0.6.1"
@@ -381,7 +387,11 @@ func TestDeploymentOutcomes(t *testing.T) {
 			!strings.Contains(body, "Some or all apps may still run the version before it.") || !strings.Contains(body, "Rolled back to the previous release") || strings.Contains(body, "No outcome recorded") || strings.Contains(body, "The release is unconfirmed.") != legacy || strings.Contains(body, "Live, and every site answered") == legacy {
 			t.Errorf("deployment report for %s lost the failure, rollback or release status", version)
 		}
-		timeline := rvTextOf(rvMainOf(rvBody(t, h, "/timeline/")))
+		page := rvMainOf(rvBody(t, h, "/timeline/"))
+		if strings.Count(page, `class="badge badge--danger">Checks failed after rollback</span>`) != 1 || !strings.Contains(page, `class="badge badge--warning">Rolled back to the previous release</span>`) {
+			t.Errorf("timeline for %s must distinguish a failed recovery from an ordinary rollback", version)
+		}
+		timeline := rvTextOf(page)
 		if strings.Contains(timeline, "The new release went live") || !strings.Contains(timeline, "Some or all apps may still run the version before it.") {
 			t.Errorf("timeline for %s overstates the result of a directory switch", version)
 		}

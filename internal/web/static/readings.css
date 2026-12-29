@@ -134,6 +134,7 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
 }
 .reading-tools .field { margin: 0; flex: 1 1 12rem; min-width: 0; }
 .reading-tools .field:first-child { flex: 3 1 22rem; }
+#check-search:has(#check-service) .field:first-child { flex-basis: 100%; }
 .monitor-detail .reading-tools :is(input[type=search],select,button) {
   margin: 0;
   width: 100%;
