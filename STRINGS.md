@@ -6,6 +6,11 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 29 December 2026 · Links from the dashboard
+
+- Open this report · All audit reports · Hardening reports
+- The dashboard links a service name to its inventory, a date to that run and a rule to its finding.
+
 ## 29 December 2026 · Deployment outcomes and service scope
 
 - Recorded at · Deployment failed after the release went live · Full deployment history
