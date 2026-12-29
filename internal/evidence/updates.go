@@ -41,7 +41,7 @@ type UpdateCounts struct {
 
 // UpdateRestart records whether a host update was followed by a restart.
 type UpdateRestart struct {
-	State string  `json:"state"`
+	State *string `json:"state"`
 	At    *string `json:"at"`
 }
 

@@ -59,6 +59,19 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 			t.Errorf("%s did not load the newly published reading", part)
 		}
 	}
+	// An unreadable source must stay unknown through the public API.
+	for part, want := range map[string][]string{
+		"updates":         {`"state":null`},
+		"jobs":            {`"failed_units":null`},
+		"vulnerabilities": {`"services":null`, `"apps":null`},
+	} {
+		data := read(part, reviewerSnapID)
+		for _, field := range want {
+			if !strings.Contains(string(data), field) {
+				t.Errorf("%s did not preserve %s", part, field)
+			}
+		}
+	}
 	system := get(h, "/system/")
 	for _, field := range []string{"<dt>Distribution</dt><dd>Trial OS</dd>", "<dt>Restart needed</dt><dd>No</dd>"} {
 		if system.Code != http.StatusOK || !strings.Contains(system.Body.String(), field) {
@@ -66,7 +79,7 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 		}
 	}
 	history := get(h, "/updates/").Body.String()
-	for _, reason := range []string{"Some transactions were omitted.", "No images have been recorded."} {
+	for _, reason := range []string{"Some transactions were omitted.", "No images have been recorded.", "Restart status not recorded"} {
 		if !strings.Contains(history, reason) {
 			t.Errorf("missing update history explanation %q", reason)
 		}
@@ -105,10 +118,16 @@ func writeDetailReadings(t *testing.T, dir string) {
 		"jobs.json": evidence.Jobs{DetailHeader: header(evidence.KindJobs)},
 		"updates.json": evidence.Updates{
 			DetailHeader: header(evidence.KindUpdates),
-			Host:         evidence.UpdateHost{Status: evidence.Measured, Reason: "Some transactions were omitted."},
-			Apps:         evidence.UpdateApps{Status: "not measured", Reason: "No images have been recorded."},
+			Host: evidence.UpdateHost{
+				Status: evidence.Measured, Reason: "Some transactions were omitted.",
+				Runs: []evidence.HostUpdateRun{{ID: "run-1"}},
+			},
+			Apps: evidence.UpdateApps{Status: "not measured", Reason: "No images have been recorded."},
 		},
-		"vulnerabilities.json": evidence.Vulnerabilities{DetailHeader: header(evidence.KindVulnerabilities)},
+		"vulnerabilities.json": evidence.Vulnerabilities{
+			DetailHeader: header(evidence.KindVulnerabilities),
+			Images:       []evidence.VulnerabilityImage{{Image: "example"}},
+		},
 	}
 
 	var optional []evidence.ManifestFile
