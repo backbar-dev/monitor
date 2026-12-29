@@ -65,7 +65,7 @@ func (r checkRow) matches(needle string) bool {
 		searchable = append(searchable, o.ID, o.Reason)
 	} else {
 		res := r.Check
-		searchable = append(searchable, res.ID, res.Detail, res.Service, firstText("", res.Expected))
+		searchable = append(searchable, res.ID, res.Detail, res.Service)
 		if ex := res.Exception; ex != nil {
 			searchable = append(searchable, ex.Title, ex.Section, ex.Reason)
 		}
