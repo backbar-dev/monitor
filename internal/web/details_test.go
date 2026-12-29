@@ -227,3 +227,27 @@ func TestRefusedSuiteExplainsOnce(t *testing.T) {
 		t.Errorf("got the refusal reason %d times, want once", count)
 	}
 }
+
+func TestServiceMemoryWithoutAReading(t *testing.T) {
+	const why = "No running container's memory could be read."
+	limit, zero := 384.0, 0.0
+	for _, tc := range []struct {
+		usage evidence.Metric
+		want  string
+	}{
+		{evidence.Metric{Status: evidence.Unavailable, Reason: why}, "Unavailable " + why},
+		{evidence.Metric{Status: evidence.Measured, Unit: "MiB", Value: &zero}, "0 MiB of 384 MiB"},
+	} {
+		snap := rvNewSnap(t)
+		services := rvJSONOf(t, snap.files["services.json"])
+		app := services["apps"].([]any)[0].(map[string]any)
+		app["memory_mib"] = tc.usage
+		app["limits"] = evidence.Limits{MemoryMiB: evidence.Metric{Status: evidence.Measured, Unit: "MiB", Value: &limit}}
+		h := snap.put("services.json", services).server()
+		body := rvTextOf(rvMainOf(rvBody(t, h, "/services/"+app["name"].(string)+"/")))
+		usage := strings.TrimSpace(rvAfterUntil(body, "Memory in use", 180, "Restarts"))
+		if usage != tc.want || !strings.Contains(body, "Memory limit 384 MiB") {
+			t.Errorf("usage %q, want %q and a separate memory limit of 384 MiB", usage, tc.want)
+		}
+	}
+}

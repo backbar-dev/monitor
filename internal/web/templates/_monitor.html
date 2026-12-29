@@ -18,7 +18,14 @@
 {{define "fact"}}
 <div class="fact bb-stat{{if not .M.OK}} fact--missing bb-stat--missing{{end}}">
   <dt>{{template "fact-icon" .Icon}}{{.Label}}</dt>
-  <dd><span class="fact-value bb-value metric-figure">{{metric .M}}</span>{{if .Of}}<span class="fact-of bb-unit"> of {{.Of}}</span>{{end}}</dd>
+  <dd>
+    <span class="fact-value bb-value metric-figure">{{metric .M}}</span>
+    {{if .M.OK}}
+      {{with .Of}}<span class="fact-of bb-unit">of {{.}}</span>{{end}}
+    {{else}}
+      {{with .M.Reason}}<span class="reading-note">{{.}}</span>{{end}}
+    {{end}}
+  </dd>
 </div>
 {{end}}
 
