@@ -48,10 +48,10 @@ above also records decisions about capabilities outside these routes.
 | Read resource history `page.resources` | `GET /resources/{$}` | yes | yes | yes | yes | yes | yes |
 | List published service measurements and hardening facts `page.services` | `GET /services/{$}` | yes | yes | yes | yes | yes | yes |
 | Read one app’s published measurements `page.service` | `GET /services/{name}/{$}` | yes | yes | yes | yes | yes | yes |
-| Read system facts and scheduled jobs `page.system` | `GET /system/` | yes | yes | yes | yes | yes | yes |
-| Read the published package inventory `page.packages` | `GET /packages/` | yes | yes | yes | yes | yes | yes |
-| Read host and app update history `page.updates` | `GET /updates/` | yes | yes | yes | yes | yes | yes |
-| Read published image vulnerability findings `page.vulnerabilities` | `GET /vulnerabilities/` | yes | yes | yes | yes | yes | yes |
+| Read system facts and scheduled jobs `page.system` | `GET /system/{$}` | yes | yes | yes | yes | yes | yes |
+| Read the published package inventory `page.packages` | `GET /packages/{$}` | yes | yes | yes | yes | yes | yes |
+| Read host and app update history `page.updates` | `GET /updates/{$}` | yes | yes | yes | yes | yes | yes |
+| Read published image vulnerability findings `page.vulnerabilities` | `GET /vulnerabilities/{$}` | yes | yes | yes | yes | yes | yes |
 | Read deployment history `page.deployments` | `GET /deployments/{$}` | yes | yes | yes | yes | yes | yes |
 | List assurance runs `page.assurance` | `GET /assurance/{$}` | yes | yes | yes | yes | yes | yes |
 | Read a sanitised assurance run `page.assurance-run` | `GET /assurance/{suite}/{run}/{$}` | yes | yes | yes | yes | yes | yes |

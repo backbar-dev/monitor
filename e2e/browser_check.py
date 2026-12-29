@@ -8,7 +8,7 @@ still in the app, it then adds a note through the htmx form and checks the
 Alpine counter; once the notes have been removed, it skips those steps.
 Add each new page to PAGES.
 
-    EVIDENCE_DIR=internal/evidence/testdata/evidence make run
+    make run
     python3 e2e/browser_check.py http://localhost:8080
 
 Needs: pip install playwright && playwright install chromium
@@ -64,6 +64,24 @@ def has_notes(browser):
     return resp is not None and resp.status != 404
 
 
+def detail_problem(page, path):
+    """Exercise CI's empty server, the older fixture and a populated snapshot."""
+    main = page.locator("main")
+    api = "/api/monitor/v1" + path.rstrip("/")
+    response = page.request.get(BASE + api)
+    if response.status != 200:
+        return f"{api} answered {response.status}"
+    evidence = response.json()
+    if evidence["snapshot"]["id"] is None:
+        if not main.get_by_text("Monitor has no evidence to show").is_visible():
+            return "missing warning for an unverified snapshot"
+    elif evidence["data"] is None:
+        if not main.get_by_text("This server does not publish these details.", exact=True).first.is_visible():
+            return "missing message for unpublished details"
+    elif not main.locator(f'a[href="{api}"]').first.is_visible():
+        return "missing link to the published reading"
+
+
 def main():
     problems = []
     with sync_playwright() as p:
@@ -98,9 +116,9 @@ def main():
                     heading = page.locator("main").get_by_role("heading", level=1, name=DETAIL_PAGES[path], exact=True)
                     if not heading.is_visible():
                         seen.append(f"missing heading {DETAIL_PAGES[path]!r}")
-                    missing = page.locator("main").get_by_text("This server does not publish these details.", exact=True)
-                    if not missing.first.is_visible():
-                        seen.append("missing message for unpublished details")
+                    problem = detail_problem(page, path)
+                    if problem:
+                        seen.append(problem)
                 if want != 200:
                     # The browser logs the page's own refusal; that is the point.
                     seen = [s for s in seen if f"status of {want}" not in s]
