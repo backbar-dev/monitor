@@ -1,0 +1,46 @@
+{{define "package-results"}}{{with .Data.PackageList}}
+{{if .Rows}}
+<p class="reading-note" role="status">Showing {{.First}}–{{.Last}} of {{.Total}} packages.</p>
+{{if or .Previous .Next}}
+<nav class="reading-row package-pagination" aria-label="Package pages"
+     hx-target="#package-results" hx-swap="innerHTML show:none focus-scroll:false" hx-sync="#package-search:replace" hx-push-url="true">
+  {{with .Previous}}<a id="package-previous" href="{{.}}" hx-get="{{.}}" rel="prev">Previous page</a>{{end}}
+  {{with .Next}}<a id="package-next" href="{{.}}" hx-get="{{.}}" rel="next">Next page</a>{{end}}
+</nav>
+{{end}}
+<div class="table-wrap bb-table-wrap" tabindex="0" role="region" aria-label="Package search results">
+  <table class="table bb-table package-table">
+    <thead><tr>
+      <th scope="col">Package</th><th scope="col">Installed version</th><th scope="col">Update</th>
+      <th scope="col">Architecture</th><th scope="col">Origin</th><th scope="col">History</th>
+    </tr></thead>
+    <tbody>
+    {{range .Rows}}
+      <tr>
+        <th scope="row"><code class="reading-code">{{known .Name}}</code></th>
+        <td data-label="Installed"><code class="reading-code">{{known .Version}}</code></td>
+        <td data-label="Update"><div class="package-state">
+          {{if .Waiting}}<span class="badge badge--warning">{{.State}}</span>
+            {{with .Update}}
+              <code class="reading-code">{{known .Version}}</code>
+              <dl class="package-update-flags reading-note">
+                <div><dt>Security</dt><dd>{{known .Security}}</dd></div>
+                <div><dt>Phased</dt><dd>{{known .Phased}}</dd></div>
+              </dl>
+            {{else}}<span class="reading-note">Version not recorded</span>{{end}}
+          {{else}}{{.State}}{{end}}
+        </div></td>
+        <td data-label="Architecture">{{known .Architecture}}</td>
+        <td data-label="Origin">{{known .Origin}}</td>
+        <td data-label="History">{{if .Changes}}<a href="{{.Changes}}" aria-label="Changes to {{.Name}}">Changes</a>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+
+{{else}}<p role="status">No packages match this search.</p>{{end}}
+{{else}}{{with .Data.Snap}}
+  {{with .Packages}}{{template "reading-source" .DetailHeader}}{{else}}{{template "reading-absent" .}}{{end}}
+{{else}}<p role="status">The package inventory is unavailable.</p>{{end}}{{end}}
+{{end}}

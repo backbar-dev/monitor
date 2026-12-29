@@ -87,13 +87,23 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, page
 	_, _ = buf.WriteTo(w)
 }
 
-// renderPartial writes one partial, for an htmx response. A refused form
-// answers 422: htmx (configured in layout.html) still shows the partial, with
-// its error, but reports the request as failed, so the form keeps its text.
-// The starter's notes are its only caller; an app that removes them keeps it
-// for its own htmx responses (docs/CONVENTIONS.md).
-//
-//lint:ignore U1000 kept for htmx responses after the starter's notes are removed
+// resultRequest distinguishes a filtered list from a whole page. Restoring
+// history must always get the full page, including the search controls.
+func resultRequest(w http.ResponseWriter, r *http.Request, target string) bool {
+	w.Header().Add("Vary", "HX-Request, HX-Target, HX-History-Restore-Request")
+	requested := r.Header.Get("HX-Target")
+	return r.Header.Get("HX-Request") == "true" && (requested == "" || requested == target) &&
+		r.Header.Get("HX-History-Restore-Request") != "true"
+}
+
+// A snapshot change may remove the run or the feed a visitor was searching.
+// Reopen the page with the current availability message and controls.
+func refreshResults(w http.ResponseWriter) {
+	w.Header().Set("HX-Refresh", "true")
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// renderPartial writes just the requested fragment.
 func (s *Server) renderPartial(w http.ResponseWriter, r *http.Request, status int, name string, data any) {
 	var buf bytes.Buffer
 	if err := s.pages.byName["_partials"].ExecuteTemplate(&buf, name, s.newView(r, "", data)); err != nil {

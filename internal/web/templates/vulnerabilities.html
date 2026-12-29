@@ -1,0 +1,75 @@
+{{define "content"}}{{with .Data}}
+<div class="bb-page-head"><div><h1>Image vulnerabilities</h1>
+<p class="lede">Trivy reports the critical and high severity findings it could read from running images.</p></div>
+ </div>
+{{template "freshness" .}}
+{{with .Snap}}
+<section class="card bb-panel" aria-labelledby="image-scan-title">
+  <div class="bb-panel-head"><h2 id="image-scan-title">Running image scan</h2>
+    {{if .Vulnerabilities}}<a href="/api/monitor/v1/vulnerabilities" aria-label="Vulnerability scan JSON">JSON</a>{{end}}
+  </div>
+  {{with .Vulnerabilities}}
+  {{template "reading-source" .DetailHeader}}
+  {{if eq .Status "measured"}}
+  {{if .Images}}
+  <ul class="reading-list image-scan-list">
+    {{range .Images}}
+    <li>
+      <h3 class="reading-row"><code class="reading-code">{{known .Image}}</code>
+        {{if .Scanned}}{{if deref2 .Scanned}}<span class="badge">Scanned</span>{{else}}<span class="badge badge--warning">Not scanned</span>{{end}}{{else}}<span class="badge badge--warning">Scan state not recorded</span>{{end}}
+      </h3>
+      {{if .Scanned}}
+        {{if deref2 .Scanned}}
+          {{with .Counts}}
+          <dl class="reading-grid">
+            <div><dt>Critical</dt><dd>{{known .Critical}}</dd></div>
+            <div><dt>High</dt><dd>{{known .High}}</dd></div>
+            <div><dt>Fixable findings</dt><dd>{{known .Fixable}}</dd></div>
+          </dl>
+          {{else}}<p class="reading-note">The image was scanned, but its severity counts were not recorded.</p>{{end}}
+        {{else}}<p class="message message--warning" role="status">Trivy could not scan this image. Severity counts are unavailable.</p>{{end}}
+      {{else}}<p class="message message--warning" role="status">The scan state was not recorded. Severity counts are unavailable.</p>{{end}}
+      <dl class="reading-grid">
+        <div><dt>Services</dt><dd>{{if eq .Services nil}}Not recorded{{else}}{{range $i, $service := .Services}}{{if $i}}, {{end}}{{$service}}{{else}}None listed{{end}}{{end}}</dd></div>
+        <div><dt>Apps</dt><dd>{{if eq .Apps nil}}Not recorded{{else}}{{range $i, $app := .Apps}}{{if $i}}, {{end}}{{with servicePath $.Data.Snap $app}}<a href="{{.}}">{{$app}}</a>{{else}}{{known $app}}{{end}}{{else}}None listed{{end}}{{end}}</dd></div>
+        <div class="reading-wide"><dt>Image digest</dt><dd><code class="reading-code">{{known .Digest}}</code></dd></div>
+        <div><dt>Findings left out</dt><dd>{{known .FindingsLeftOut}}</dd></div>
+      </dl>
+      {{if .Findings}}
+      <details class="reading-more">
+        <summary>Finding details ({{len .Findings}} listed)</summary>
+        <ul class="reading-list">
+        {{range .Findings}}
+          <li>
+            <div class="reading-row"><strong>{{known .Title}}</strong><span class="badge badge--warning">{{known .Severity}}</span></div>
+            <dl class="reading-grid">
+              <div><dt>Finding</dt><dd><code>{{known .ID}}</code></dd></div>
+              <div><dt>Package</dt><dd><code class="reading-code">{{known .Package}}</code></dd></div>
+              <div><dt>Installed version</dt><dd><code class="reading-code">{{known .Installed}}</code></dd></div>
+              <div><dt>Fixed version</dt><dd>{{with .Fixed}}<code class="reading-code">{{.}}</code>{{else}}No fixed version recorded{{end}}</dd></div>
+              <div><dt>First seen</dt><dd>{{known .FirstSeen}}</dd></div>
+            </dl>
+            {{with publicLink .URL}}<p><a href="{{.}}">Published vulnerability reference</a></p>{{end}}
+          </li>
+        {{end}}
+        </ul>
+      </details>
+      {{else}}<p class="reading-note">No individual finding details were listed for this image.</p>{{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{else}}<p>No image scan results were published.</p>{{end}}
+  <dl class="reading-grid">
+    <div><dt>Scan completed</dt><dd>{{template "system-time" .Completed}}</dd></div>
+    <div><dt>Scanner</dt><dd>{{with .Tool}}{{known .Name}} {{known .Version}}{{else}}Not recorded{{end}}</dd></div>
+    <div><dt>Vulnerability database updated</dt><dd>{{template "system-time" .DatabaseUpdatedAt}}</dd></div>
+    <div><dt>Severity levels included</dt><dd>{{if eq .Severities nil}}Not recorded{{else}}{{range $i, $severity := .Severities}}{{if $i}}, {{end}}{{$severity}}{{else}}None listed{{end}}{{end}}</dd></div>
+  </dl>
+  {{else}}
+  <p class="message message--warning" role="status">No image findings are shown because the scan was {{known .Status}}. {{.Reason}}</p>
+  {{end}}
+  {{template "reading-repeat" .Repeat}}
+  {{else}}{{template "reading-absent" .}}{{end}}
+</section>
+{{end}}
+{{end}}{{end}}

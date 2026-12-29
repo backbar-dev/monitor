@@ -1,0 +1,49 @@
+{{define "content"}}{{with .Data}}
+<div class="bb-page-head">
+  <div><h1>Update history</h1><p class="bb-subtitle">Recorded changes to the host and application images.</p></div>
+  {{with .Snap}}{{if .Updates}}<a href="/api/monitor/v1/updates">JSON</a>{{end}}{{end}}
+</div>
+{{template "freshness" .}}
+{{with .Snap}}
+  {{with .Updates}}
+    {{if .Host.Reason}}<p class="reading-note">{{.Host.Reason}}</p>
+    {{else if ne .Host.Status "measured"}}<p class="reading-note">Host update history is unavailable.</p>{{end}}
+    {{if .Apps.Reason}}<p class="reading-note">{{.Apps.Reason}}</p>
+    {{else if ne .Apps.Status "measured"}}<p class="reading-note">Application update history is unavailable.</p>{{end}}
+    <details class="reading-more"><summary>History coverage and sources</summary>
+    {{if eq .Host.Status "measured"}}
+      <p class="reading-note">Host history recorded since {{with .Host.RecordedSince}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}. Restart observations recorded since {{with .Host.RestartsRecordedSince}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}.</p>
+      {{with .Host.RunsLeftOut}}{{if positiveCount .}}<p class="hint">{{.}} older host update runs were omitted from this snapshot.</p>{{end}}{{end}}
+    {{end}}
+    {{if eq .Apps.Status "measured"}}
+      <p class="reading-note">Application image history recorded since {{with .Apps.RecordedSince}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}.</p>
+    {{end}}
+    {{template "reading-source" .DetailHeader}}
+    </details>
+  {{else}}{{template "reading-absent" .}}{{end}}
+{{else}}<p class="hint">No verified snapshot is available.</p>{{end}}
+<div id="updates-directory">
+{{with .UpdateList}}{{if .Searchable}}
+  <form class="reading-tools" method="get" action="/updates/" id="updates-search"
+        hx-get="/updates/" hx-trigger="submit, input changed delay:250ms from:#updates-query, change from:#updates-scope"
+        hx-target="#updates-results" hx-swap="outerHTML show:none focus-scroll:false"
+        hx-sync="this:replace" hx-replace-url="true">
+    <div class="field">
+      <label for="updates-query">Package or app</label>
+      <input id="updates-query" type="search" name="q" value="{{.Query}}" maxlength="100" autocomplete="off">
+    </div>
+    {{if and (eq .HostStatus "measured") (eq .AppsStatus "measured")}}<div class="field">
+      <label for="updates-scope">Changes</label>
+      <select id="updates-scope" name="scope">
+        <option value="all"{{if eq .Scope "all"}} selected{{end}}>Host and apps</option>
+        <option value="host"{{if eq .Scope "host"}} selected{{end}}>Host</option>
+        <option value="apps"{{if eq .Scope "apps"}} selected{{end}}>Apps</option>
+      </select>
+    </div>{{end}}
+    <button type="submit" class="button button--primary">Search</button>
+    <a href="/updates/">Clear filters</a>
+  </form>
+  {{template "updates-results" $}}
+{{end}}{{end}}
+</div>
+{{end}}{{end}}

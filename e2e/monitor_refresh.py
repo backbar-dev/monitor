@@ -11,7 +11,8 @@ def check_first_reading(browser, base):
     url = base + "/#ubuntu/resources"
     page.goto(url)
     page.locator("#age", has_text="Refresh unavailable").wait_for()
-    assert not page.locator("nav a").count()
+    assert not page.locator('nav[aria-label="Monitor"] a').count()
+    expect(page.get_by_role("navigation", name="Server details").get_by_text("Packages")).to_be_visible()
     page.get_by_role("button", name="Pause").click()
     page.get_by_role("button", name="Resume").click()
     page.locator('nav a[href="#ubuntu"][aria-current="page"]').wait_for()
@@ -80,7 +81,9 @@ def check(browser, base, width):
                   "ubuntu/updates", "ubuntu/hardening", "ubuntu/workloads",
                   "backbar", "backbar/activity", "apps"]:
         page.evaluate("""route => new Promise(resolve => {addEventListener("hashchange", () => resolve(true), {once:true}); location.hash = route})""", route)
-        assert not page.locator('a[href^="/"]').count(), route
+        # Dashboard tabs keep their hash routes. Detail links open the full evidence.
+        assert not page.locator('nav[aria-label="Monitor"] a:not([href^="#"])').count(), route
+        expect(page.locator('.evidence-nav a[href="/updates/"]')).to_be_visible()
     page.goto(base + "/resources/?window=1h")
     method = page.locator("#sampling-load_1m_per_core")
     method.focus()

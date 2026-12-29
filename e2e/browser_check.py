@@ -8,7 +8,7 @@ still in the app, it then adds a note through the htmx form and checks the
 Alpine counter; once the notes have been removed, it skips those steps.
 Add each new page to PAGES.
 
-    make run            # in one terminal
+    make run
     python3 e2e/browser_check.py http://localhost:8080
 
 Needs: pip install playwright && playwright install chromium
@@ -21,6 +21,12 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
+DETAIL_PAGES = {
+    "/system/": "System and scheduled work",
+    "/packages/": "Packages",
+    "/updates/": "Update history",
+    "/vulnerabilities/": "Image vulnerabilities",
+}
 PAGES = [
     ("/", None),
     ("/resources/", None),
@@ -32,6 +38,7 @@ PAGES = [
     ("/privacy", None),
     ("/elements", None),
 ]
+PAGES += [(path, None) for path in DETAIL_PAGES]
 # Pages that must refuse, and show the app's error page while doing so.
 REFUSED = {("/assurance/cis-host/not-a-run/", None): 404}
 PAGES += list(REFUSED)
@@ -55,6 +62,24 @@ def has_notes(browser):
     resp = page.goto(BASE + "/notes")
     ctx.close()
     return resp is not None and resp.status != 404
+
+
+def detail_problem(page, path):
+    """Exercise CI's empty server, the older fixture and a populated snapshot."""
+    main = page.locator("main")
+    api = "/api/monitor/v1" + path.rstrip("/")
+    response = page.request.get(BASE + api)
+    if response.status != 200:
+        return f"{api} answered {response.status}"
+    evidence = response.json()
+    if evidence["snapshot"]["id"] is None:
+        if not main.get_by_text("Monitor has no evidence to show").is_visible():
+            return "missing warning for an unverified snapshot"
+    elif evidence["data"] is None:
+        if not main.get_by_text("This server does not publish these details.", exact=True).first.is_visible():
+            return "missing message for unpublished details"
+    elif not main.locator(f'a[href="{api}"]').first.is_visible():
+        return "missing link to the published reading"
 
 
 def main():
@@ -82,6 +107,18 @@ def main():
                 overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                 if overflow:
                     seen.append("the page scrolls sideways")
+                if path == "/":
+                    details = page.get_by_role("navigation", name="Server details")
+                    for target in DETAIL_PAGES:
+                        if not details.locator(f'a[href="{target}"]').is_visible():
+                            seen.append(f"no visible link to {target}")
+                if path in DETAIL_PAGES:
+                    heading = page.locator("main").get_by_role("heading", level=1, name=DETAIL_PAGES[path], exact=True)
+                    if not heading.is_visible():
+                        seen.append(f"missing heading {DETAIL_PAGES[path]!r}")
+                    problem = detail_problem(page, path)
+                    if problem:
+                        seen.append(problem)
                 if want != 200:
                     # The browser logs the page's own refusal; that is the point.
                     seen = [s for s in seen if f"status of {want}" not in s]
@@ -192,7 +229,7 @@ if __name__ == "__main__":
     except PlaywrightTimeout as e:
         first = str(e).splitlines()[0]
         sys.exit(f"FAIL the browser waited too long: {first}\n"
-                 f"Check that the app is running at {BASE} (make run), and that every page in PAGES "
+                 f"Check that the app is running at {BASE} with the fixture, and that every page in PAGES "
                  "and every element the checks wait for still exists.")
     except PlaywrightError as e:
         first = str(e).splitlines()[0]

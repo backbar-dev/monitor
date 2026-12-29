@@ -9,16 +9,16 @@
 {{template "freshness" .}}
 {{with .App}}{{$a := .App}}
 <section aria-labelledby="running">
-  <h2 id="running">Running</h2>
+  <h2 id="running">Runtime</h2>
   <dl class="facts bb-metrics">
-    <div class="fact bb-stat{{if ne $a.Status "running"}} fact--edge{{end}}"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value bb-value">{{if eq $a.Status "running"}}Running{{else if eq $a.Status "not running"}}Not running{{else if eq $a.Status "not found"}}Not on this server{{else}}Unavailable{{end}}</span><span class="fact-of bb-unit"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
+    <div class="fact bb-stat{{if or (ne $a.Status "running") (lt $a.ContainersRunning $a.ContainersTotal)}} fact--edge{{end}}"><dt>{{template "icon-box"}}State</dt><dd><span class="fact-value bb-value">{{template "service-state" $a}}</span><span class="fact-of bb-unit"> {{$a.ContainersRunning}} of {{$a.ContainersTotal}} containers</span></dd></div>
     {{if and $a.StartedAt (eq $a.Status "running")}}<div class="fact bb-stat"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value bb-value metric-figure">{{when (deref $a.StartedAt)}}</span></dd></div>
     {{else if $a.LastSeen}}<div class="fact bb-stat fact--edge"><dt>{{template "lucide-history"}}Last seen running</dt><dd><span class="fact-value bb-value metric-figure">{{when (deref $a.LastSeen)}}</span></dd></div>
     {{else}}<div class="fact bb-stat fact--missing bb-stat--missing"><dt>{{template "lucide-history"}}Running since</dt><dd><span class="fact-value bb-value">Not recorded</span></dd></div>{{end}}
     {{if and $a.Limits $a.Limits.MemoryMiB.OK}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB (metric $a.Limits.MemoryMiB))}}{{else}}{{template "fact" (fact "Memory in use" "memory" $a.MemoryMiB "")}}{{end}}
     {{template "fact" (fact "Restarts" "load" $a.Restarts "")}}
     {{template "fact" (fact "Stopped for lack of memory" "alert" $a.OOMKills "")}}
-    <div class="fact bb-stat{{if not $a.Version.Revision}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Version</dt><dd><span class="fact-value bb-value">{{if $a.Version.Revision}}<code>{{deref $a.Version.Revision}}</code>{{else if eq $a.Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</span>{{if $a.Version.Image}}<span class="fact-of bb-unit"> image <code>{{deref $a.Version.Image}}</code></span>{{end}}</dd></div>
+    <div class="fact bb-stat{{if and (not (and $a.Image $a.Image.Version)) (not $a.Version.Revision)}} fact--missing bb-stat--missing{{end}}"><dt>{{template "lucide-git-commit-horizontal"}}Version</dt><dd><span class="fact-value bb-value release-version">{{if and $a.Image $a.Image.Version}}<code>{{deref $a.Image.Version}}</code>{{else if $a.Version.Revision}}Revision <code>{{deref $a.Version.Revision}}</code>{{else if eq $a.Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</span>{{if $a.Version.Image}}<span class="fact-of bb-unit"> image <code>{{deref $a.Version.Image}}</code></span>{{end}}</dd></div>
     {{template "identity-check" $a.IdentityCheck}}
     {{with .Backup}}
     <div class="fact bb-stat{{if not .AgeHours.OK}} fact--missing bb-stat--missing{{end}}{{if and .Fresh (not (deref2 .Fresh))}} fact--edge{{end}}"><dt>{{template "lucide-archive"}}Last backup</dt><dd><span class="fact-value bb-value metric-figure">{{if .AgeHours.OK}}{{metric .AgeHours}} ago{{else}}{{metric .AgeHours}}{{end}}</span><span class="fact-of bb-unit"> limit {{.LimitHours}} h</span></dd></div>
@@ -27,6 +27,84 @@
     {{end}}
   </dl>
 </section>
+
+<section aria-labelledby="image-source">
+  <h2 id="image-source">Image and source</h2>
+  {{with $a.Image}}
+  <dl class="reading-grid image-source">
+    <div><dt>Image</dt><dd>{{known .Name}}</dd></div>
+    <div><dt>Tag</dt><dd>{{known .Tag}}</dd></div>
+    <div><dt>Published version</dt><dd>{{known .Version}}</dd></div>
+    <div class="reading-wide"><dt>Digest</dt><dd><code class="reading-code">{{known .Digest}}</code></dd></div>
+    <div class="reading-wide"><dt>Source commit</dt><dd><code class="reading-code">{{known .Commit}}</code>{{with publicLink .CommitURL}} · <a href="{{.}}">View source commit</a>{{end}}</dd></div>
+  </dl>
+  {{else}}
+  <div class="message" role="status">{{template "icon-info"}}<p>The collector does not publish image details for this service.</p></div>
+  {{end}}
+  <p class="hint"><a href="/updates/?q={{urlquery $a.Name}}">View updates for this service</a></p>
+</section>
+
+<section aria-labelledby="container-hardening">
+  <h2 id="container-hardening">Container hardening</h2>
+  {{with $a.Hardening}}
+  <dl class="facts bb-metrics">
+    <div class="fact bb-stat{{if not .User}} fact--missing bb-stat--missing{{end}}"><dt>Container user</dt><dd><span class="fact-value bb-value">{{known .User}}</span></dd></div>
+    <div class="fact bb-stat{{if not .RunsAsRoot}} fact--missing bb-stat--missing{{else if deref2 .RunsAsRoot}} fact--edge{{end}}"><dt>Runs as root</dt><dd><span class="fact-value bb-value">{{yesNo .RunsAsRoot}}</span></dd></div>
+    <div class="fact bb-stat{{if not .Privileged}} fact--missing bb-stat--missing{{else if deref2 .Privileged}} fact--edge{{end}}"><dt>Privileged</dt><dd><span class="fact-value bb-value">{{yesNo .Privileged}}</span></dd></div>
+    <div class="fact bb-stat{{if not .HostNetwork}} fact--missing bb-stat--missing{{else if deref2 .HostNetwork}} fact--edge{{end}}"><dt>Host network</dt><dd><span class="fact-value bb-value">{{yesNo .HostNetwork}}</span></dd></div>
+    <div class="fact bb-stat{{if eq .CapabilitiesDropped nil}} fact--missing bb-stat--missing{{end}}"><dt>Capabilities dropped</dt><dd><span class="fact-value bb-value">{{if eq .CapabilitiesDropped nil}}Not recorded{{else if not .CapabilitiesDropped}}None{{else}}{{range $i, $cap := .CapabilitiesDropped}}{{if $i}}, {{end}}<code>{{$cap}}</code>{{end}}{{end}}</span></dd></div>
+    <div class="fact bb-stat{{if eq .CapabilitiesAdded nil}} fact--missing bb-stat--missing{{else if .CapabilitiesAdded}} fact--edge{{end}}"><dt>Capabilities added</dt><dd><span class="fact-value bb-value">{{if eq .CapabilitiesAdded nil}}Not recorded{{else if not .CapabilitiesAdded}}None{{else}}{{range $i, $cap := .CapabilitiesAdded}}{{if $i}}, {{end}}<code>{{$cap}}</code>{{end}}{{end}}</span></dd></div>
+    <div class="fact bb-stat{{if not .AppArmor}} fact--missing bb-stat--missing{{end}}"><dt>AppArmor</dt><dd><span class="fact-value bb-value">{{known .AppArmor}}</span></dd></div>
+    <div class="fact bb-stat{{if not .Seccomp}} fact--missing bb-stat--missing{{end}}"><dt>Seccomp</dt><dd><span class="fact-value bb-value">{{known .Seccomp}}</span></dd></div>
+  </dl>
+  {{else}}
+  <div class="message" role="status">{{template "icon-info"}}<p>The collector does not publish container hardening details for this service.</p></div>
+  {{end}}
+</section>
+
+{{if $a.Containers}}
+<section aria-labelledby="grouped-containers">
+  <h2 id="grouped-containers">Containers in this service</h2>
+  <details class="reading-more">
+    <summary>{{len $a.Containers}} {{if eq (len $a.Containers) 1}}container{{else}}containers{{end}}</summary>
+    <p class="reading-note">The app-level image, version, health, limits and hardening above describe the main container. Other container details are listed separately.</p>
+    <ul class="reading-list">
+      {{range $a.Containers}}
+      <li>
+        {{if .Main}}
+        <div class="reading-row"><strong><code>{{.Service}}</code></strong><span>Main container · {{if .Running}}Running{{else}}Not running{{end}}</span></div>
+        <p class="reading-note">Its image and hardening details are shown above.</p>
+        {{else}}
+        <details class="reading-more">
+          <summary><code>{{.Service}}</code> · {{if .Running}}Running{{else}}Not running{{end}}</summary>
+          <dl class="reading-grid">
+            <div><dt>Health</dt><dd>{{known .Health}}</dd></div>
+            {{with .Image}}
+            <div><dt>Image</dt><dd>{{known .Name}}</dd></div>
+            <div><dt>Tag</dt><dd>{{known .Tag}}</dd></div>
+            <div class="reading-wide"><dt>Digest</dt><dd><code class="reading-code">{{known .Digest}}</code></dd></div>
+            <div><dt>Published version</dt><dd>{{known .Version}}</dd></div>
+            <div class="reading-wide"><dt>Source commit</dt><dd><code class="reading-code">{{known .Commit}}</code>{{with publicLink .CommitURL}} · <a href="{{.}}">View source commit</a>{{end}}</dd></div>
+            {{else}}<div><dt>Image</dt><dd>Not recorded</dd></div>{{end}}
+            {{with .Hardening}}
+            <div><dt>Container user</dt><dd>{{known .User}}</dd></div>
+            <div><dt>Runs as root</dt><dd>{{yesNo .RunsAsRoot}}</dd></div>
+            <div><dt>Privileged</dt><dd>{{yesNo .Privileged}}</dd></div>
+            <div><dt>Host network</dt><dd>{{yesNo .HostNetwork}}</dd></div>
+            <div><dt>Capabilities dropped</dt><dd>{{if eq .CapabilitiesDropped nil}}Not recorded{{else if not .CapabilitiesDropped}}None{{else}}{{range $i, $cap := .CapabilitiesDropped}}{{if $i}}, {{end}}<code>{{$cap}}</code>{{end}}{{end}}</dd></div>
+            <div><dt>Capabilities added</dt><dd>{{if eq .CapabilitiesAdded nil}}Not recorded{{else if not .CapabilitiesAdded}}None{{else}}{{range $i, $cap := .CapabilitiesAdded}}{{if $i}}, {{end}}<code>{{$cap}}</code>{{end}}{{end}}</dd></div>
+            <div><dt>AppArmor</dt><dd>{{known .AppArmor}}</dd></div>
+            <div><dt>Seccomp</dt><dd>{{known .Seccomp}}</dd></div>
+            {{else}}<div><dt>Hardening</dt><dd>Not recorded</dd></div>{{end}}
+          </dl>
+        </details>
+        {{end}}
+      </li>
+      {{end}}
+    </ul>
+  </details>
+</section>
+{{end}}
 
 <section aria-labelledby="declared">
   <h2 id="declared">What the app declares</h2>
