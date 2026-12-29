@@ -13,8 +13,19 @@
 
 {{define "content"}}{{with .Data}}
 <div class="bb-page-head"><div><h1>Assurance</h1>
-<p class="lede">Inspect each hardening check, its results and any exceptions.</p></div></div>
+<p class="lede">Choose a completed run or select a count to see the rules behind it.</p></div></div>
 {{template "freshness" .}}
+<details class="reading-more">
+  <summary>How to read this audit</summary>
+  <p>Each report names the system it checked and the date it ran. A pass applies only to that check. A failed rule records a finding. An error means the check could not finish.</p>
+  <p>An accepted exception keeps the original finding and gives the reason for accepting it when available. A rule left out of a benchmark has no result. A check marked “Not applicable” does not apply to the system tested.</p>
+  <p>The Lynis hardening index measures hardening out of 100. It does not count passed rules.</p>
+</details>
+{{if .Suites}}
+<nav class="suite-index" aria-label="Check reports">
+  {{range .Suites}}<a href="#suite-{{.Suite}}">{{.Title}}</a>{{end}}
+</nav>
+{{end}}
 {{range .Suites}}
 <section class="card suite bb-panel" aria-labelledby="suite-{{.Suite}}">
   <div class="suite-head bb-panel-head">

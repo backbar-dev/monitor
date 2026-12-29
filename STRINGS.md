@@ -6,6 +6,13 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 29 December 2026 · Finding a rule in an audit
+
+- Audit reports · Browse audit reports · How to read this audit
+- Section · All sections · Back to results · Previous rule · Next rule
+- Rule … of … · Underlying result · Finding · Accepted exception
+- This rule is outside the current results. Choose a rule below or change the filters.
+
 ## 29 December 2026 · Service readings and reports
 
 - The service list and app pages use the purpose published in the inventory.

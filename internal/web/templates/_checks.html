@@ -1,12 +1,13 @@
 {{define "check-results"}}{{with .Data}}
+{{if .MissingRule}}<p class="message message--warning">This rule is outside the current results. Choose a rule below or change the filters.</p>{{end}}
 <p class="reading-note" role="status">{{if .CheckTotal}}Showing {{.CheckStart}}–{{.CheckEnd}} of {{.CheckTotal}} results.{{else}}No rules match these filters.{{end}}</p>
 {{template "check-pager" .}}
 {{if .Rows}}
-<ol class="reading-list check-results-list">
-  {{range .Rows}}
+<ol class="reading-list check-results-list" start="{{.CheckStart}}">
+  {{range .Rows}}{{$row := .}}{{with .Check}}
   <li class="card bb-panel check-result check-result--{{.Result}}">
     <div class="reading-row">
-      <h3>{{.Title}}</h3>
+      <h3><a id="rule-{{$row.Index}}" href="{{$row.Link}}">{{if .Title}}{{.Title}}{{else}}{{.ID}}{{end}}</a></h3>
       <span class="result result--{{.Result}}">{{result .Result}}</span>
     </div>
     <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
@@ -17,17 +18,48 @@
     </dl>
     {{end}}
     {{if .Detail}}<p>{{.Detail}}</p>{{end}}
-    {{with .Exception}}
+    {{template "rule-exception" .}}
+  </li>
+  {{end}}{{end}}
+</ol>
+{{end}}
+{{end}}
+{{end}}
+
+{{define "rule-exception"}}
+{{with .Exception}}
     <section class="check-exception" aria-label="Accepted exception">
-      <h4>Accepted exception</h4>
+      <p><strong>Accepted exception</strong></p>
       {{if .Title}}<p><strong>{{.Title}}</strong>{{if .Section}} ({{.Section}}){{end}}</p>{{end}}
       {{if .Reason}}<p>{{.Reason}}</p>{{else if not .Title}}<p>The collector recorded an exception without further detail.</p>{{end}}
       {{with publicLink .URL}}<p><a href="{{.}}">Read the exception register entry</a></p>{{end}}
     </section>
     {{end}}
-  </li>
-  {{end}}
-</ol>
 {{end}}
+
+{{define "rule-view"}}
+<nav class="rule-nav" aria-label="Rules in these results">
+  <a class="rule-back" href="{{.Back}}">Back to results</a>
+  <span>Rule {{.Position}} of {{.Total}}</span>
+  {{with .Previous}}<a class="rule-previous" href="{{.}}" rel="prev">Previous rule</a>{{end}}
+  {{with .Next}}<a class="rule-next" href="{{.}}" rel="next">Next rule</a>{{end}}
+</nav>
+{{with .Check}}
+<article class="rule-reader">
+  <div class="reading-row">
+    <code class="reading-code">{{.ID}}</code>
+    <strong class="result result--{{.Result}}">{{result .Result}}</strong>
+  </div>
+  <h1>{{if .Title}}{{.Title}}{{else}}{{.ID}}{{end}}</h1>
+  {{if or .Section .Severity .Underlying}}
+  <dl class="reading-grid">
+    {{with .Section}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
+    {{with .Severity}}<div><dt>Severity</dt><dd>{{.}}</dd></div>{{end}}
+    {{with .Underlying}}<div><dt>Underlying result</dt><dd>{{result .}}</dd></div>{{end}}
+  </dl>
+  {{end}}
+  {{with .Detail}}<h2>Finding</h2><p class="rule-text">{{.}}</p>{{end}}
+  {{template "rule-exception" .}}
+</article>
 {{end}}
 {{end}}

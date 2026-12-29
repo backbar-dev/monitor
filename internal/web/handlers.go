@@ -3,7 +3,6 @@ package web
 import (
 	"encoding/json"
 	"net/http"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -205,17 +204,12 @@ func (s *Server) apiRun(w http.ResponseWriter, r *http.Request) {
 // ---- The pages ----
 
 type pageData struct {
-	PackageList                      *packageList
-	UpdateList                       *updateList
-	Query                            string
-	CheckStart, CheckEnd, CheckTotal int
-	CheckPrevious, CheckNext         string
+	PackageList *packageList
+	UpdateList  *updateList
+	checkList
 	state
 	Suites []evidence.SuiteView
 	Window string
-	Run    *evidence.Run
-	Filter string
-	Rows   []evidence.Result
 	Charts []chart
 	App    *appData
 	Record *evidence.RecordView
@@ -277,7 +271,7 @@ func (s *Server) runPage(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	partial := resultRequest(w, r, "check-results")
+	partial := resultRequest(w, r, "check-results") && !r.URL.Query().Has("rule")
 	st := s.state()
 	if st.Snap == nil {
 		if partial {
@@ -296,31 +290,17 @@ func (s *Server) runPage(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	q := r.URL.Query()
-	chars := []rune(strings.TrimSpace(q.Get("q")))
-	query := string(chars[:min(len(chars), 120)])
-	needle := strings.ToLower(query)
-	filter := q.Get("result")
-	if !resultFilters[filter] {
-		filter = ""
-	}
-	rows := make([]evidence.Result, 0, len(run.Results))
-	for _, res := range run.Results {
-		if (filter == "" || res.Result == filter) && matchesCheck(res, needle) {
-			rows = append(rows, res)
-		}
-	}
-	// Failures and errors first, then exceptions, then the rest.
-	order := map[string]int{"fail": 0, "error": 1, "accepted_exception": 2, "not_checked": 3, "pass": 4, "not_applicable": 5}
-	sort.SliceStable(rows, func(i, j int) bool { return order[rows[i].Result] < order[rows[j].Result] })
-	d := pageData{state: st, Run: run, Filter: filter, Query: query, Rows: rows}
-	d.paginateChecks(q.Get("page"))
+	d := pageData{state: st, checkList: listChecks(run, r.URL.Query())}
 	if partial {
 		w.Header().Set("Cache-Control", "no-cache")
 		s.renderPartial(w, r, http.StatusOK, "check-results", d)
 		return
 	}
-	s.page(w, r, "run.html", suiteTitle(st.Snap, suite), d)
+	title := suiteTitle(st.Snap, suite)
+	if d.Rule != nil {
+		title = d.Rule.Check.ID + " · " + title
+	}
+	s.page(w, r, "run.html", title, d)
 }
 
 func suiteTitle(sn *evidence.Snapshot, suite string) string {
