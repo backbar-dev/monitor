@@ -36,13 +36,25 @@
       {{end}}
     </th>
     <td><dl class="inventory-readings">
-      <div><dt>State</dt><dd>{{if eq .Status "running"}}{{if lt .ContainersRunning .ContainersTotal}}Partly running{{else}}Running{{end}}{{else if eq .Status "not running"}}Not running{{else if eq .Status "not found"}}Not on this server{{else}}Unavailable{{end}}</dd></div>
+      <div><dt>State</dt><dd>{{template "service-state" .}}</dd></div>
+      <div><dt>Published version or revision</dt><dd>{{if and .Image .Image.Version}}<code>{{deref .Image.Version}}</code>{{else if .Version.Revision}}Revision <code>{{deref .Version.Revision}}</code>{{else if eq .Version.Status "withheld"}}Withheld{{else}}Not recorded{{end}}</dd></div>
+      <div><dt>Container health</dt><dd>{{known .Health}}</dd></div>
       <div><dt>Containers running</dt><dd><span class="bb-ins">{{with containerShare .ContainersRunning .ContainersTotal}}<span class="bb-share" data-have="{{.Have}}" aria-hidden="true">{{range .Blocks}}<i></i>{{end}}</span>{{end}}<span class="bb-ins-word">{{.ContainersRunning}} of {{.ContainersTotal}}</span></span></dd></div>
       <div><dt>Memory</dt><dd>{{metric .MemoryMiB}}</dd></div>
       <div><dt>Restarts</dt><dd>{{metric .Restarts}}</dd></div>
       <div><dt>Stopped for lack of memory</dt><dd>{{metric .OOMKills}}</dd></div>
       <div><dt>Signed identity check</dt><dd>{{with .IdentityCheck}}{{if eq .Mode "enforce"}}Enforced{{else if eq .Mode "warn"}}Warns only{{else if eq .Mode "off"}}Off{{else}}Not reported{{end}}{{else}}Not reported{{end}}</dd></div>
-    </dl></td>
+    </dl>
+    {{if gt (len .Containers) 1}}
+    <details class="reading-more"><summary>Additional container services</summary>
+      <p class="reading-note">The main container is represented by the app readings above. Open the app for image and hardening details by container.</p>
+      <ul class="reading-list">{{range .Containers}}{{if not .Main}}
+        <li><div class="reading-row"><strong><code>{{.Service}}</code></strong><span>{{if .Running}}Running{{else}}Not running{{end}}</span></div>
+          <p class="reading-note">Health: {{known .Health}}</p>
+        </li>
+      {{end}}{{end}}</ul>
+    </details>
+    {{end}}</td>
   </tr>
   {{end}}
   {{if $showOther}}<tr id="other-containers" tabindex="-1">

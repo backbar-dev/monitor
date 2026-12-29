@@ -17,15 +17,20 @@ routes:
   - { path: /api/monitor/v1/dashboard, methods: [GET], who: public }
   - { path: /api/monitor/v1/deployments, methods: [GET], who: public }
   - { path: /api/monitor/v1/history, methods: [GET], who: public }
+  - { path: /api/monitor/v1/jobs, methods: [GET], who: public }
   - { path: /api/monitor/v1/live, methods: [GET], who: public }
   - { path: /api/monitor/v1/live/snapshot, methods: [GET], who: public }
+  - { path: /api/monitor/v1/packages, methods: [GET], who: public }
   - { path: /api/monitor/v1/records, methods: [GET], who: public }
   - { path: /api/monitor/v1/records/**, methods: [GET], who: public }
   - { path: /api/monitor/v1/services, methods: [GET], who: public }
   - { path: /api/monitor/v1/services/**, methods: [GET], who: public }
   - { path: /api/monitor/v1/summary, methods: [GET], who: public }
+  - { path: /api/monitor/v1/system, methods: [GET], who: public }
   - { path: /api/monitor/v1/timeline, methods: [GET], who: public }
   - { path: /api/monitor/v1/traffic, methods: [GET], who: public }
+  - { path: /api/monitor/v1/updates, methods: [GET], who: public }
+  - { path: /api/monitor/v1/vulnerabilities, methods: [GET], who: public }
   - { path: /assurance, methods: [GET], who: public }
   - { path: /assurance/**, methods: [GET], who: public }
   - { path: /brand/**, methods: [GET], who: public }
@@ -35,6 +40,7 @@ routes:
   - { path: /load, methods: [GET], who: public }
   - { path: /method, methods: [GET], who: public }
   - { path: /outside, methods: [GET], who: public }
+  - { path: /packages, methods: [GET], who: public }
   - { path: /privacy, methods: [GET], who: public }
   - { path: /records/**, methods: [GET], who: public }
   - { path: /resources, methods: [GET], who: public }
@@ -42,7 +48,10 @@ routes:
   - { path: /services, methods: [GET], who: public }
   - { path: /services/**, methods: [GET], who: public }
   - { path: /static/**, methods: [GET], who: public }
+  - { path: /system, methods: [GET], who: public }
   - { path: /timeline, methods: [GET], who: public }
+  - { path: /updates, methods: [GET], who: public }
+  - { path: /vulnerabilities, methods: [GET], who: public }
 settings:
   - { name: SITE_ORIGIN, secret: false, required: false, purpose: "the one website allowed to read the evidence API from a browser" }
 circuit:

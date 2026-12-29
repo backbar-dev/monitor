@@ -5,6 +5,8 @@
 // ever pass on the fields named here.
 package evidence
 
+import "encoding/json"
+
 // Schema and ManifestSchema are the only versions Monitor accepts.
 const (
 	Schema         = "backbar.monitor.run/1"
@@ -13,10 +15,15 @@ const (
 
 // The kinds of evidence, one per file.
 const (
-	KindLive           = "live measurement"
-	KindAssuranceRun   = "live assurance run"
-	KindAssuranceIndex = "assurance index"
-	KindDeployments    = "deployment record"
+	KindSystem          = "system facts"
+	KindJobs            = "scheduled work"
+	KindUpdates         = "update record"
+	KindPackages        = "package inventory"
+	KindVulnerabilities = "vulnerability scan"
+	KindLive            = "live measurement"
+	KindAssuranceRun    = "live assurance run"
+	KindAssuranceIndex  = "assurance index"
+	KindDeployments     = "deployment record"
 )
 
 // Metric statuses.
@@ -77,23 +84,30 @@ type Backup struct {
 
 // Summary is summary.json.
 type Summary struct {
-	Schema             string    `json:"schema"`
-	Kind               string    `json:"kind"`
-	GeneratedAt        string    `json:"generated_at"`
-	TargetClass        string    `json:"target_class"`
-	SampleInterval     int       `json:"sample_interval_seconds"`
-	Collector          Collector `json:"collector"`
-	MemoryTotalMiB     Metric    `json:"memory_total_mib"`
-	MemoryAvailableMiB Metric    `json:"memory_available_mib"`
-	SwapTotalMiB       Metric    `json:"swap_total_mib"`
-	SwapUsedMiB        Metric    `json:"swap_used_mib"`
-	CPUCores           Metric    `json:"cpu_cores"`
-	CPUBusyShare       Metric    `json:"cpu_busy_share"`
-	Load1              Metric    `json:"load_1m"`
-	Load5              Metric    `json:"load_5m"`
-	Load15             Metric    `json:"load_15m"`
-	Load1PerCore       Metric    `json:"load_1m_per_core"`
-	ContainersRunning  Metric    `json:"containers_running"`
+	NetworkReceivedKiBPerSecond *Metric   `json:"network_received_kib_per_second,omitempty"`
+	NetworkSentKiBPerSecond     *Metric   `json:"network_sent_kib_per_second,omitempty"`
+	NetworkReceivedGiB          *Metric   `json:"network_received_gib,omitempty"`
+	NetworkSentGiB              *Metric   `json:"network_sent_gib,omitempty"`
+	SSHBannedNow                *Metric   `json:"ssh_banned_now,omitempty"`
+	SSHBannedTotal              *Metric   `json:"ssh_banned_total,omitempty"`
+	FailedUnits                 *Metric   `json:"failed_units,omitempty"`
+	Schema                      string    `json:"schema"`
+	Kind                        string    `json:"kind"`
+	GeneratedAt                 string    `json:"generated_at"`
+	TargetClass                 string    `json:"target_class"`
+	SampleInterval              int       `json:"sample_interval_seconds"`
+	Collector                   Collector `json:"collector"`
+	MemoryTotalMiB              Metric    `json:"memory_total_mib"`
+	MemoryAvailableMiB          Metric    `json:"memory_available_mib"`
+	SwapTotalMiB                Metric    `json:"swap_total_mib"`
+	SwapUsedMiB                 Metric    `json:"swap_used_mib"`
+	CPUCores                    Metric    `json:"cpu_cores"`
+	CPUBusyShare                Metric    `json:"cpu_busy_share"`
+	Load1                       Metric    `json:"load_1m"`
+	Load5                       Metric    `json:"load_5m"`
+	Load15                      Metric    `json:"load_15m"`
+	Load1PerCore                Metric    `json:"load_1m_per_core"`
+	ContainersRunning           Metric    `json:"containers_running"`
 	// ApplicationRolesUsed is absent when the collector did not specify its counting rule.
 	ApplicationRolesUsed *bool    `json:"application_roles_used,omitempty"`
 	AppsRunning          Metric   `json:"apps_running"`
@@ -133,14 +147,18 @@ type History struct {
 
 // App is one allowlisted app.
 type App struct {
-	Name              string `json:"name"`
-	Title             string `json:"title"`
-	Status            string `json:"status"`
-	ContainersRunning int    `json:"containers_running"`
-	ContainersTotal   int    `json:"containers_total"`
-	MemoryMiB         Metric `json:"memory_mib"`
-	Restarts          Metric `json:"restarts"`
-	OOMKills          Metric `json:"oom_kills"`
+	Containers        []ServiceContainer  `json:"containers,omitempty"`
+	Image             *ServiceImage       `json:"image,omitempty"`
+	Hardening         *ContainerHardening `json:"hardening,omitempty"`
+	Health            *string             `json:"health,omitempty"`
+	Name              string              `json:"name"`
+	Title             string              `json:"title"`
+	Status            string              `json:"status"`
+	ContainersRunning int                 `json:"containers_running"`
+	ContainersTotal   int                 `json:"containers_total"`
+	MemoryMiB         Metric              `json:"memory_mib"`
+	Restarts          Metric              `json:"restarts"`
+	OOMKills          Metric              `json:"oom_kills"`
 	// From collector 0.2: absent in older snapshots, which the pages then
 	// show as not recorded.
 	StartedAt *string `json:"started_at"`
@@ -269,6 +287,8 @@ func (c Counts) Total() int {
 
 // Exception names the register entry that accepts a result.
 type Exception struct {
+	Reason   string `json:"reason,omitempty"`
+	URL      string `json:"url,omitempty"`
 	Register string `json:"register"`
 	Section  string `json:"section"`
 	Title    string `json:"title"`
@@ -276,6 +296,9 @@ type Exception struct {
 
 // Result is one rule or check.
 type Result struct {
+	Section    string     `json:"section,omitempty"`
+	Severity   string     `json:"severity,omitempty"`
+	Detail     string     `json:"detail,omitempty"`
 	ID         string     `json:"id"`
 	Title      string     `json:"title"`
 	Result     string     `json:"result"`
@@ -352,15 +375,19 @@ type Attempt struct {
 
 // SuiteEntry is one suite in the index.
 type SuiteEntry struct {
-	Suite         string   `json:"suite"`
-	Title         string   `json:"title"`
-	EvidenceKind  string   `json:"evidence_kind"`
-	TargetClass   string   `json:"target_class"`
-	Status        string   `json:"status"`
-	ExpectedEvery int      `json:"expected_every_seconds"`
-	LastAttempt   *Attempt `json:"last_attempt"`
-	LastSuccess   *RunRef  `json:"last_success"`
-	Runs          []RunRef `json:"runs"`
+	About         string        `json:"about,omitempty"`
+	Reason        string        `json:"reason,omitempty"`
+	Repeat        *Repeat       `json:"repeat,omitempty"`
+	Change        *CheckChanges `json:"change,omitempty"`
+	Suite         string        `json:"suite"`
+	Title         string        `json:"title"`
+	EvidenceKind  string        `json:"evidence_kind"`
+	TargetClass   string        `json:"target_class"`
+	Status        string        `json:"status"`
+	ExpectedEvery int           `json:"expected_every_seconds"`
+	LastAttempt   *Attempt      `json:"last_attempt"`
+	LastSuccess   *RunRef       `json:"last_success"`
+	Runs          []RunRef      `json:"runs"`
 }
 
 // Index is assurance/index.json.
@@ -380,10 +407,38 @@ type ManifestFile struct {
 
 // Manifest is manifest.json.
 type Manifest struct {
+	OptionalFiles json.RawMessage `json:"optional_files,omitempty"`
+	Schema        string          `json:"schema"`
+	Kind          string          `json:"kind"`
+	RunSchema     string          `json:"run_schema"`
+	GeneratedAt   string          `json:"generated_at"`
+	Collector     string          `json:"collector"`
+	Files         []ManifestFile  `json:"files"`
+}
+
+// DetailHeader describes an optional reading. The collector can reuse an older
+// file across snapshots. MeasuredAt describes the observation, not the page.
+type DetailHeader struct {
 	Schema      string         `json:"schema"`
 	Kind        string         `json:"kind"`
-	RunSchema   string         `json:"run_schema"`
 	GeneratedAt string         `json:"generated_at"`
-	Collector   string         `json:"collector"`
-	Files       []ManifestFile `json:"files"`
+	Status      string         `json:"status"`
+	Reason      string         `json:"reason,omitempty"`
+	MeasuredAt  string         `json:"measured_at,omitempty"`
+	Source      string         `json:"source"`
+	Missing     []MissingField `json:"missing"`
+}
+
+// MissingField gives the collector's explanation for an unknown value.
+type MissingField struct {
+	Field  string `json:"field"`
+	Reason string `json:"reason"`
+}
+
+// Repeat is public guidance for repeating an observation on another server.
+// Commands are only ever shown as plain text.
+type Repeat struct {
+	Text    string `json:"text"`
+	Command string `json:"command,omitempty"`
+	URL     string `json:"url,omitempty"`
 }

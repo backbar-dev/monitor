@@ -1,0 +1,33 @@
+{{define "check-results"}}{{with .Data}}
+<p class="reading-note" role="status">{{if .CheckTotal}}Showing {{.CheckStart}}–{{.CheckEnd}} of {{.CheckTotal}} results.{{else}}No rules match these filters.{{end}}</p>
+{{template "check-pager" .}}
+{{if .Rows}}
+<ol class="reading-list check-results-list">
+  {{range .Rows}}
+  <li class="card bb-panel check-result check-result--{{.Result}}">
+    <div class="reading-row">
+      <h3>{{.Title}}</h3>
+      <span class="result result--{{.Result}}">{{result .Result}}</span>
+    </div>
+    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
+    {{if or .Section .Severity}}
+    <dl class="reading-grid">
+      {{with .Section}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
+      {{with .Severity}}<div><dt>Severity</dt><dd>{{.}}</dd></div>{{end}}
+    </dl>
+    {{end}}
+    {{if .Detail}}<p>{{.Detail}}</p>{{end}}
+    {{with .Exception}}
+    <section class="check-exception" aria-label="Accepted exception">
+      <h4>Accepted exception</h4>
+      {{if .Title}}<p><strong>{{.Title}}</strong>{{if .Section}} ({{.Section}}){{end}}</p>{{end}}
+      {{if .Reason}}<p>{{.Reason}}</p>{{else if not .Title}}<p>The collector recorded an exception without further detail.</p>{{end}}
+      {{with publicLink .URL}}<p><a href="{{.}}">Read the exception register entry</a></p>{{end}}
+    </section>
+    {{end}}
+  </li>
+  {{end}}
+</ol>
+{{end}}
+{{end}}
+{{end}}

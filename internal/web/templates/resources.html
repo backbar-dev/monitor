@@ -5,6 +5,22 @@
 <p id="refresh-problem" class="hint" role="status" hidden>Refresh unavailable. Monitor will try again at the next check.</p>
 <div data-snapshot-part="resources" data-generated="{{.Freshness.GeneratedAt}}" data-fresh="{{.Freshness.State}}" data-limit="{{.Freshness.StaleAfterSeconds}}">
 {{template "freshness" .}}
+{{with .Snap}}{{with .Summary}}{{if or .NetworkReceivedKiBPerSecond .NetworkSentKiBPerSecond .NetworkReceivedGiB .NetworkSentGiB .SSHBannedNow .SSHBannedTotal .FailedUnits}}
+<section class="card bb-panel" aria-labelledby="server-network">
+  <div class="bb-panel-head"><h2 id="server-network">Network and SSH counts</h2></div>
+  <dl class="facts bb-metrics">
+    {{with .NetworkReceivedKiBPerSecond}}<div class="fact bb-stat"><dt>Incoming rate</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .NetworkSentKiBPerSecond}}<div class="fact bb-stat"><dt>Outgoing rate</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .NetworkReceivedGiB}}<div class="fact bb-stat"><dt>Received since last start</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .NetworkSentGiB}}<div class="fact bb-stat"><dt>Sent since last start</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .SSHBannedNow}}<div class="fact bb-stat"><dt>SSH bans now</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .SSHBannedTotal}}<div class="fact bb-stat"><dt>SSH bans since fail2ban started</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+    {{with .FailedUnits}}<div class="fact bb-stat"><dt>Failed service units</dt><dd><span class="fact-value bb-value">{{metric .}}</span></dd></div>{{end}}
+  </dl>
+  <p class="hint">Traffic figures cover the whole server. SSH figures are counts; no addresses are shown.</p>
+  {{if .FailedUnits}}<p><a href="/system/#jobs">See scheduled work and failed units</a></p>{{end}}
+</section>
+{{end}}{{end}}{{end}}
 <ul class="tabs bb-tabs" aria-label="Time window">
   <li><a href="?window=1h"{{if eq .Window "1h"}} aria-current="page"{{end}}>Last hour</a></li>
   <li><a href="?window=24h"{{if eq .Window "24h"}} aria-current="page"{{end}}>Last day</a></li>

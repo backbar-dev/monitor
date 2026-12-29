@@ -1,6 +1,7 @@
 {{define "content"}}
 <h1>Privacy</h1>
 <p>Monitor holds no information about the people who read it. Its pages and its API show figures about the server only, and Monitor does not ask anyone to sign in.</p>
+<p>Detailed publishing is off by default. When the server owner enables it, public pages and APIs can also show system and kernel versions, installed packages, update history, scheduled job results, service details and vulnerability findings. These are server and software facts, not visitor information.</p>
 <p>The server's proxy records each request in its access log, as it does for every site on the server. Monitor does not read that log.</p>
-<p>If you have a question about your information, you can contact <a href="mailto:{{.Site.ContactEmail}}">{{.Site.ContactEmail}}</a>.</p>
+{{if contactOK .Site.ContactEmail}}<p>If you have a question about your information, you can contact <a href="mailto:{{.Site.ContactEmail}}">{{.Site.ContactEmail}}</a>.</p>{{end}}
 {{end}}
