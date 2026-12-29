@@ -1,11 +1,15 @@
 {{define "content"}}{{with .Data}}
 {{if .Run}}{{$r := .Run}}
-<p><a href="/assurance/">Back to every check</a></p>
-<div class="bb-page-head"><div><h1>{{$.Title}}</h1>
-<p class="lede">{{if $r.Completed}}Completed {{whenp $r.Completed}} · {{end}}{{$r.Tool.Name}}{{with $r.Tool.Version}} {{.}}{{end}}</p></div></div>
+{{if not .Rule}}<p class="crumbs"><a href="/assurance/#suite-{{$r.Suite}}">Back to every check</a></p>{{end}}
+<div class="bb-page-head"><div>
+  {{if .Rule}}<p><a href="/assurance/#suite-{{$r.Suite}}">Hardening checks</a> · {{$r.Tool.Name}} · <code class="reading-code">{{$r.RunID}}</code></p>
+  {{else}}<h1>{{$.Title}}</h1>{{end}}
+  <p class="lede">{{if $r.Completed}}Completed {{whenp $r.Completed}} · {{end}}{{targetText $r.TargetClass}}</p>
+</div></div>
 {{template "freshness" .}}
 {{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
 {{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
+{{with .Rule}}{{template "rule-view" .}}{{end}}
 <details class="reading-more">
 <summary>Where the results come from</summary>
 <dl class="provenance bb-provenance">
@@ -23,6 +27,7 @@
 {{if eq $r.Suite "lynis"}}{{with $r.Score}}{{with .Excluded}}<p class="hint">{{.}}</p>{{end}}{{end}}{{end}}
 <p class="hint">{{$r.Withheld}} The hash lets an operator match this run to the original kept on the server. It is not a certification, and it does not prove the results were not changed.</p>
 </details>
+{{if not .Rule}}
 <section aria-labelledby="results">
 <h2 id="results">Results</h2>
 {{template "counts" (countsOf $r.Counts)}}
@@ -35,10 +40,17 @@
 {{end}}
 <form class="reading-tools" id="check-search" method="get" action="/assurance/{{$r.Suite}}/{{$r.RunID}}/"
       hx-get="/assurance/{{$r.Suite}}/{{$r.RunID}}/" hx-target="#check-results"
-      hx-trigger="submit, input changed delay:250ms from:#check-query, change from:#check-result"
+      hx-trigger="submit, input changed delay:250ms from:#check-query, change from:#check-result{{if .Sections}}, change from:#check-section{{end}}"
       hx-replace-url="true" hx-sync="this:replace" hx-swap="innerHTML show:none focus-scroll:false">
   <div class="field"><label for="check-query">Find a rule</label>
   <input type="search" id="check-query" name="q" maxlength="120" value="{{.Query}}" autocomplete="off"></div>
+  {{if .Sections}}
+  <div class="field"><label for="check-section">Section</label>
+  <select id="check-section" name="section">
+    <option value="">All sections</option>
+    {{range .Sections}}<option value="{{.Name}}"{{if eq $.Data.Section .Name}} selected{{end}}>{{.Name}} ({{.Count}})</option>{{end}}
+  </select></div>
+  {{end}}
   <div class="field"><label for="check-result">Result</label>
   <select id="check-result" name="result">
     <option value="">Every result</option>
@@ -49,6 +61,7 @@
 <div id="check-results">{{template "check-results" $}}</div>
 <p class="hint"><a href="/api/monitor/v1/assurance/{{$r.Suite}}/{{$r.RunID}}">This run as JSON</a></p>
 </section>
+{{end}}
 {{else}}
 <h1>{{$.Title}}</h1>
 {{template "freshness" .}}

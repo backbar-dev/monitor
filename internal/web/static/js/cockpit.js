@@ -512,7 +512,7 @@
             row("Ubuntu CIS benchmark", esc(suite("cis-host")?.state)) +
             row("Live system checks", esc(suite("live-state")?.state)) +
             row("Docker host benchmark", esc(suite("docker-host")?.state)) +
-            link("#ubuntu/checks", "View check history") +
+            link("/assurance/", "Browse audit reports") +
             link("/vulnerabilities/", "Review container image scans"),
         ) +
         card(
@@ -960,7 +960,7 @@
                 date(checks.completed) +
                 "</p>"
               : "<p>No results published.</p>") +
-            link("#ubuntu/checks", "Check details"),
+            link("/assurance/", "Browse audit reports"),
         ) +
         card(
           6,
