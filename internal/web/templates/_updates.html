@@ -1,0 +1,71 @@
+{{define "updates-results"}}<div id="updates-results">{{with .Data.UpdateList}}
+{{if .Total}}
+  <p class="reading-note" role="status">Showing {{.First}}–{{.Last}} of {{.Total}} recorded changes.</p>
+  {{if or .PreviousURL .NextURL}}
+  <nav class="reading-row" aria-label="Update history pages" hx-target="#updates-results" hx-swap="outerHTML show:none focus-scroll:false" hx-sync="#updates-search:replace" hx-push-url="true">
+    {{with .PreviousURL}}<a href="{{.}}" hx-get="{{.}}" rel="prev">Previous page</a>{{end}}
+    {{with .NextURL}}<a href="{{.}}" hx-get="{{.}}" rel="next">Next page</a>{{end}}
+  </nav>
+  {{end}}
+  <ol class="reading-list">
+  {{range .Items}}
+    <li>
+    {{if eq .Kind "host"}}{{with .Host}}
+      <article aria-label="Host update run">
+        <h2>Host update</h2>
+        <dl class="reading-grid">
+          <div><dt>Run</dt><dd><code class="reading-code">{{known .Run.ID}}</code></dd></div>
+          <div><dt>Started</dt><dd>{{with .Run.StartedAt}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}</dd></div>
+          <div><dt>Finished</dt><dd>{{with .Run.FinishedAt}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}</dd></div>
+          <div><dt>Updated by</dt><dd>{{.SourceText}}</dd></div>
+          <div><dt>Outcome</dt><dd>{{.OutcomeText}}</dd></div>
+          <div><dt>Restart</dt><dd>{{.RestartText}}{{with .Run.Restart.At}} · <time datetime="{{.}}">{{whenp .}}</time>{{end}}</dd></div>
+        </dl>
+        {{with .Run.Counts}}
+        <p class="reading-note">Package counts for the whole run · upgraded {{known .Upgraded}} · installed {{known .Installed}} · removed {{known .Removed}} · downgraded {{known .Downgraded}} · reinstalled {{known .Reinstalled}}.</p>
+        {{else}}<p class="reading-note">Package counts were not recorded.</p>{{end}}
+        {{if .Changes}}
+          <h3>Package changes</h3>
+          {{if .ChangesFiltered}}<p class="reading-note">Showing changes matching “{{.SearchQuery}}”. Run details and package counts above cover the whole run.</p>{{end}}
+          <ul class="reading-list">
+          {{range .Changes}}
+            <li>{{if .SearchURL}}<a href="{{.SearchURL}}"><code class="reading-code">{{.Change.Package}}</code></a>{{else}}<code class="reading-code">{{known .Change.Package}}</code>{{end}}
+              · {{.ActionText}} · {{known .Change.Architecture}}
+              {{if .Transition}}<span class="reading-note">({{.Transition}})</span>
+              {{else if or .Change.From .Change.To}}<span class="reading-note">({{known .Change.From}} → {{known .Change.To}})</span>{{end}}
+            </li>
+          {{end}}
+          </ul>
+        {{else}}<p class="reading-note">No package changes are listed for this run.</p>{{end}}
+      </article>
+    {{end}}{{else if eq .Kind "app"}}{{with .App}}
+      <article aria-label="Application image change">
+        <h2>{{if .Change.Title}}{{.Change.Title}}{{else}}Application image change{{end}}</h2>
+        {{with .Change.At}}<p><time datetime="{{.}}">{{when .}}</time></p>{{else}}<p>Change time not recorded.</p>{{end}}
+        <dl class="reading-grid">
+          {{if .AppName}}
+            <div><dt>Application</dt><dd>{{if .AppPath}}<a href="{{.AppPath}}">{{.AppName}}</a>{{else}}{{.AppName}}{{end}}</dd></div>
+            {{if ne .AppName .Change.Service}}<div><dt>Compose service</dt><dd>{{known .Change.Service}}</dd></div>{{end}}
+          {{else}}<div><dt>Compose service</dt><dd>{{known .Change.Service}}</dd></div>{{end}}
+          <div><dt>Image</dt><dd><code class="reading-code">{{known .Change.Image}}</code></dd></div>
+          <div><dt>Outcome</dt><dd>{{.OutcomeText}}</dd></div>
+          <div><dt>Evidence</dt><dd>{{.EvidenceText}}</dd></div>
+          <div><dt>Previous version or digest</dt><dd><code class="reading-code">{{.FromText}}</code></dd></div>
+          <div><dt>Resulting version or digest</dt><dd><code class="reading-code">{{.ToText}}</code></dd></div>
+        </dl>
+        {{with .Change.Release}}<p>Release {{.}}</p>{{end}}
+        {{with publicLink .Change.CompareURL}}<p><a href="{{.}}">Compare published changes</a></p>{{end}}
+        {{with .Change.To}}{{with publicLink .CommitURL}}<p><a href="{{.}}">View resulting source commit</a></p>{{end}}{{end}}
+      </article>
+    {{end}}{{end}}
+    </li>
+  {{end}}
+  </ol>
+{{else}}
+  {{if and (eq .Scope "host") (ne .HostStatus "measured")}}<p role="status">Host update history is not measured.</p>
+  {{else if and (eq .Scope "apps") (ne .AppsStatus "measured")}}<p role="status">Application image history is not measured.</p>
+  {{else if and (eq .Scope "all") (ne .HostStatus "measured") (ne .AppsStatus "measured")}}<p role="status">Update history is not measured.</p>
+  {{else if .Query}}<p role="status">No recorded changes match “{{.Query}}”.</p>
+  {{else}}<p role="status">No update changes are recorded for this period.</p>{{end}}
+{{end}}
+{{else}}<p role="status">Update history is unavailable.</p>{{end}}</div>{{end}}

@@ -1,0 +1,32 @@
+{{define "system-time"}}{{with whenp .}}<time datetime="{{deref $}}">{{.}}</time>{{else}}Not recorded{{end}}{{end}}
+{{define "reading-absent"}}<p class="reading-note">This server does not publish these details.</p>{{end}}
+{{define "reading-source"}}
+  {{if ne .Status "measured"}}<p class="message message--warning" role="status">{{if eq .Status "not measured"}}Not measured.{{else}}Unavailable.{{end}}{{with .Reason}} {{.}}{{end}}</p>{{end}}
+  {{if or .Source .MeasuredAt}}<p class="reading-note">{{.Source}}{{if and .Source .MeasuredAt}} · {{end}}{{if .MeasuredAt}}Measured <time datetime="{{.MeasuredAt}}">{{when .MeasuredAt}}</time>{{end}}</p>{{end}}
+  {{if .Missing}}<details class="reading-more"><summary>Missing readings ({{len .Missing}})</summary>
+  <dl class="reading-grid">{{range .Missing}}<div><dt>{{.Field}}</dt><dd>{{.Reason}}</dd></div>{{end}}</dl></details>{{end}}
+{{end}}
+{{define "reading-repeat"}}{{with .}}
+<details class="reading-more"><summary>How to repeat this check</summary>
+  {{with .Text}}<p>{{.}}</p>{{end}}
+  {{with .Command}}<p><code class="reading-code">{{.}}</code></p>{{end}}
+  {{with publicLink .URL}}<p><a href="{{.}}">Read the instructions</a></p>{{end}}
+</details>
+{{end}}{{end}}
+{{define "check-pager"}}{{if or .CheckPrevious .CheckNext}}
+<nav class="reading-row" aria-label="Result pages" hx-target="#check-results" hx-sync="#check-search:replace" hx-swap="innerHTML show:none focus-scroll:false" hx-push-url="true">
+  {{with .CheckPrevious}}<a id="check-previous" href="{{.}}" hx-get="{{.}}" rel="prev">Previous page</a>{{end}}
+  {{with .CheckNext}}<a id="check-next" href="{{.}}" hx-get="{{.}}" rel="next">Next page</a>{{end}}
+</nav>
+{{end}}{{end}}
+
+{{define "evidence-nav"}}
+<nav class="evidence-nav" aria-label="Server details">
+  <a href="/system/"{{if eq .Path "/system/"}} aria-current="page"{{end}}>System</a>
+  <a href="/services/"{{if hasPrefix .Path "/services/"}} aria-current="page"{{end}}>Services</a>
+  <a href="/packages/"{{if eq .Path "/packages/"}} aria-current="page"{{end}}>Packages</a>
+  <a href="/updates/"{{if eq .Path "/updates/"}} aria-current="page"{{end}}>Update history</a>
+  <a href="/assurance/"{{if hasPrefix .Path "/assurance/"}} aria-current="page"{{end}}>Hardening</a>
+  <a href="/vulnerabilities/"{{if eq .Path "/vulnerabilities/"}} aria-current="page"{{end}}>Scans</a>
+</nav>
+{{end}}

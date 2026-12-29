@@ -16,6 +16,8 @@ import (
 // invents a figure: a metric without a measured value reads as its status.
 func funcs() template.FuncMap {
 	f := template.FuncMap{
+		"servicePath": servicePath,
+		"known":       known, "publicLink": publicLink, "contactOK": func(email string) bool { return email != "" && !strings.HasSuffix(strings.ToLower(email), ".invalid") },
 		"inventory": inventory, "serviceAnchor": serviceAnchor, "attention": attention,
 		"memoryLeader": memoryLeader, "serviceState": serviceState, "instruments": instruments, "otherTrend": otherTrend, "changes": changes, "changeTime": changeTime,
 		"firstOverdue": firstOverdue,

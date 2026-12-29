@@ -50,6 +50,13 @@ type Snapshot struct {
 	// Timeline and Traffic are nil when the collector published neither.
 	Timeline *Timeline
 	Traffic  *Traffic
+	// These five sections are nil when the collector did not publish a
+	// verified optional file for them.
+	System          *System
+	Packages        *Packages
+	Updates         *Updates
+	Jobs            *Jobs
+	Vulnerabilities *Vulnerabilities
 	// Runs holds every run file by "suite/run_id", and Hashes each file's
 	// SHA-256 from the manifest, for ETags.
 	Runs   map[string]*Run
@@ -141,7 +148,7 @@ func (s *Source) refresh() {
 	if id == s.refusedID {
 		return
 	}
-	snap, err := Load(filepath.Join(s.Dir, target), id)
+	snap, err := loadSnapshot(filepath.Join(s.Dir, target), id, s.Log, true)
 	if err != nil {
 		s.refuse(id, err.Error())
 		return
@@ -164,6 +171,10 @@ func (s *Source) refuse(id, why string) {
 
 // Load reads and verifies the snapshot folder dir, whose name is id.
 func Load(dir, id string) (*Snapshot, error) {
+	return loadSnapshot(dir, id, nil, false)
+}
+
+func loadSnapshot(dir, id string, logger *slog.Logger, includeOptional bool) (*Snapshot, error) {
 	gen, err := time.Parse("2006-01-02T15-04-05Z", id)
 	if err != nil {
 		return nil, fmt.Errorf("snapshot name %q", id)
@@ -304,6 +315,9 @@ func Load(dir, id string) (*Snapshot, error) {
 		if !named[id] {
 			delete(snap.Recs, id)
 		}
+	}
+	if includeOptional {
+		loadOptional(dir, &man, snap, total, logger, id)
 	}
 	return snap, nil
 }

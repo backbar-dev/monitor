@@ -1,0 +1,167 @@
+{{define "content"}}{{with .Data}}
+<div class="bb-page-head"><div>
+  <h1>System and scheduled work</h1>
+  <p class="lede">Check what is running, what changes at the next restart and how scheduled jobs finished.</p>
+</div></div>
+{{template "freshness" .}}
+{{with .Snap}}
+{{with .System}}
+{{if and (eq .Status "measured") .Restart (deref2 .Restart.Needed)}}
+<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The latest system check reports that a restart is needed. <a href="#restart">Review the kernel and restart details</a>.</p></div>
+{{end}}
+{{end}}
+{{with .Jobs}}
+{{if and (eq .Status "measured") .FailedUnits}}
+<div class="message message--warning" role="status">{{template "icon-alert"}}<p>{{if eq (len .FailedUnits) 1}}1 failed unit was recorded. <a href="#failed-units">Review it</a>.{{else}}{{len .FailedUnits}} failed units were recorded. <a href="#failed-units">Review them</a>.{{end}}</p></div>
+{{end}}
+{{end}}
+{{if or .System .Jobs}}
+<nav class="reading-row" aria-label="System details">
+  <a href="#system">Operating system</a>
+  <a href="#jobs">Scheduled work and failed units</a>
+  <a href="/packages/">Installed packages</a>
+  <a href="/updates/">Update history</a>
+</nav>
+{{end}}
+<section class="card bb-panel" aria-labelledby="system">
+  <div class="bb-panel-head"><h2 id="system">Operating system</h2>
+    {{if .System}}<a href="/api/monitor/v1/system" aria-label="System JSON">JSON</a>{{end}}
+  </div>
+  {{with .System}}
+  {{template "reading-source" .DetailHeader}}
+  {{if eq .Status "measured"}}
+  <dl class="reading-grid">
+    {{with .OS}}
+    <div><dt>Distribution</dt><dd>{{known .Name}}</dd></div>
+    <div><dt>Version</dt><dd>{{known .Version}}</dd></div>
+    <div><dt>Codename</dt><dd>{{known .Codename}}</dd></div>
+    <div><dt>Standard support ends</dt><dd>{{known .SupportEnds}}</dd></div>
+    {{else}}<div><dt>Distribution</dt><dd>Not recorded</dd></div>{{end}}
+    <div><dt>Last start</dt><dd>{{template "system-time" .StartedAt}}</dd></div>
+  </dl>
+  <h3 id="restart">Kernel and restart</h3>
+  <dl class="reading-grid">
+    {{with .Kernel}}
+    <div><dt>Running kernel</dt><dd><code class="reading-code">{{known .Running}}</code></dd></div>
+    <div><dt>Newest installed kernel</dt><dd><code class="reading-code">{{known .Installed}}</code></dd></div>
+    {{else}}<div><dt>Kernel versions</dt><dd>Not recorded</dd></div>{{end}}
+    <div><dt>Restart needed</dt><dd>{{with .Restart}}{{if deref2 .Needed}}<span class="badge badge--warning">Yes</span>{{else}}{{known .Needed}}{{end}}{{else}}Not recorded{{end}}</dd></div>
+    {{with .Restart}}{{if or .Since (deref2 .Needed)}}<div><dt>Requested since</dt><dd>{{template "system-time" .Since}}</dd></div>{{end}}{{end}}
+  </dl>
+  {{with .Kernel}}{{if and (deref .Running) (deref .Installed) (ne (deref .Running) (deref .Installed))}}
+  <p>The server will start the newest installed kernel at the next restart.</p>
+  {{end}}{{end}}
+  {{with .Restart}}
+  {{if .Packages}}
+  <h4>Packages requesting a restart</h4>
+  <ul class="reading-list">
+  {{range .Packages}}<li class="reading-row"><a class="reading-code" href="/packages/?q={{.}}">{{.}}</a>
+    <a href="/updates/?q={{.}}" aria-label="Update history for {{.}}">Update history</a></li>{{end}}
+  </ul>
+  {{else if and (deref2 .Needed) (eq .Packages nil)}}<p class="reading-note">The packages requesting a restart were not recorded.</p>{{end}}
+  {{end}}
+  {{end}}
+  {{else}}{{template "reading-absent" .}}{{end}}
+</section>
+
+{{with .System}}{{if eq .Status "measured"}}
+<section class="card bb-panel" aria-labelledby="policy">
+  <div class="bb-panel-head"><h2 id="policy">Update policy</h2><a href="/updates/">See applied updates</a></div>
+  {{with .UpdatesPolicy}}
+  <dl class="reading-grid">
+    <div><dt>Automatic updates</dt><dd>{{known .Automatic}}</dd></div>
+    <div><dt>Automatic restarts</dt><dd>{{known .AutomaticRestart}}</dd></div>
+    {{if or .RestartTime (deref2 .AutomaticRestart)}}
+    <div><dt>Restart time</dt><dd>{{known .RestartTime}}{{if .RestartTime}} {{with .RestartTimeZone}}{{.}}{{else}}(time zone not recorded){{end}}{{end}}</dd></div>
+    {{end}}
+    <div><dt>Update sources</dt><dd>{{if eq .Sources nil}}Not recorded{{else}}{{range $i, $source := .Sources}}{{if $i}}<br>{{end}}{{$source}}{{else}}None{{end}}{{end}}</dd></div>
+  </dl>
+  {{else}}<p class="reading-note">The update policy was not recorded.</p>{{end}}
+</section>
+
+<section class="card bb-panel" aria-labelledby="machine">
+  <div class="bb-panel-head"><h2 id="machine">Machine configuration</h2>
+    {{with .Machine}}{{with publicLink .CommitURL}}<a href="{{.}}">View applied commit</a>{{end}}{{end}}
+  </div>
+  {{with .Machine}}
+  {{if and (deref .AppliedCommit) (deref .DeployedCommit)}}
+    {{if eq (deref .AppliedCommit) (deref .DeployedCommit)}}<p>The server is using the deployed configuration.</p>
+    {{else}}<p class="message message--warning">The deployed configuration differs from the settings in use. The server will apply it in the next maintenance window.</p>{{end}}
+  {{end}}
+  <dl class="reading-grid">
+    <div><dt>Machine release</dt><dd>{{known .Release}}</dd></div>
+    <div><dt>Applied at</dt><dd>{{template "system-time" .AppliedAt}}</dd></div>
+  </dl>
+  <details class="reading-more"><summary>Compare applied and deployed commits</summary>
+    <dl class="reading-grid">
+      <div><dt>Applied commit</dt><dd><code class="reading-code">{{known .AppliedCommit}}</code></dd></div>
+      <div><dt>Deployed commit</dt><dd><code class="reading-code">{{known .DeployedCommit}}</code></dd></div>
+    </dl>
+  </details>
+  {{else}}<p class="reading-note">The Machine configuration was not recorded.</p>{{end}}
+</section>
+
+<section class="card bb-panel" aria-labelledby="components">
+  <div class="bb-panel-head"><h2 id="components">System components</h2><a href="/packages/">Browse installed packages</a></div>
+  {{if .Components}}
+  <div class="table-wrap bb-table-wrap">
+    <table class="table bb-table" aria-labelledby="components">
+      <thead><tr><th scope="col">Component</th><th scope="col">Version</th><th scope="col">Source</th></tr></thead>
+      <tbody>{{range .Components}}
+      <tr><th scope="row">{{known (or .Title .Name)}}</th>
+        <td><code class="reading-code">{{known .Version}}</code></td>
+        <td>{{$src := deref .Source}}{{if and (hasPrefix $src "package ") (gt (len $src) 8)}}<a href="/packages/?q={{slice $src 8}}">{{$src}}</a>{{else}}{{known .Source}}{{end}}</td></tr>
+      {{end}}</tbody>
+    </table>
+  </div>
+  {{else}}<p class="reading-note">No component versions were recorded.</p>{{end}}
+</section>
+{{end}}{{end}}
+
+<section class="card bb-panel" aria-labelledby="jobs">
+  <div class="bb-panel-head"><h2 id="jobs">Scheduled work</h2>
+    {{if .Jobs}}<a href="/api/monitor/v1/jobs" aria-label="Scheduled work JSON">JSON</a>{{end}}
+  </div>
+  {{with .Jobs}}
+  {{template "reading-source" .DetailHeader}}
+  {{if eq .Status "measured"}}
+  <h3 id="failed-units">Failed units at collection</h3>
+  {{if eq .FailedUnits nil}}<p class="reading-note">The collector did not record which units had failed.</p>
+  {{else if .FailedUnits}}
+    <ul class="reading-list">{{range .FailedUnits}}
+      <li><span class="badge badge--warning">Failed</span> {{.Title}} <code class="reading-code">{{known .Unit}}</code></li>
+    {{end}}</ul>
+  {{else}}<p>No units were in a failed state at collection.</p>{{end}}
+  <h3>Scheduled jobs</h3>
+  {{if .Jobs}}
+  <ul class="reading-list">
+    {{range .Jobs}}
+    <li>
+      <div class="reading-row"><strong>{{known (or .Title .Unit)}}</strong>
+        {{if eq .LastResult "failed"}}<span class="badge badge--warning">Failed</span>
+        {{else if eq .LastResult "succeeded"}}<span class="badge">Succeeded</span>
+        {{else}}<span class="reading-note">Result not recorded</span>{{end}}
+      </div>
+      {{with .Reason}}<p>{{.}}</p>{{end}}
+      <dl class="reading-grid">
+        <div><dt>Last run</dt><dd>{{template "system-time" .LastRun}}</dd></div>
+        <div><dt>Next run</dt><dd>{{template "system-time" .NextRun}}</dd></div>
+      </dl>
+      <details class="reading-more"><summary>Unit and run details<span class="visually-hidden"> for {{or .Title .Unit}}</span></summary>
+        <dl class="reading-grid">
+          <div><dt>Unit</dt><dd><code class="reading-code">{{known .Unit}}</code></dd></div>
+          <div><dt>Scheduled by</dt><dd>{{if eq .Platform nil}}Not recorded{{else if deref2 .Platform}}Backbar{{else}}Ubuntu{{end}}</dd></div>
+          <div><dt>Last finished</dt><dd>{{template "system-time" .LastFinished}}</dd></div>
+          <div><dt>Last success</dt><dd>{{template "system-time" .LastSuccess}}</dd></div>
+        </dl>
+      </details>
+    </li>
+    {{end}}
+  </ul>
+  {{else if eq .Jobs nil}}<p class="reading-note">The job list was not recorded.</p>
+  {{else}}<p>No scheduled jobs were listed.</p>{{end}}
+  {{end}}
+  {{else}}{{template "reading-absent" .}}{{end}}
+</section>
+{{end}}
+{{end}}{{end}}

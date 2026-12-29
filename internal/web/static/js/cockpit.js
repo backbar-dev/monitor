@@ -133,6 +133,40 @@
     "</strong>" +
     (note ? "<small>" + note + "</small>" : "") +
     "</div>";
+  // These host readings have their own sampling times. Keep them separate
+  // from dated access reports and the selected web traffic interval.
+  function hostReading(name, reading, unit = "") {
+    if (reading?.status !== "measured" || !Number.isFinite(reading.value))
+      return fact(
+        name,
+        reading?.status === "not measured" ? "Not measured" : "Unavailable",
+      );
+    const at = Date.parse(reading.measured_at);
+    const interval = reading.window_seconds;
+    const notes = [];
+    if (Number.isFinite(interval) && interval > 0)
+      notes.push(num(interval) + " s average");
+    if (Number.isFinite(at)) notes.push(date(reading.measured_at));
+    return fact(
+      name,
+      num(reading.value, unit ? 3 : 0) + unit,
+      notes.join(" · "),
+    );
+  }
+  const sshReadings = (s) =>
+    hostReading("Active SSH bans", s.ssh_banned_now) +
+    hostReading("SSH bans since Fail2ban started", s.ssh_banned_total);
+  const bandwidth = (s) =>
+    card(
+      6,
+      title("traffic", "Host bandwidth") +
+        hostReading("Received", s.network_received_kib_per_second, " KiB/s") +
+        hostReading("Sent", s.network_sent_kib_per_second, " KiB/s") +
+        hostReading("Received since startup", s.network_received_gib, " GiB") +
+        hostReading("Sent since startup", s.network_sent_gib, " GiB") +
+        '<p class="note">The web traffic interval does not change these server readings.</p>' +
+        link("#overview", "Monitor’s live signal"),
+    );
   const share = (have, total) =>
     '<span class="bb-ins"><span aria-hidden="true" class="bb-share" data-have="' +
     have +
@@ -300,7 +334,7 @@
       card(
         4,
         title("server", "Host services") +
-          fact("Failed units", "Unknown") +
+          hostReading("Failed units", s.failed_units) +
           fact(
             "Timer checks",
             config.length
@@ -310,7 +344,8 @@
               : "—",
             "Passed at " + date(data.configuration?.completed),
           ) +
-          link("#ubuntu/systemd", "Inspect systemd"),
+          link("#ubuntu/systemd", "Inspect systemd") +
+          link("/system/#jobs", "Scheduled jobs and failed units"),
       ) +
       card(
         4,
@@ -331,8 +366,8 @@
         4,
         title("wrench", "Updates") +
           fact("Last update job", esc(job?.outcome), date(job?.at)) +
-          fact("Reboot needed", "Unknown") +
-          link("#ubuntu/updates", "Kernel and packages"),
+          link("#ubuntu/updates", "Update schedules") +
+          link("/system/", "Kernel and restart requirements"),
       )
     );
   }
@@ -384,7 +419,8 @@
                 row("Passed", num(run.counts.pass)) +
                 row("Failed", num(run.counts.fail)) +
                 row("Errors", num(run.counts.error))
-              : "<p>No configuration report published.</p>"),
+              : "<p>No configuration report published.</p>") +
+            link("/assurance/", "Review individual checks and exceptions"),
         ) +
         card(
           6,
@@ -440,11 +476,7 @@
         card(
           6,
           title("server", "Ubuntu and kernel") +
-            fact("Ubuntu release", "Unreported") +
-            fact("Running kernel", "Unreported") +
-            fact("Installed kernel", "Unreported") +
-            fact("Last boot and uptime", "Unreported") +
-            fact("Reboot required", "Unknown"),
+            link("/system/", "Compare kernels and check the restart policy"),
         ) +
         card(
           6,
@@ -453,12 +485,13 @@
               ? changes
                   .map((e) => fact(esc(e.kind), esc(e.outcome), date(e.at)))
                   .join("")
-              : "<p>No recorded maintenance.</p>"),
+              : "<p>No recorded maintenance.</p>") +
+            link("/updates/", "Review package and app changes"),
         ) +
         card(
           6,
           title("box", "Packages") +
-            "<p>Package versions, pending updates and installation history are unavailable. A completed check can still find updates waiting to install.</p>",
+            link("/packages/", "Installed versions and pending updates"),
         ) +
         card(
           6,
@@ -479,19 +512,20 @@
             row("Ubuntu CIS benchmark", esc(suite("cis-host")?.state)) +
             row("Live system checks", esc(suite("live-state")?.state)) +
             row("Docker host benchmark", esc(suite("docker-host")?.state)) +
-            link("#ubuntu/checks", "View check history"),
+            link("#ubuntu/checks", "View check history") +
+            link("/vulnerabilities/", "Review container image scans"),
         ) +
         card(
           6,
           title("server", "Fail2ban") +
+            sshReadings(data.summary) +
             (data.access
               ? fact(
                   "Recorded SSH bans",
                   num(data.access.counts.ssh_bans),
                   esc(data.access.day) + " UTC",
                 )
-              : "<p>No ban report available.</p>") +
-            "<p>Current service state and active bans are unavailable.</p>" +
+              : "<p>No dated ban report available.</p>") +
             link("#access", "Access decisions"),
         ) +
         card(
@@ -499,7 +533,7 @@
           "<h2>Update history</h2>" +
             summary("security updates") +
             summary("host maintenance") +
-            '<p class="note">The report does not include outstanding updates or whether a restart is required.</p>',
+            link("/updates/", "Review updates and restarts"),
         ) +
         card(
           6,
@@ -577,7 +611,8 @@
       card(
         4,
         title("server", "Host services") +
-          "<p>Service state, restart counts and failed units are unavailable. The report checks whether timers are installed, enabled and on schedule.</p>",
+          hostReading("Failed units", data.summary.failed_units) +
+          link("/system/#jobs", "Inspect failed units and job outcomes"),
       ) +
       card(
         4,
@@ -800,17 +835,18 @@
         card(
           6,
           "<h2>Access</h2>" +
+            hostReading("Active SSH bans", s.ssh_banned_now) +
             (data.access
               ? row(
-                  "SSH bans · " + esc(data.access.day) + " UTC",
+                  "Ban events · " + esc(data.access.day) + " UTC",
                   num(data.access.counts.ssh_bans),
                 )
-              : row("SSH bans", "Unavailable")) +
+              : row("Daily ban events", "Unavailable")) +
             link("#access", "What was blocked?"),
         );
     } else if (page === "traffic" && !total) {
       head = heading("Web traffic", "No traffic report for this interval.");
-      body = "";
+      body = bandwidth(s);
     } else if (page === "traffic") {
       head = heading(
         "Web traffic",
@@ -896,11 +932,7 @@
               )
               .join(""),
         ) +
-        card(
-          6,
-          "<h2>Internet bandwidth</h2><p>The host does not publish bytes sent or received. The live stream on Overview measures only Monitor’s event payload.</p>" +
-            link("#overview", "Live signal"),
-        );
+        bandwidth(s);
     } else if (page === "access") {
       head = heading(
         "Access decisions",
@@ -908,6 +940,7 @@
       );
       body =
         accessCards(data.access) +
+        card(6, title("server", "Fail2ban") + sshReadings(s)) +
         card(
           6,
           metric(
@@ -1169,7 +1202,7 @@
     page = pages.some((p) => p.toLowerCase() === route) ? route : "overview";
     if (page === "traffic")
       period = ["1h", "24h", "7d"].includes(interval) ? interval : "24h";
-    $("nav").innerHTML = pages
+    $('header nav[aria-label="Monitor"]').innerHTML = pages
       .map(
         (p) =>
           `<a href="#${p.toLowerCase()}" ${p.toLowerCase() === page ? 'aria-current="page"' : ""}>${p}</a>`,

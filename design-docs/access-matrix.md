@@ -5,27 +5,35 @@ summary: What each kind of reader may see in Monitor, which holds no records, an
 
 Monitor holds no records, so the kit's record matrix (`testkit`) has nothing
 to check. This page sets out its views instead. The rows come from the brief's
-matrix, which is provisional until the owner approves it.
+matrix, which is provisional until the owner approves it. Detailed evidence
+publishing is off by default; when enabled by the server owner, its pages and
+JSON answers are public on the same terms as the other published evidence.
 
 | Action | Visitor not signed in | Member | Demonstration administrator | Operator |
 |---|---|---|---|---|
 | Read the public summary, history, services, assurance and deployments APIs and pages | yes | yes | yes | yes |
+| Read published service and container facts, including image and hardening details when enabled | yes | yes | yes | yes |
+| Read the system facts and scheduled jobs at `/system/` (jobs section included) | yes | yes | yes | yes |
+| Read the published package inventory at `/packages/` | yes | yes | yes | yes |
+| Read the published host and app update history at `/updates/` | yes | yes | yes | yes |
+| Read the published image vulnerability findings at `/vulnerabilities/` | yes | yes | yes | yes |
 | Read a sanitised assurance run by its ID, with each rule's ID, title and result | yes | yes | yes | yes |
 | Read each backed-up service's last successful backup and each deploy's release identifier | yes | yes | yes | yes |
 | Read per-app summaries, synthetic deployment history, simulated alerts and capacity planning, each labelled as simulated | no | no | yes | yes |
-| Read per-container diagnostics and audit status | no | no | no | yes, outside the public demonstration |
+| Read raw per-container diagnostics and audit status beyond published service facts | no | no | no | yes, outside the public demonstration |
 | Read restricted evidence, raw scanner output or raw logs | no | no | no | no, through Monitor |
 | Start a scan, a load test or a deployment | no | no | no | no |
 
 The owner decided on 2026-12-07 that each CIS rule's ID, title and result
 are public, since anyone can run the same scan, and that the demonstration
 publishes backup age and release identifiers; raw scanner output, paths and
-settings stay with operators. Only the first three rows are built in this
-milestone. Every route is public
-and read-only, so every reader sees exactly the same answer. The fourth and
-fifth rows need roles and a separate operator environment, which are not
-built. Monitor cannot reach the fifth row's evidence at all, because the
-collector never publishes it, and no route in the sixth row exists.
+settings stay with operators. Detailed system, job, package, update and
+vulnerability evidence is also public when detailed publishing is enabled.
+Every route is public and read-only, so every reader sees exactly the same
+answer. The simulated app views and raw diagnostic views need roles and a
+separate operator environment, which are not built. Monitor cannot reach the
+restricted evidence because the collector does not publish it, and there is
+no route to start a scan, load test or deployment.
 
 ## Current routes
 
@@ -38,8 +46,12 @@ above also records decisions about capabilities outside these routes.
 | Read the overview `page.overview` | `GET /{$}` | yes | yes | yes | yes | yes | yes |
 | Dashboard measurements `api.cockpit` | `GET /api/monitor/v1/dashboard` | yes | yes | yes | yes | yes | yes |
 | Read resource history `page.resources` | `GET /resources/{$}` | yes | yes | yes | yes | yes | yes |
-| List published app measurements `page.services` | `GET /services/{$}` | yes | yes | yes | yes | yes | yes |
+| List published service measurements and hardening facts `page.services` | `GET /services/{$}` | yes | yes | yes | yes | yes | yes |
 | Read one app’s published measurements `page.service` | `GET /services/{name}/{$}` | yes | yes | yes | yes | yes | yes |
+| Read system facts and scheduled jobs `page.system` | `GET /system/{$}` | yes | yes | yes | yes | yes | yes |
+| Read the published package inventory `page.packages` | `GET /packages/{$}` | yes | yes | yes | yes | yes | yes |
+| Read host and app update history `page.updates` | `GET /updates/{$}` | yes | yes | yes | yes | yes | yes |
+| Read published image vulnerability findings `page.vulnerabilities` | `GET /vulnerabilities/{$}` | yes | yes | yes | yes | yes | yes |
 | Read deployment history `page.deployments` | `GET /deployments/{$}` | yes | yes | yes | yes | yes | yes |
 | List assurance runs `page.assurance` | `GET /assurance/{$}` | yes | yes | yes | yes | yes | yes |
 | Read a sanitised assurance run `page.assurance-run` | `GET /assurance/{suite}/{run}/{$}` | yes | yes | yes | yes | yes | yes |
@@ -56,6 +68,11 @@ above also records decisions about capabilities outside these routes.
 | Read resource history as JSON `api.history` | `GET /api/monitor/v1/history` | yes | yes | yes | yes | yes | yes |
 | List published app measurements as JSON `api.services` | `GET /api/monitor/v1/services` | yes | yes | yes | yes | yes | yes |
 | Read one app’s published measurements as JSON `api.service` | `GET /api/monitor/v1/services/{name}` | yes | yes | yes | yes | yes | yes |
+| Read system facts as JSON `api.system` | `GET /api/monitor/v1/system` | yes | yes | yes | yes | yes | yes |
+| Read scheduled jobs as JSON `api.jobs` | `GET /api/monitor/v1/jobs` | yes | yes | yes | yes | yes | yes |
+| Read the published package inventory as JSON `api.packages` | `GET /api/monitor/v1/packages` | yes | yes | yes | yes | yes | yes |
+| Read host and app update history as JSON `api.updates` | `GET /api/monitor/v1/updates` | yes | yes | yes | yes | yes | yes |
+| Read published image vulnerability findings as JSON `api.vulnerabilities` | `GET /api/monitor/v1/vulnerabilities` | yes | yes | yes | yes | yes | yes |
 | Read deployment history as JSON `api.deployments` | `GET /api/monitor/v1/deployments` | yes | yes | yes | yes | yes | yes |
 | List assurance runs as JSON `api.assurance` | `GET /api/monitor/v1/assurance` | yes | yes | yes | yes | yes | yes |
 | Read a sanitised assurance run as JSON `api.assurance-run` | `GET /api/monitor/v1/assurance/{suite}/{run}` | yes | yes | yes | yes | yes | yes |
@@ -87,5 +104,6 @@ above also records decisions about capabilities outside these routes.
 - `TestBrokenSnapshotDoesNotBreakPages`: a snapshot that fails its manifest
   is not shown, and the pages still answer.
 - `internal/evidence/source_test.go`: a changed, missing, linked, oversized
-  or misnamed file refuses the whole snapshot, and a field outside Monitor's
-  model is never passed on.
+  or misnamed required file refuses the whole snapshot; a missing or invalid
+  optional file is treated as absent. A field outside Monitor's model is
+  never passed on.

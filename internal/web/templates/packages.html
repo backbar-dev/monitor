@@ -1,0 +1,69 @@
+{{define "content"}}{{with .Data}}
+<div class="bb-page-head">
+  <div><h1>Packages</h1><p class="bb-subtitle">Installed versions and waiting updates.</p></div>
+  {{with .Snap}}{{if .Packages}}<a href="/api/monitor/v1/packages">JSON</a>{{end}}{{end}}
+</div>
+{{template "freshness" .}}
+{{with .Snap}}
+  {{with .Packages}}
+    {{if eq .Status "measured"}}
+      <section class="card bb-panel" aria-labelledby="package-inventory-title">
+        <h2 class="visually-hidden" id="package-inventory-title">Installed packages</h2>
+        <dl class="reading-grid">
+          <div><dt>Installed</dt><dd>{{known .Counts.Installed}}</dd></div>
+          <div><dt>Updates waiting</dt><dd>{{if eq .UpdatesStatus "measured"}}{{if positiveCount .Counts.UpdatesWaiting}}<a href="/packages/?update=waiting" aria-label="Show packages with updates waiting">{{known .Counts.UpdatesWaiting}}</a>{{else}}{{known .Counts.UpdatesWaiting}}{{end}}{{else}}Not checked{{end}}</dd></div>
+          <div><dt>Security updates waiting</dt><dd>{{if eq .UpdatesStatus "measured"}}{{if positiveCount .Counts.SecurityUpdatesWaiting}}<a href="/packages/?update=security" aria-label="Show packages with security updates waiting">{{known .Counts.SecurityUpdatesWaiting}}</a>{{else}}{{known .Counts.SecurityUpdatesWaiting}}{{end}}{{else}}Not checked{{end}}</dd></div>
+          <div><dt>Not checked for updates</dt><dd>{{known .Counts.NotChecked}}</dd></div>
+        </dl>
+        {{if eq .UpdatesStatus "measured"}}
+          {{with .UpdatesCheckedAt}}
+            <p class="reading-note">Updates last checked <time datetime="{{.}}">{{whenp .}}</time>.</p>
+          {{else}}
+            <p class="reading-note">The update check time has not been recorded.</p>
+          {{end}}
+        {{else}}
+          <p class="hint">An update check is not available for this inventory.</p>
+        {{end}}
+        <details class="reading-more">
+          <summary>Packages by origin</summary>
+          <dl class="reading-grid">
+            <div><dt>Ubuntu</dt><dd>{{known .Counts.ByOrigin.Ubuntu}}</dd></div>
+            <div><dt>Docker</dt><dd>{{known .Counts.ByOrigin.Docker}}</dd></div>
+            <div><dt>Other</dt><dd>{{known .Counts.ByOrigin.Other}}</dd></div>
+          </dl>
+        </details>
+      </section>
+    {{end}}
+  {{end}}
+{{end}}
+<div id="package-directory">
+  {{with .PackageList}}
+  <form class="reading-tools package-tools" id="package-search" method="get" action="/packages/"
+        hx-get="/packages/" hx-trigger="submit, input changed delay:250ms from:#package-query, change from:#package-update"
+        hx-target="#package-results" hx-swap="innerHTML show:none focus-scroll:false" hx-sync="this:replace" hx-replace-url="true">
+    <div class="field package-query">
+      <label for="package-query">Package name or installed version</label>
+      <input id="package-query" type="search" name="q" value="{{.Query}}" maxlength="120" autocomplete="off" data-search>
+    </div>
+    <div class="field">
+      <label for="package-update">Updates</label>
+      <select id="package-update" name="update">
+        <option value="">All packages</option>
+        <option value="waiting"{{if eq .Update "waiting"}} selected{{end}}>Waiting</option>
+        <option value="security"{{if eq .Update "security"}} selected{{end}}>Security</option>
+        <option value="phased"{{if eq .Update "phased"}} selected{{end}}>Phased</option>
+        <option value="not-checked"{{if eq .Update "not-checked"}} selected{{end}}>Not checked</option>
+      </select>
+    </div>
+    <button type="submit" class="button button--primary">Search</button>
+    <a id="package-clear" href="/packages/" hx-get="/packages/" hx-target="#package-directory"
+       hx-select="#package-directory" hx-swap="outerHTML show:none focus-scroll:false"
+       hx-sync="#package-search:replace" hx-replace-url="true">Clear filters</a>
+  </form>
+  {{end}}
+  <div id="package-results" class="package-results">{{template "package-results" $}}</div>
+</div>
+{{with .Snap}}{{with .Packages}}{{if eq .Status "measured"}}
+  {{template "reading-source" .DetailHeader}}
+{{end}}{{end}}{{end}}
+{{end}}{{end}}

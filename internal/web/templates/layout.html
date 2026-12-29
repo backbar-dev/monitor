@@ -19,6 +19,7 @@
 <script src="{{asset "js/ux.js"}}" defer></script>
 <script src="{{asset "js/vendor/htmx.min.js"}}" defer></script>
 <script src="{{asset "js/vendor/alpine-csp.min.js"}}" defer></script>
+<link rel="stylesheet" href="{{asset "readings.css"}}">
 </head>
 <body class="bb-engineering monitor-detail">
 <a class="bb-skip" href="#main">Skip to content</a>
@@ -26,17 +27,18 @@
 <div class="banner" role="alert">This is a prototype. It is not yet approved to hold the sensitive information it is built for, so please do not enter any real details.</div>
 {{end}}
 <header class="monitor-head">
-  <a class="monitor-name" href="/"><img src="{{asset "backbar-logo-on-band.svg"}}" alt="Backbar"><strong>Monitor</strong></a>
-  <nav aria-label="Monitor">
-    <a href="/">Overview</a><a href="/resources/">Resources</a><a href="/services/">Services</a><a href="/timeline/">Activity</a><a href="/assurance/">Checks</a><a href="/method/">Method</a>
-  </nav>
+  <div class="monitor-bar">
+    <a class="monitor-name" href="/"><img src="{{asset "backbar-logo-on-band.svg"}}" alt="Backbar"><strong>Monitor</strong></a>
+    {{template "evidence-nav" .}}
+    <a class="monitor-home" href="/">Overview</a>
+  </div>
 </header>
 <main class="bb-page" id="main" tabindex="-1">
 {{template "content" .}}
 </main>
 <footer class="bb-footer">
   <p>{{.Site.Organisation}} · {{.Site.Title}}</p>
-  <p><a href="/method/">Method</a> · <a href="/api/monitor/v1/summary">JSON API</a> · <a href="mailto:{{.Site.ContactEmail}}">Contact</a> · <a href="/privacy">Privacy</a></p>
+  <p><a href="/resources/">Resources</a> · <a href="/timeline/">Activity</a> · <a href="/method/">Method</a> · <a href="/api/monitor/v1/summary">JSON API</a> · {{if contactOK .Site.ContactEmail}}<a href="mailto:{{.Site.ContactEmail}}">Contact</a> · {{end}}<a href="/privacy">Privacy</a></p>
 </footer>
 </body>
 </html>{{end}}{{end}}
