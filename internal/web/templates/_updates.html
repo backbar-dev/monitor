@@ -1,4 +1,5 @@
 {{define "updates-results"}}<div id="updates-results">{{with .Data.UpdateList}}
+{{with .AppChangesLeftOut}}<p class="reading-note">This snapshot leaves out {{.}} application change{{if ne . 1}}s{{end}}.</p>{{end}}
 {{if .Total}}
   <p class="reading-note" role="status">Showing {{.First}}–{{.Last}} of {{.Total}} recorded changes.</p>
   {{if or .PreviousURL .NextURL}}
@@ -66,6 +67,6 @@
   {{else if and (eq .Scope "apps") (ne .AppsStatus "measured")}}<p role="status">Application image history is not measured.</p>
   {{else if and (eq .Scope "all") (ne .HostStatus "measured") (ne .AppsStatus "measured")}}<p role="status">Update history is not measured.</p>
   {{else if .Query}}<p role="status">No recorded changes match “{{.Query}}”.</p>
-  {{else}}<p role="status">No update changes are recorded for this period.</p>{{end}}
+  {{else}}<p role="status">No changes are listed for this period.</p>{{end}}
 {{end}}
 {{else}}<p role="status">Update history is unavailable.</p>{{end}}</div>{{end}}

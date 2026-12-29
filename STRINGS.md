@@ -13,6 +13,11 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 - The detail pages link to Overview, Resources, Services, Activity, Checks and Method.
 - Running across … named services
 - … of … containers running across … named services
+- This snapshot leaves out … application changes.
+- No changes are listed for this period.
+- Recorded in the release history
+- This scan has no result for this image. Severity counts are unavailable.
+- Fixed versions · Not published
 - The Lynis hardening index is … out of ….
 - Open a hardening check to see each result and any published explanation.
 

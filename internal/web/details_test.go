@@ -50,7 +50,9 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 		}
 	}
 
-	writeDetailReadings(t, filepath.Join(dir, "snapshots", reviewerSnapID))
+	writeDetailReadings(t, filepath.Join(dir, "snapshots", reviewerSnapID), evidence.UpdateApps{
+		Status: "not measured", Reason: "No images have been recorded.",
+	})
 	advance()
 	now = fixtureGen.Add(20 * time.Second)
 
@@ -63,13 +65,19 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 	for part, want := range map[string][]string{
 		"updates":         {`"state":null`},
 		"jobs":            {`"failed_units":null`},
-		"vulnerabilities": {`"services":null`, `"apps":null`},
+		"vulnerabilities": {`"services":null`, `"apps":null`, `"digest":null`, `"title":null`, `"version":null`},
 	} {
 		data := read(part, reviewerSnapID)
 		for _, field := range want {
 			if !strings.Contains(string(data), field) {
 				t.Errorf("%s did not preserve %s", part, field)
 			}
+		}
+	}
+	scan := get(h, "/vulnerabilities/").Body.String()
+	for _, text := range []string{"This scan has no result for this image.", "new-service", "CVE-2026-1234", "2.9.10.7, 2.8.11.5"} {
+		if !strings.Contains(scan, text) {
+			t.Errorf("missing scan information %q", text)
 		}
 	}
 	system := get(h, "/system/")
@@ -90,7 +98,7 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 	}
 }
 
-func writeDetailReadings(t *testing.T, dir string) {
+func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 	t.Helper()
 	check := func(err error) {
 		t.Helper()
@@ -105,6 +113,7 @@ func writeDetailReadings(t *testing.T, dir string) {
 		}
 	}
 	name, no, zero := "Trial OS", false, 0
+	yes, versions := true, "2.9.10.7, 2.8.11.5"
 	documents := map[string]any{
 		"system.json": evidence.System{
 			DetailHeader: header(evidence.KindSystem),
@@ -122,11 +131,17 @@ func writeDetailReadings(t *testing.T, dir string) {
 				Status: evidence.Measured, Reason: "Some transactions were omitted.",
 				Runs: []evidence.HostUpdateRun{{ID: "run-1"}},
 			},
-			Apps: evidence.UpdateApps{Status: "not measured", Reason: "No images have been recorded."},
+			Apps: apps,
 		},
 		"vulnerabilities.json": evidence.Vulnerabilities{
 			DetailHeader: header(evidence.KindVulnerabilities),
-			Images:       []evidence.VulnerabilityImage{{Image: "example"}},
+			Tool:         &evidence.Tool{Name: "Trivy"},
+			Images: []evidence.VulnerabilityImage{
+				{Image: "example", Scanned: &no, Services: []string{"new-service"}},
+				{Image: "other", Scanned: &yes, Findings: []evidence.VulnerabilityFinding{
+					{ID: "CVE-2026-1234", Fixed: &versions},
+				}},
+			},
 		},
 	}
 
@@ -173,5 +188,42 @@ func TestRunScore(t *testing.T) {
 		if !strings.Contains(body, tc.want) || strings.Contains(body, tc.omit) {
 			t.Errorf("%s: want %q without %q, got %q", path, tc.want, tc.omit, body)
 		}
+	}
+}
+
+func TestOmittedAppChanges(t *testing.T) {
+	dir := rvNewSnap(t).write()
+	left := 2
+	writeDetailReadings(t, filepath.Join(dir, "snapshots", reviewerSnapID), evidence.UpdateApps{
+		Status: evidence.Measured, ChangesLeftOut: &left,
+	})
+	h := newServer(t, Site{}, opts{dir: dir, now: reviewerNow})
+	if !strings.Contains(get(h, "/api/monitor/v1/updates").Body.String(), `"changes_left_out":2`) {
+		t.Error("the API lost the number of omitted app changes")
+	}
+	const note = "This snapshot leaves out 2 application changes."
+	if !strings.Contains(get(h, "/updates/").Body.String(), note) {
+		t.Error("omissions are missing from the full update history")
+	}
+	for _, scope := range []string{"apps", "host"} {
+		res := do(h, "GET", "/updates/?scope="+scope, map[string]string{"HX-Request": "true", "HX-Target": "updates-results"})
+		if res.Code != http.StatusOK || strings.Contains(res.Body.String(), note) != (scope == "apps") {
+			t.Errorf("incorrect omission notice for %s results: %s", scope, res.Body)
+		}
+	}
+}
+
+func TestRefusedSuiteExplainsOnce(t *testing.T) {
+	const why = "The run could not be stored."
+	index := evidence.Index{
+		Schema: evidence.Schema, Kind: evidence.KindAssuranceIndex, GeneratedAt: fixtureGen.Format(time.RFC3339),
+		Suites: []evidence.SuiteEntry{{
+			Suite: "lynis", Title: "Lynis", Reason: why,
+			LastAttempt: &evidence.Attempt{At: fixtureGen.Format(time.RFC3339), Outcome: "input refused", Reason: why},
+		}},
+	}
+	h := rvNewSnap(t).put("assurance/index.json", index).server()
+	if count := strings.Count(get(h, "/assurance/").Body.String(), why); count != 1 {
+		t.Errorf("got the refusal reason %d times, want once", count)
 	}
 }
