@@ -56,10 +56,11 @@ type HostPackageChange struct {
 
 // UpdateApps is the application image history kept by the collector.
 type UpdateApps struct {
-	Status        string            `json:"status"`
-	Reason        string            `json:"reason,omitempty"`
-	RecordedSince *string           `json:"recorded_since"`
-	Changes       []AppUpdateChange `json:"changes"`
+	Status         string            `json:"status"`
+	Reason         string            `json:"reason,omitempty"`
+	RecordedSince  *string           `json:"recorded_since"`
+	Changes        []AppUpdateChange `json:"changes"`
+	ChangesLeftOut *int              `json:"changes_left_out"`
 }
 
 // AppUpdateChange records one application image change.

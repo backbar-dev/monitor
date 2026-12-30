@@ -84,6 +84,18 @@ def check(browser, base, width):
         # Dashboard tabs keep their hash routes. Detail links open the full evidence.
         assert not page.locator('nav[aria-label="Monitor"] a:not([href^="#"])').count(), route
         expect(page.locator('.evidence-nav a[href="/updates/"]')).to_be_visible()
+    expect(page.locator('#readings h2 a[href="/services/monitor/"]')).to_be_visible()
+    page.goto(base + "/#ubuntu/checks")
+    # The fixture's third check failed. It sorts first on the dashboard.
+    first = page.locator('#readings a[href*="?rule="]').first
+    expect(first).to_be_visible()
+    assert first.get_attribute("href").endswith("?rule=3")
+    first.click()
+    expect(page.locator(".rule-reader")).to_contain_text("aide-check.timer")
+    page.locator(".rule-back").click()
+    expect(page.locator("a#rule-3")).to_be_in_viewport()
+    assert page.url.endswith("#rule-3")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + "/resources/?window=1h")
     method = page.locator("#sampling-load_1m_per_core")
     method.focus()

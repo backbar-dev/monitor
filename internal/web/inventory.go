@@ -9,34 +9,30 @@ import (
 	"github.com/backbar-dev/monitor/internal/evidence"
 )
 
-type description struct {
-	Group, Purpose string
-	Sites          []string
-}
-
-// Examples describe the catalogue, never a discovery of installed sites.
-func inventory(name string) description {
-	switch name {
-	case "website":
-		return description{"Shared websites", "Serves published pages for several sites.", []string{"Backbar", "Build Journal", "South Bay"}}
-	case "caddy":
-		return description{"Infrastructure", "Routes requests to services.", nil}
-	case "interlock-internal":
-		return description{"Infrastructure", "Runs the internal Interlock sign-in service.", nil}
-	case "gateway":
-		return description{"Infrastructure", "Checks sign-in before passing requests to apps.", nil}
-	case "monitor":
-		return description{"Observability", "Shows collector readings and recorded checks.", nil}
-	case "bookings":
-		return description{"Application", "Manages reservations.", nil}
-	case "register":
-		return description{"Application", "Keeps membership records.", nil}
-	case "requests":
-		return description{"Application", "Tracks requests and replies.", nil}
-	case "ntfy":
-		return description{"Infrastructure", "Delivers notifications.", nil}
+// inventory chooses the most specific published identifier for the summary.
+// The full image digest and source commit belong on the detail page.
+func inventory(a evidence.App) string {
+	if a.Image != nil && a.Image.Version != nil && *a.Image.Version != "" {
+		return *a.Image.Version
 	}
-	return description{"Service", "Purpose not recorded.", nil}
+	if a.Version.Revision != nil && *a.Version.Revision != "" {
+		return "Revision " + *a.Version.Revision
+	}
+	if a.Version.Status == "withheld" {
+		return "Withheld"
+	}
+	if a.Image != nil {
+		if c := a.Image.Commit; c != nil && *c != "" {
+			return "Revision " + fmt.Sprintf("%.12s", *c)
+		}
+		if d := a.Image.Digest; d != nil && *d != "" {
+			return "Digest " + fmt.Sprintf("%.19s", *d)
+		}
+	}
+	if a.Version.Image != nil && *a.Version.Image != "" {
+		return "Image " + *a.Version.Image
+	}
+	return "Not recorded"
 }
 
 // Snapshot changes must not redirect an existing link to a different row.

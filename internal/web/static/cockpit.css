@@ -538,3 +538,17 @@ summary {
 .cockpit summary { cursor: pointer; padding-block: .7rem; color: var(--brand-link); font-weight: 600; }
 .cockpit .bb-panel p, .cockpit .row > * { overflow-wrap: anywhere; min-width: 0; }
 .cockpit footer details[open] { flex-basis: 100%; }
+
+.cockpit .deployment-failed {
+  color: #ffafa9;
+}
+
+.cockpit .row a, .cockpit h2 a {
+  margin-top: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cockpit .row a:focus-visible, .cockpit h2 a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

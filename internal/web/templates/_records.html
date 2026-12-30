@@ -35,12 +35,16 @@
 </ul>
 {{end}}
 
+{{define "maintenance-result"}}<span><span class="badge">Job completed</span><br><span class="hint-inline">Settings may be unchanged.</span></span>{{end}}
+
 {{define "timeline-row"}}
 <tr{{if .Failure}} class="row--edge"{{end}}>
   <td>{{when .At}}</td>
-  {{with .Event}}
+  {{$unconfirmed := .Unconfirmed}}{{with .Event}}
   <th scope="row">{{eventTitle .}}{{if .App}}: {{deref .App}}{{end}}{{if gt .Count 1}} <span class="hint-inline">({{.Count}} that day{{if .FirstAt}}, from {{whenp .FirstAt}}{{end}})</span>{{end}}{{with interventionText .Detail}}<br><span class="hint-inline">{{.}}</span>{{end}}</th>
-  <td><span class="badge {{outcomeBadge .Outcome}}">{{outcomeText .Outcome}}</span>{{if .Reason}}<br><span class="hint-inline">{{deref .Reason}}</span>{{end}}</td>
+  <td>{{if $unconfirmed}}<a class="badge badge--warning" href="/deployments/">Release unconfirmed</a>
+    {{else if and (eq .Kind "host maintenance") (eq .Outcome "succeeded")}}{{template "maintenance-result"}}
+    {{else}}<span class="badge {{outcomeBadge .Outcome}}">{{outcomeText .Outcome}}</span>{{end}}{{if .Reason}}<br><span class="hint-inline">{{deref .Reason}}</span>{{end}}</td>
   <td>{{.Evidence.Kind}}{{if .Evidence.Ref}} <code>{{deref .Evidence.Ref}}</code>{{end}}{{if .Release}}<br><span class="hint-inline">release <code>{{deref .Release}}</code></span>{{end}}</td>
   {{end}}
   {{with .Record}}
@@ -51,13 +55,23 @@
 </tr>
 {{end}}
 
+{{define "health-reading"}}
+{{if .Health}}{{deref .Health}}{{else}}Unavailable{{with .HealthReason}} <span class="reading-note">{{.}}</span>{{end}}{{end}}
+{{with .HealthAt}} <span class="reading-note">Checked <time datetime="{{.}}">{{whenp .}}</time></span>{{end}}
+{{end}}
+
 {{/* Whether the app verifies the sign-in service's signed identity. Only
      enforce is a pass; warn and off are failing cells, and an app that has
      not reported its mode is a missing cell, never a pass. */}}
-{{define "identity-check"}}
-{{if and . (eq .Mode "enforce")}}<div class="fact bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Enforced</span></dd></div>
-{{else if and . (eq .Mode "warn")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Warns only</span><span class="fact-of bb-unit"> The app logs an unsigned identity but still accepts it.</span></dd></div>
-{{else if and . (eq .Mode "off")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Off</span><span class="fact-of bb-unit"> The app does not check the sign-in service's signature.</span></dd></div>
-{{else}}<div class="fact fact--missing bb-stat bb-stat--missing"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Not reported</span></dd></div>
+{{define "missing-identity"}}
+{{if and (not .IdentityCheck) .IdentityScope.Excluded}}Not applicable{{with .IdentityScope.Note}} <span class="reading-note">{{.}}</span>{{end}}
+{{else}}Unavailable{{with .IdentityReason}} <span class="reading-note">{{.}}</span>{{else}}{{with .IdentityScope}}{{with .Note}} <span class="reading-note">{{.}}</span>{{end}}{{end}}{{end}}{{end}}
+{{end}}
+
+{{define "identity-check"}}{{$mode := .IdentityCheck}}
+{{if and $mode (eq $mode.Mode "enforce")}}<div class="fact bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Enforced</span></dd></div>
+{{else if and $mode (eq $mode.Mode "warn")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Warns only</span><span class="fact-of bb-unit"> The app logs an unsigned identity but still accepts it.</span></dd></div>
+{{else if and $mode (eq $mode.Mode "off")}}<div class="fact fact--edge bb-stat"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd><span class="fact-value bb-value">Off</span><span class="fact-of bb-unit"> The app does not check the sign-in service's signature.</span></dd></div>
+{{else}}<div class="fact fact--missing bb-stat bb-stat--missing"><dt>{{template "lucide-shield-check"}}Signed identity check</dt><dd>{{template "missing-identity" .}}</dd></div>
 {{end}}
 {{end}}

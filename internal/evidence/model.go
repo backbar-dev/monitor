@@ -65,6 +65,12 @@ type Collector struct {
 	Cost    *CollectorCost `json:"cost"`
 }
 
+// UnconfirmedDeployments identifies a collector that could attribute
+// successful probes of the restored release to the attempted release.
+func (c Collector) UnconfirmedDeployments() bool {
+	return c.Version == "0.4.1" || c.Version == "v0.4.1"
+}
+
 // Disk is one filesystem, by label.
 type Disk struct {
 	Label           string `json:"label"`
@@ -145,12 +151,29 @@ type History struct {
 	Windows     []Window `json:"windows"`
 }
 
+// Applicability is the inventory's statement of scope. Missing readings
+// alone never establish whether a check applies.
+type Applicability struct {
+	Applies *bool   `json:"applies"`
+	Note    *string `json:"note"`
+}
+
+func (a *Applicability) Excluded() bool {
+	return a != nil && a.Applies != nil && !*a.Applies
+}
+
 // App is one allowlisted app.
 type App struct {
 	Containers        []ServiceContainer  `json:"containers,omitempty"`
 	Image             *ServiceImage       `json:"image,omitempty"`
 	Hardening         *ContainerHardening `json:"hardening,omitempty"`
-	Health            *string             `json:"health,omitempty"`
+	Health            *string             `json:"health"`
+	HealthReason      *string             `json:"health_reason,omitempty"`
+	HealthAt          *string             `json:"health_at,omitempty"`
+	IdentityReason    *string             `json:"identity_reason,omitempty"`
+	Purpose           *string             `json:"purpose,omitempty"`
+	BackupScope       *Applicability      `json:"backup,omitempty"`
+	IdentityScope     *Applicability      `json:"identity,omitempty"`
 	Name              string              `json:"name"`
 	Title             string              `json:"title"`
 	Status            string              `json:"status"`
@@ -296,6 +319,8 @@ type Exception struct {
 
 // Result is one rule or check.
 type Result struct {
+	Service    string     `json:"service,omitempty"`
+	URL        string     `json:"url,omitempty"`
 	Section    string     `json:"section,omitempty"`
 	Severity   string     `json:"severity,omitempty"`
 	Detail     string     `json:"detail,omitempty"`
@@ -335,25 +360,28 @@ type Score struct {
 
 // Run is one assurance run.
 type Run struct {
-	Schema         string     `json:"schema"`
-	Kind           string     `json:"kind"`
-	RunID          string     `json:"run_id"`
-	Suite          string     `json:"suite"`
-	Tool           Tool       `json:"tool"`
-	Benchmark      *Benchmark `json:"benchmark"`
-	TargetClass    string     `json:"target_class"`
-	Component      Component  `json:"component"`
-	ConfigRevision *string    `json:"config_revision"`
-	Started        *string    `json:"started"`
-	Completed      *string    `json:"completed"`
-	Collected      string     `json:"collected"`
-	Outcome        string     `json:"outcome"`
-	Counts         Counts     `json:"counts"`
-	Score          *Score     `json:"score"`
-	Results        []Result   `json:"results"`
-	DeployedMatch  *bool      `json:"deployed_match"`
-	SourceSHA256   string     `json:"source_sha256"`
-	Withheld       string     `json:"withheld"`
+	Missing        []MissingField `json:"missing,omitempty"`
+	TestedOn       string         `json:"tested_on,omitempty"`
+	URL            string         `json:"url,omitempty"`
+	Schema         string         `json:"schema"`
+	Kind           string         `json:"kind"`
+	RunID          string         `json:"run_id"`
+	Suite          string         `json:"suite"`
+	Tool           Tool           `json:"tool"`
+	Benchmark      *Benchmark     `json:"benchmark"`
+	TargetClass    string         `json:"target_class"`
+	Component      Component      `json:"component"`
+	ConfigRevision *string        `json:"config_revision"`
+	Started        *string        `json:"started"`
+	Completed      *string        `json:"completed"`
+	Collected      string         `json:"collected"`
+	Outcome        string         `json:"outcome"`
+	Counts         Counts         `json:"counts"`
+	Score          *Score         `json:"score"`
+	Results        []Result       `json:"results"`
+	DeployedMatch  *bool          `json:"deployed_match"`
+	SourceSHA256   string         `json:"source_sha256"`
+	Withheld       string         `json:"withheld"`
 }
 
 // RunRef is a run as the index lists it.
@@ -375,6 +403,8 @@ type Attempt struct {
 
 // SuiteEntry is one suite in the index.
 type SuiteEntry struct {
+	NextDue       *string       `json:"next_due,omitempty"`
+	Catalogue     string        `json:"catalogue,omitempty"`
 	About         string        `json:"about,omitempty"`
 	Reason        string        `json:"reason,omitempty"`
 	Repeat        *Repeat       `json:"repeat,omitempty"`

@@ -8,6 +8,12 @@ Direction for the next iteration · 14 December 2026
 
 The Monitor lead owns the experience from the first sentence to the source of each value. The lead chooses the questions, defines the meaning of the answers and accepts the result on the running site. The same person owns the interface between the host collector and the app. Work on Linux measurements, Backbar job output, Helm components and browser checks can be delegated independently. Keep the active lead and work on the existing Monitor delivery item. No additional approval stage.
 
+## Reading update history
+
+The service page shows the digest and whichever image identifiers the collector supplied. App links search image changes. Package links search host changes. Keep a search in its chosen history even if the next snapshot loses that feed.
+
+Each host run counts as one history entry. Its timing, source, outcome, restart and package totals stay visible. Open the package list for individual versions. A package search opens the matching rows in each run and keeps the totals for the whole run.
+
 ## What the demo actually showed
 
 At 01:49:59 UTC on 14 December the public API reported five running containers and no unlisted containers. Caddy had no memory reading. A comparison of measured memory alone would omit it. Three sites shared one website process. Showing three copies of its memory would inflate the total.
@@ -46,6 +52,10 @@ Use Overview, Sites and apps, Ubuntu server and Activity as primary navigation. 
 | Drills | Restore tests | Attempts, scope and outcome |
 | p95 | 95% of requests finished within about 200 ms | Estimated p95, population, time window and histogram method |
 | Not reported | Explain the reason where known | Last observation, missing source, withheld result or insufficient requests |
+
+A successful maintenance job can leave the server settings unchanged. Compare the applied and deployed commits separately. When they differ, show both without predicting when the server will apply the change.
+
+A snapshot supplies one rule reference per suite. The dated run owns its results, counts and exceptions. Label the reference and settings as current even on an earlier run. If the current profile leaves out a rule that the run recorded, keep the entry and show the current reason separately.
 
 ## Measure once and reuse
 
@@ -116,3 +126,15 @@ The optional Helm layer in `internal/web/static/helm.css` is an exact preview co
 ### Access reporting
 
 The host may publish one `backbar.evidence/1` record named `access-daily`. Its observation time is the exclusive UTC midnight ending the day. A pass describes a completed count. It makes no claim about the safety of the host. The app accepts measured nonnegative integer event counts only. Missing sources remain unavailable. Source records stay on the host. SSH bans, SSH authentication failures, logged firewall blocks and explicit app refusals can overlap. Never sum them or infer visitor counts. Four-hour SSH ban bins appear only if all six sum to the reported total.
+
+## Following a container check
+
+Open an app to see the latest dated checks for each of its services.
+A service link appears only where the inventory and the published run
+agree on the exact name. An app can have several services. In the report,
+select one service, narrow by result or section and open a rule. Returning
+keeps those choices. The totals and download always cover the entire run.
+
+A change links to the matching service and rule in its dated run. For a
+removed rule, follow the link to the earlier run. If the same pair occurs
+twice, keep the result visible without guessing which row to open.

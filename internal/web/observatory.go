@@ -81,10 +81,11 @@ func (s *Server) drillsPage(w http.ResponseWriter, r *http.Request) {
 // timelineItem is one line of the timeline: a collector event or a record
 // (a drill or a rejected build) placed by its date.
 type timelineItem struct {
-	At      string
-	Event   *evidence.Event
-	Record  *evidence.RecordView
-	Failure bool
+	At          string
+	Event       *evidence.Event
+	Record      *evidence.RecordView
+	Failure     bool
+	Unconfirmed bool
 }
 
 func timelineItems(st state, app string) []timelineItem {
@@ -98,7 +99,10 @@ func timelineItems(st state, app string) []timelineItem {
 			if app != "" && (e.App == nil || *e.App != app) {
 				continue
 			}
-			out = append(out, timelineItem{At: e.At, Event: e, Failure: e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == "held"})
+			e = deploymentView(e)
+			out = append(out, timelineItem{At: e.At, Event: e,
+				Unconfirmed: e.Kind == "deploy" && e.Outcome == "succeeded" && st.Snap.Summary.Collector.UnconfirmedDeployments(),
+				Failure:     e.Outcome == "failed" || e.Outcome == "rolled back" || e.Outcome == rollbackChecksFailed || e.Outcome == "held"})
 		}
 	}
 	if app == "" {
@@ -288,7 +292,7 @@ func (s *Server) outsidePage(w http.ResponseWriter, r *http.Request) {
 func eventTitle(e evidence.Event) string {
 	switch e.Kind {
 	case "deploy":
-		return "Release deployed"
+		return "Deployment"
 	case "backup":
 		return "Backup"
 	case "backup check":
@@ -313,12 +317,38 @@ func eventTitle(e evidence.Event) string {
 	return "Event"
 }
 
+const rollbackChecksFailed = "rolled back, probes failed"
+
+// The timeline flattens both rollback outcomes into "rolled back". Only
+// the collector's specific reason distinguishes the failed recovery.
+// Keep the published snapshot unchanged for the API and other readers.
+func deploymentView(e *evidence.Event) *evidence.Event {
+	if e.Kind != "deploy" || e.Reason == nil {
+		return e
+	}
+	switch {
+	case e.Outcome == "rolled back" && *e.Reason == "The previous release was restored, but a site did not answer its checks then either.":
+		view := *e
+		view.Outcome = rollbackChecksFailed
+		return &view
+	case e.Outcome == "failed" && *e.Reason == "The new release went live, but a step of the deploy failed.":
+		// Collector 0.6.1 only observes a release directory switch.
+		view := *e
+		reason := "The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it."
+		view.Reason = &reason
+		return &view
+	}
+	return e
+}
+
 func outcomeText(o string) string {
 	switch o {
 	case "succeeded":
 		return "Succeeded"
 	case "failed":
 		return "Failed"
+	case rollbackChecksFailed:
+		return "Checks failed after rollback"
 	case "rolled back":
 		return "Rolled back to the previous release"
 	case "held":
@@ -333,7 +363,7 @@ func outcomeBadge(o string) string {
 	switch o {
 	case "succeeded":
 		return "badge--success"
-	case "failed":
+	case "failed", rollbackChecksFailed:
 		return "badge--danger"
 	case "rolled back", "held":
 		return "badge--warning"

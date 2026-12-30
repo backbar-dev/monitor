@@ -6,6 +6,74 @@ This file records wording from the Monitor interface and its collector
 The engineering dashboard wording below was accepted by the owner on 10 December
 2026. Earlier sections retain their own approval records.
 
+## 30 December 2026 · App images
+
+- Search app image changes for requests
+- This snapshot lists no app image changes. Recording began on 30 December 2026, 01:19 UTC.
+- Application update history is unavailable.
+
+## 30 December 2026 · Update history
+
+- 1 update history entry. · Showing 1–4 of 4 update history entries.
+- Package changes (16)
+
+## 30 December 2026 · Host maintenance
+
+- Job completed · Settings may be unchanged.
+- Check the settings in use · Last successful run
+- The last applied commit differs from the deployed commit.
+
+## 30 December 2026 · Earlier audits and the current profile
+
+- Rules outside the current profile · Outside the current profile
+- The latest profile leaves these rules out of the scan. Earlier reports may include them.
+- Read the entry in this run · How the current profile handles this rule
+- Download run and current rules (JSON) · Current rule reference
+- Settings and guidance may have changed since this run.
+
+## 29 December 2026 · Links from the dashboard
+
+- Open this report · All audit reports · Hardening reports
+- The dashboard links a service name to its inventory, a date to that run and a rule to its finding.
+
+## 29 December 2026 · Deployment outcomes and service scope
+
+- Recorded at · Deployment failed · Full deployment history
+- The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it.
+- Checks failed after rollback · The server restored the previous release, but a site still failed its checks.
+- Collector 0.4.1 can report successful checks after a rollback. The sites may have answered on the previous release.
+- Sites answered. The release is unconfirmed. · Release unconfirmed
+- Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.
+- Not applicable appears for a missing service check only when the inventory explicitly excludes it.
+
+## 29 December 2026 · Reading an audit with its rule reference
+
+- Requirement · Why it matters · Finding · How the rule is handled · How to address a failure
+- Tested on GitHub, not on this server. · Tested on this server.
+- Rules left out · Back to the run results · Service · Rule reference
+- The profile leaves these rules out of the audit. They have no result and do not count as exceptions.
+- Download full results and rules (JSON) · Download all results (JSON)
+- The rule reference is unavailable for this run.
+
+## 29 December 2026 · Finding a rule in an audit
+
+- Audit reports · Browse audit reports · How to read this audit
+- Section · All sections · Back to results · Previous rule · Next rule
+- Service · All services · Run totals · Checks for …
+- Some changes have no service name. Open each run to compare its results.
+- This setting is switched off on this server.
+- This service is missing from the run. · See all results
+- Rule … of … · Underlying result · Finding · Accepted exception
+- This rule is outside the current results. Choose a rule below or change the filters.
+
+## 29 December 2026 · Service readings and reports
+
+- The service list and app pages use the purpose published in the inventory.
+- Version or image · Revision · Digest · Container health · Checked · Unavailable
+- The collector supplies the reason for an unavailable reading and any backup note.
+- Not yet checked · Monitor has no published report for these categories.
+- A deployment shows its outcome and the sites that answered. It has no measured interruption time.
+
 ## Dashboard and detail pages
 
 - The container count on the dashboard covers named services. The service
@@ -13,6 +81,25 @@ The engineering dashboard wording below was accepted by the owner on 10 December
 - The detail pages link to Overview, Resources, Services, Activity, Checks and Method.
 - Running across … named services
 - … of … containers running across … named services
+- This snapshot leaves out … application changes.
+- No changes are listed for this period.
+- Recorded in the release history
+- This scan has no result for this image. Severity counts are unavailable.
+- Fixed versions · Not published
+- The Lynis hardening index is … out of ….
+- Open a hardening check to see each result and any published explanation.
+
+## App declarations, updated 29 December 2026
+
+- The collector read these requirements from the app image. They do not show which permissions the server has granted.
+- Data class
+- Outside services · None listed · Not recorded
+- Email access requested
+- Member groups
+- Public paths
+- Webhooks
+- The app requests access to these outside services.
+- The collector did not find a declaration for this app.
 
 ## Engineering dashboard, approved 10 December 2026
 
@@ -178,12 +265,11 @@ engineering displays and accepted the resulting visual design and wording.
 `…` marks a value filled in when the page is drawn.
 
 - Deployments
-- This page lists each time a new release went live on the server, with the outcome its deploy recorded.
-- Went live
+- Each row shows a deployment attempt, its outcome and how many sites answered.
+- Recorded at
 - Outcome
 - Sites answering
 - Release
-- Interruption
 - Live, and every site answered
 - Rolled back to the previous release
 - Live, but a site did not answer
@@ -191,7 +277,7 @@ engineering displays and accepted the resulting visual design and wording.
 - Containers recreated
 - No outcome recorded
 - Withheld
-- Interruption is shown only where a load probe measured it during the deploy. No deploy is described as uninterrupted without that measurement. This server does not publish its release identifiers.
+- This server does not publish its release identifiers.
 - No deployment is recorded yet.
 - This server does not yet record its deployments for Monitor.
 - The collector could not read the deployment record on its last run.
@@ -557,7 +643,7 @@ These pages read the evidence records, the operational timeline and the traffic 
 - Information an app holds: No personal information; Personal information; Health information.
 - Yes; No; Not recorded; Not measured; No limit set.
 - The eight categories and what each covers: Host hardening (The CIS baseline and its documented exceptions.); Container isolation (Containment test results.); Authentication (The sign-in service's stateful and exhaustive policy tests.); Application authorisation (Record ownership and role regression tests.); Supply chain (Image digests, signatures and dependency scans.); Cryptographic readiness (The algorithm inventory and active negotiation checks.); Secrets management (Encryption, scanning and rotation tests.); Recovery (Backup verification and destructive rebuilds.).
-- Timeline events: Release deployed; Backup; Backup check; Restore drill; Host maintenance; Security updates; Vulnerability scan; CIS host scan; Conformance check; App updated; A person acted on the server.
+- Timeline events: Deployment; Backup; Backup check; Restore drill; Host maintenance; Security updates; Vulnerability scan; CIS host scan; Conformance check; App updated; A person acted on the server.
 - Timeline outcomes: Succeeded; Failed; Rolled back to the previous release; Held for a person; Recorded.
 - What a person did (from the interventions ledger): A person confirmed an upgrade step and let the host update go ahead. A person retried a host update that had failed. A person held back the automatic host updates. A person deployed a release by hand. A person rolled back a release by hand. A person ran the host configuration by hand. A person released the host configuration lock by force. The server was reset from outside after it stopped responding.
 - How a cost was taken: The month's invoice; Metered billing for the month; A yearly charge, divided by twelve; Free, open-source software.

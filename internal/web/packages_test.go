@@ -23,7 +23,7 @@ func TestPackageSearchAndPaging(t *testing.T) {
 		first.Previous != "" || first.Next != "/packages/?page=2&q=1.2-TEST&update=waiting" {
 		t.Fatalf("unexpected first page: %+v", first)
 	}
-	if first.Rows[0].Changes != "/updates/?q=trial-00" || first.Rows[0].Name != "trial-00" {
+	if first.Rows[0].Changes != "/updates/?q=trial-00&scope=host" || first.Rows[0].Name != "trial-00" {
 		t.Fatalf("unexpected update history link: %+v", first.Rows[0])
 	}
 	query.Set("page", "9000")

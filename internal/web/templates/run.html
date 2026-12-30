@@ -1,11 +1,20 @@
 {{define "content"}}{{with .Data}}
 {{if .Run}}{{$r := .Run}}
-<p><a href="/assurance/">Back to every check</a></p>
-<div class="bb-page-head"><div><h1>{{$.Title}}</h1>
-<p class="lede">{{if $r.Completed}}Completed {{whenp $r.Completed}} · {{end}}{{$r.Tool.Name}}{{with $r.Tool.Version}} {{.}}{{end}}</p></div></div>
+{{if not .Rule}}<p class="crumbs"><a href="/assurance/#suite-{{$r.Suite}}">Back to every check</a></p>{{end}}
+<div class="bb-page-head"><div>
+  {{if .Rule}}<p><a href="/assurance/#suite-{{$r.Suite}}">Hardening checks</a> · {{$r.Tool.Name}} · <code class="reading-code">{{$r.RunID}}</code></p>
+  {{else}}<h1>{{$.Title}}</h1>{{end}}
+  <p class="lede">{{if $r.Completed}}Completed {{whenp $r.Completed}} · {{end}}{{targetText $r.TargetClass}}</p>
+</div></div>
 {{template "freshness" .}}
+{{if or (eq $r.Suite "gateway") (eq $r.TestedOn "GitHub")}}
+<p class="message">{{template "icon-info"}}<strong>Tested on GitHub, not on this server.</strong></p>
+{{else if eq $r.TestedOn "this server"}}<p class="reading-note">Tested on this server.</p>{{end}}
+{{with publicLink $r.URL}}<p><a href="{{.}}">Open the original run</a></p>{{end}}
 {{if and $r.DeployedMatch (not (deref2 $r.DeployedMatch))}}<div class="message message--warning" role="status">{{template "icon-alert"}}<p>The server's configuration changed after this run began, so the run may not describe the server as it is now.</p></div>{{end}}
 {{if ne $r.Outcome "completed"}}<div class="message message--danger" role="status">{{template "icon-alert"}}<p>This run did not complete. Its results are incomplete and are shown as recorded.</p></div>{{end}}
+{{if and (eq $r.Suite "cis-host") (or (not .Catalogue) .ExceptionLeftOutNow) (gt $r.Counts.AcceptedException 0)}}<p class="reading-note">Older CIS reports can count rules left out of the scan as accepted exceptions. Check each finding before treating it as a test result.</p>{{end}}
+{{with .Rule}}{{template "rule-view" .}}{{end}}
 <details class="reading-more">
 <summary>Where the results come from</summary>
 <dl class="provenance bb-provenance">
@@ -15,33 +24,80 @@
   {{with $r.Benchmark}}<div><dt>Benchmark:</dt><dd>{{.Name}}{{if .Content}}, content {{deref .Content}}{{end}}</dd></div>
   <div><dt>Tailoring:</dt><dd>{{if .TailoringSHA256}}SHA-256 <code>{{short (deref .TailoringSHA256) 16}}</code>{{else}}Not recorded{{end}}</dd></div>{{end}}
   <div><dt>Component:</dt><dd>{{$r.Component.Name}}{{if $r.Component.Commit}}, commit <code>{{short (deref $r.Component.Commit) 12}}</code>{{end}}</dd></div>
-  <div><dt>Started:</dt><dd>{{if $r.Started}}{{whenp $r.Started}}{{else}}Not recorded{{end}}</dd></div>
-  <div><dt>Completed:</dt><dd>{{whenp $r.Completed}}</dd></div>
+  {{with $r.Started}}<div><dt>Started:</dt><dd>{{whenp .}}</dd></div>{{end}}
+  {{with $r.Completed}}<div><dt>Completed:</dt><dd>{{whenp .}}</dd></div>{{end}}
+  {{range $r.Missing}}{{if and (not $r.Started) (or (eq .Field "started") (eq .Field "run.started"))}}<div><dt>Start time</dt><dd>{{.Reason}}</dd></div>{{end}}{{end}}
   <div><dt>Collected:</dt><dd>{{when $r.Collected}}</dd></div>
   <div><dt>Source:</dt><dd>SHA-256 <code>{{short $r.SourceSHA256 16}}</code></dd></div>
 </dl>
+{{if eq $r.Suite "lynis"}}{{with $r.Score}}{{with .Excluded}}<p class="hint">{{.}}</p>{{end}}{{end}}{{end}}
 <p class="hint">{{$r.Withheld}} The hash lets an operator match this run to the original kept on the server. It is not a certification, and it does not prove the results were not changed.</p>
 </details>
+{{if not .Rule}}
 <section aria-labelledby="results">
-<h2 id="results">Results</h2>
+{{if .Omitted}}
+<h2 id="results">Rules outside the current profile</h2>
+{{if .Catalogue}}<p>The latest profile leaves these rules out of the scan. Earlier reports may include them.</p>{{end}}
+<p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/">Back to the run results</a></p>
+{{if not .Catalogue}}<p class="message">The rule reference is unavailable for this run.</p>{{end}}
+{{else}}
+<h2 id="results">{{if .Services}}Run totals{{else}}Results{{end}}</h2>
 {{template "counts" (countsOf $r.Counts)}}
-{{with $r.Score}}<p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>{{end}}
+{{with $r.Score}}
+  {{if eq $r.Suite "lynis"}}
+  <p>The Lynis hardening index is <strong>{{.Numerator}} out of {{.Denominator}}</strong>.</p>
+  {{else}}
+  <p>{{.Numerator}} of {{.Denominator}} rules that were evaluated passed. {{.Excluded}}</p>
+  {{end}}
+{{end}}
+{{with .Catalogue}}{{with .LeftOut}}
+<p><a href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?view=omitted">Rules outside the current profile ({{len .}})</a></p>
+{{end}}{{end}}
+{{end}}
 <form class="reading-tools" id="check-search" method="get" action="/assurance/{{$r.Suite}}/{{$r.RunID}}/"
       hx-get="/assurance/{{$r.Suite}}/{{$r.RunID}}/" hx-target="#check-results"
-      hx-trigger="submit, input changed delay:250ms from:#check-query, change from:#check-result"
+      hx-trigger="submit, input changed delay:250ms from:#check-query{{if not .Omitted}}, change from:#check-result{{end}}{{if .Sections}}, change from:#check-section{{end}}{{if .Services}}, change from:#check-service{{end}}"
       hx-replace-url="true" hx-sync="this:replace" hx-swap="innerHTML show:none focus-scroll:false">
   <div class="field"><label for="check-query">Find a rule</label>
   <input type="search" id="check-query" name="q" maxlength="120" value="{{.Query}}" autocomplete="off"></div>
+  {{if .Services}}
+  <div class="field"><label for="check-service">Service</label>
+  <select id="check-service" name="service">
+    <option value="">All services</option>
+    {{range .Services}}<option value="{{.}}"{{if eq $.Data.Service .}} selected{{end}}>{{.}}</option>{{end}}
+  </select></div>
+  {{end}}
+  {{if .Sections}}
+  <div class="field"><label for="check-section">Section</label>
+  <select id="check-section" name="section">
+    <option value="">All sections</option>
+    {{range .Sections}}<option value="{{.Name}}"{{if eq $.Data.Section .Name}} selected{{end}}>{{.Label}} ({{.Count}})</option>{{end}}
+  </select></div>
+  {{end}}
+  {{if .Omitted}}
+  <input type="hidden" name="view" value="omitted">
+  {{else}}
   <div class="field"><label for="check-result">Result</label>
   <select id="check-result" name="result">
     <option value="">Every result</option>
     {{range resultsOf}}{{if or (gt (count $r.Counts .) 0) (eq $.Data.Filter .)}}<option value="{{.}}"{{if eq $.Data.Filter .}} selected{{end}}>{{result .}} ({{count $r.Counts .}})</option>{{end}}{{end}}
   </select></div>
+  {{end}}
   <button class="button button--primary" type="submit">Search</button>
 </form>
 <div id="check-results">{{template "check-results" $}}</div>
-<p class="hint"><a href="/api/monitor/v1/assurance/{{$r.Suite}}/{{$r.RunID}}">This run as JSON</a></p>
 </section>
+{{end}}
+<p><a class="button bb-button" href="/assurance/{{$r.Suite}}/{{$r.RunID}}/?download=json" download>Download {{if .Catalogue}}run and current rules{{else}}all results{{end}} (JSON)</a></p>
+{{with .Catalogue}}
+<section class="rule-source" aria-labelledby="rule-source">
+  <h2 id="rule-source">Current rule reference{{with .Version}} · {{.}}{{end}}</h2>
+  <p>Settings and guidance may have changed since this run.</p>
+  <p>{{.Source.Name}}{{with .Source.Version}} · {{.}}{{end}}{{with .Source.Licence}} · {{.}}{{end}}
+  {{with publicLink .Source.URL}} · <a href="{{.}}">Source</a>{{end}}</p>
+  <p class="reading-note rule-text">{{.Source.Notice}}</p>
+</section>
+{{end}}
 {{else}}
 <h1>{{$.Title}}</h1>
 {{template "freshness" .}}

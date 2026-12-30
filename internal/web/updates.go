@@ -15,19 +15,20 @@ import (
 const updatePageSize = 20
 
 type updateList struct {
-	Query       string
-	Scope       string
-	Items       []updateItem
-	Total       int
-	Page        int
-	Pages       int
-	First       int
-	Last        int
-	PreviousURL string
-	NextURL     string
-	HostStatus  string
-	AppsStatus  string
-	Searchable  bool
+	Query             string
+	Scope             string
+	Items             []updateItem
+	Total             int
+	Page              int
+	Pages             int
+	First             int
+	Last              int
+	PreviousURL       string
+	NextURL           string
+	HostStatus        string
+	AppsStatus        string
+	AppChangesLeftOut int
+	Searchable        bool
 }
 
 type updateItem struct {
@@ -104,8 +105,10 @@ func makeUpdateList(snap *evidence.Snapshot, r *http.Request) *updateList {
 	list.HostStatus = u.Host.Status
 	list.AppsStatus = u.Apps.Status
 	list.Searchable = u.Host.Status == evidence.Measured || u.Apps.Status == evidence.Measured
-	if (scope == "host" && u.Host.Status != evidence.Measured) ||
-		(scope == "apps" && u.Apps.Status != evidence.Measured) {
+	// If a feed disappears, never answer a link to one history with
+	// results from the other just because the names happen to match.
+	if q == "" && ((scope == "host" && u.Host.Status != evidence.Measured) ||
+		(scope == "apps" && u.Apps.Status != evidence.Measured)) {
 		scope = "all"
 		list.Scope = scope
 	}
@@ -121,6 +124,9 @@ func makeUpdateList(snap *evidence.Snapshot, r *http.Request) *updateList {
 		}
 	}
 	if scope != "host" && u.Apps.Status == evidence.Measured {
+		if n := u.Apps.ChangesLeftOut; n != nil && *n > 0 {
+			list.AppChangesLeftOut = *n
+		}
 		for i := range u.Apps.Changes {
 			change := &u.Apps.Changes[i]
 			if !appChangeMatches(*change, needle) {
@@ -335,6 +341,8 @@ func packageAction(action string) string {
 
 func appEvidence(evidenceKind string) string {
 	switch evidenceKind {
+	case "release history":
+		return "Recorded in the release history"
 	case "running containers":
 		return "Observed in running containers at the recorded time"
 	default:

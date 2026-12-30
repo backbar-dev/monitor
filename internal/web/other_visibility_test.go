@@ -18,6 +18,7 @@ func TestOtherVisibility(t *testing.T) {
 			a := apps[2].(map[string]any)
 			a["name"] = "interlock-internal"
 			a["title"] = "Interlock internal"
+			a["purpose"] = "Runs the internal Interlock sign-in service."
 			a["status"] = "running"
 			a["containers_running"] = 1
 			a["memory_mib"] = rvMetricJSON(20, "MiB", "measured", "")
@@ -70,6 +71,7 @@ func TestOtherVisibility(t *testing.T) {
 				if name == "interlock-internal" {
 					must(detail, "<h1>Interlock internal</h1>")
 					must(detail, "1 of 1 containers")
+					must(detail, "Runs the internal Interlock sign-in service.")
 				}
 			}
 			for _, link := range regexp.MustCompile(`href="/services/#([^"]+)"`).FindAllStringSubmatch(home, -1) {

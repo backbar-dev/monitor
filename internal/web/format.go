@@ -27,6 +27,7 @@ func funcs() template.FuncMap {
 
 		"inventoryTotals": inventoryTotals,
 		"containerShare":  containerShare,
+		"optional":        func(s *string) string { return strings.TrimSpace(stringValue(s)) },
 		"positiveCount":   func(n *int) bool { return n != nil && *n > 0 },
 
 		"whenp": func(s *string) string {

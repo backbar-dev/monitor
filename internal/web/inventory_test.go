@@ -23,7 +23,8 @@ func TestInventoryJourney(t *testing.T) {
 		if !ok || !strings.Contains(row, `href="/services/gateway/"`) || !strings.Contains(row, "Not running") || !strings.Contains(apps, "Other containers") {
 			t.Fatal("inventory mismatch")
 		}
-		if !strings.Contains(get(h, "/services/gateway/").Body.String(), inventory("gateway").Purpose) {
+		detail := get(h, "/services/gateway/")
+		if detail.Code != 200 || !strings.Contains(detail.Body.String(), "Not running") {
 			t.Fatal("detail missing")
 		}
 	}

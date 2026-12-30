@@ -124,6 +124,7 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
   padding: clamp(.875rem, 2vw, 1.5rem);
 }
 #updates-results article > h2 { margin-top: 0; }
+#updates-results .reading-more summary { width: auto; padding-block: .75rem; }
 .monitor-detail .reading-tools {
   display: flex;
   gap: 1rem;
@@ -134,6 +135,7 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
 }
 .reading-tools .field { margin: 0; flex: 1 1 12rem; min-width: 0; }
 .reading-tools .field:first-child { flex: 3 1 22rem; }
+#check-search:has(#check-service) .field:first-child { flex-basis: 100%; }
 .monitor-detail .reading-tools :is(input[type=search],select,button) {
   margin: 0;
   width: 100%;
@@ -234,4 +236,50 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
 
 .check-exception > :last-child {
   margin-bottom: 0;
+}
+
+.monitor-detail .suite-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  margin-block: .75rem 1.25rem;
+}
+.suite-index a, .rule-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+.suite[id], .suite h2[id], .check-result h3 a[id] { scroll-margin-block: 4rem; }
+.monitor-detail .rule-nav {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto minmax(8rem,auto) minmax(7rem,auto);
+  gap: 0 1rem;
+  border-block: 1px solid var(--brand-rule);
+  font-variant-numeric: tabular-nums;
+}
+.rule-previous { grid-column: 3; }
+.rule-next { grid-column: 4; justify-self: end; }
+.rule-reader {
+  max-width: 78ch;
+  margin-block: clamp(1rem,3vw,2rem);
+  overflow-wrap: anywhere;
+}
+.rule-reader h1 { line-height: 1.2; }
+.rule-reader h2 { margin-block: 1.5rem .5rem; }
+.rule-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rule-source {
+  max-width: 78ch;
+  border-top: 1px solid var(--brand-rule);
+  overflow-wrap: anywhere;
+}
+.rule-source .reading-note { line-height: 1.5; }
+.rule-reader .reading-row > span { overflow-wrap: anywhere; }
+@media (max-width: 45rem) {
+  .monitor-detail .rule-nav { grid-template-columns: 1fr 1fr; }
+  .rule-nav span { justify-self: end; }
+  .rule-previous { grid-area: 2 / 1; }
+  .rule-next { grid-area: 2 / 2; }
+  #check-search .field:first-child { flex-basis: 100%; }
 }

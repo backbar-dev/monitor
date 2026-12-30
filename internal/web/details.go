@@ -65,53 +65,6 @@ func publicLink(v any) string {
 	return text
 }
 
-func matchesCheck(res evidence.Result, needle string) bool {
-	if needle == "" {
-		return true
-	}
-	searchable := []string{res.ID, res.Title, res.Section, res.Severity, res.Detail}
-	if ex := res.Exception; ex != nil {
-		searchable = append(searchable, ex.Title, ex.Section, ex.Reason)
-	}
-	for _, label := range searchable {
-		if strings.Contains(strings.ToLower(label), needle) {
-			return true
-		}
-	}
-	return false
-}
-
-func (d *pageData) paginateChecks(requested string) {
-	const size = 25
-	d.CheckTotal = len(d.Rows)
-	if d.CheckTotal == 0 {
-		return
-	}
-	wanted, _ := strconv.Atoi(requested)
-	pages := (d.CheckTotal-1)/size + 1
-	page := min(max(wanted, 1), pages)
-	d.CheckStart = (page-1)*size + 1
-	d.CheckEnd = min(page*size, d.CheckTotal)
-	d.Rows = d.Rows[d.CheckStart-1 : d.CheckEnd]
-	link := func(page int) string {
-		q := url.Values{}
-		if d.Query != "" {
-			q.Set("q", d.Query)
-		}
-		if d.Filter != "" {
-			q.Set("result", d.Filter)
-		}
-		q.Set("page", strconv.Itoa(page))
-		return "/assurance/" + d.Run.Suite + "/" + d.Run.RunID + "/?" + q.Encode()
-	}
-	if page > 1 {
-		d.CheckPrevious = link(page - 1)
-	}
-	if page < pages {
-		d.CheckNext = link(page + 1)
-	}
-}
-
 // A Compose service and the app that contains it need not have the same name.
 // Only link to an app that appears in this snapshot.
 func servicePath(sn *evidence.Snapshot, name string) string {

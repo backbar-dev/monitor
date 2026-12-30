@@ -1,6 +1,7 @@
 {{define "updates-results"}}<div id="updates-results">{{with .Data.UpdateList}}
+{{with .AppChangesLeftOut}}{{template "omitted-image-changes" (known .)}}{{end}}
 {{if .Total}}
-  <p class="reading-note" role="status">Showing {{.First}}–{{.Last}} of {{.Total}} recorded changes.</p>
+  <p class="reading-note" role="status">{{if eq .Total 1}}1 update history entry.{{else}}Showing {{.First}}–{{.Last}} of {{.Total}} update history entries.{{end}}</p>
   {{if or .PreviousURL .NextURL}}
   <nav class="reading-row" aria-label="Update history pages" hx-target="#updates-results" hx-swap="outerHTML show:none focus-scroll:false" hx-sync="#updates-search:replace" hx-push-url="true">
     {{with .PreviousURL}}<a href="{{.}}" hx-get="{{.}}" rel="prev">Previous page</a>{{end}}
@@ -14,28 +15,30 @@
       <article aria-label="Host update run">
         <h2>Host update</h2>
         <dl class="reading-grid">
-          <div><dt>Run</dt><dd><code class="reading-code">{{known .Run.ID}}</code></dd></div>
           <div><dt>Started</dt><dd>{{with .Run.StartedAt}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}</dd></div>
           <div><dt>Finished</dt><dd>{{with .Run.FinishedAt}}<time datetime="{{.}}">{{whenp .}}</time>{{else}}Not recorded{{end}}</dd></div>
           <div><dt>Updated by</dt><dd>{{.SourceText}}</dd></div>
           <div><dt>Outcome</dt><dd>{{.OutcomeText}}</dd></div>
           <div><dt>Restart</dt><dd>{{.RestartText}}{{with .Run.Restart.At}} · <time datetime="{{.}}">{{whenp .}}</time>{{end}}</dd></div>
+          <div><dt>Run</dt><dd><code class="reading-code reading-note">{{known .Run.ID}}</code></dd></div>
         </dl>
         {{with .Run.Counts}}
         <p class="reading-note">Package counts for the whole run · upgraded {{known .Upgraded}} · installed {{known .Installed}} · removed {{known .Removed}} · downgraded {{known .Downgraded}} · reinstalled {{known .Reinstalled}}.</p>
         {{else}}<p class="reading-note">Package counts were not recorded.</p>{{end}}
         {{if .Changes}}
-          <h3>Package changes</h3>
-          {{if .ChangesFiltered}}<p class="reading-note">Showing changes matching “{{.SearchQuery}}”. Run details and package counts above cover the whole run.</p>{{end}}
-          <ul class="reading-list">
-          {{range .Changes}}
-            <li>{{if .SearchURL}}<a href="{{.SearchURL}}"><code class="reading-code">{{.Change.Package}}</code></a>{{else}}<code class="reading-code">{{known .Change.Package}}</code>{{end}}
-              · {{.ActionText}} · {{known .Change.Architecture}}
-              {{if .Transition}}<span class="reading-note">({{.Transition}})</span>
-              {{else if or .Change.From .Change.To}}<span class="reading-note">({{known .Change.From}} → {{known .Change.To}})</span>{{end}}
-            </li>
-          {{end}}
-          </ul>
+          <details class="reading-more"{{if .ChangesFiltered}} open{{end}}>
+            <summary>Package changes ({{len .Changes}})</summary>
+            {{if .ChangesFiltered}}<p class="reading-note">Showing changes matching “{{.SearchQuery}}”. Run details and package counts above cover the whole run.</p>{{end}}
+            <ul class="reading-list">
+            {{range .Changes}}
+              <li>{{if .SearchURL}}<a href="{{.SearchURL}}"><code class="reading-code">{{.Change.Package}}</code></a>{{else}}<code class="reading-code">{{known .Change.Package}}</code>{{end}}
+                · {{.ActionText}} · {{known .Change.Architecture}}
+                {{if .Transition}}<span class="reading-note">({{.Transition}})</span>
+                {{else if or .Change.From .Change.To}}<span class="reading-note">({{known .Change.From}} → {{known .Change.To}})</span>{{end}}
+              </li>
+            {{end}}
+            </ul>
+          </details>
         {{else}}<p class="reading-note">No package changes are listed for this run.</p>{{end}}
       </article>
     {{end}}{{else if eq .Kind "app"}}{{with .App}}
@@ -66,6 +69,8 @@
   {{else if and (eq .Scope "apps") (ne .AppsStatus "measured")}}<p role="status">Application image history is not measured.</p>
   {{else if and (eq .Scope "all") (ne .HostStatus "measured") (ne .AppsStatus "measured")}}<p role="status">Update history is not measured.</p>
   {{else if .Query}}<p role="status">No recorded changes match “{{.Query}}”.</p>
-  {{else}}<p role="status">No update changes are recorded for this period.</p>{{end}}
+  {{else}}<p role="status">No changes are listed for this period.</p>{{end}}
 {{end}}
 {{else}}<p role="status">Update history is unavailable.</p>{{end}}</div>{{end}}
+
+{{define "omitted-image-changes"}}<p class="reading-note">This snapshot leaves out {{.}} application change{{if ne . "1"}}s{{end}}.</p>{{end}}

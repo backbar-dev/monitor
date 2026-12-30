@@ -1,33 +1,102 @@
 {{define "check-results"}}{{with .Data}}
-<p class="reading-note" role="status">{{if .CheckTotal}}Showing {{.CheckStart}}–{{.CheckEnd}} of {{.CheckTotal}} results.{{else}}No rules match these filters.{{end}}</p>
+{{if .MissingService}}<p role="status">This service is missing from the run. <a href="/assurance/{{.Run.Suite}}/{{.Run.RunID}}/">See all results</a></p>{{else}}
+{{if .MissingRule}}<p class="message message--warning">This rule is outside the current results. Choose a rule below or change the filters.</p>{{end}}
+<p class="reading-note" role="status">{{if .CheckTotal}}Showing {{.CheckStart}}–{{.CheckEnd}} of {{.CheckTotal}} {{if .Omitted}}rules left out{{else}}results{{end}}.{{else}}No rules match these filters.{{end}}</p>
 {{template "check-pager" .}}
 {{if .Rows}}
-<ol class="reading-list check-results-list">
-  {{range .Rows}}
+<ol class="reading-list check-results-list" start="{{.CheckStart}}">
+  {{range .Rows}}{{$row := .}}
+  {{if not .Check}}{{with .Omission}}
+  <li class="card bb-panel check-result">
+    <div class="reading-row">
+      <h3>{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}</h3>
+      <span>Left out</span>
+    </div>
+    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{with $row.SectionLabel}} · {{.}}{{end}}{{with $row.Severity}} · {{.}}{{end}}</p>
+    {{with .Reason}}<p class="rule-text">{{.}}</p>{{end}}
+    {{with $row.Link}}<p><a href="{{.}}">Read the entry in this run</a></p>{{end}}
+  </li>
+  {{end}}{{end}}
+  {{with .Check}}
   <li class="card bb-panel check-result check-result--{{.Result}}">
     <div class="reading-row">
-      <h3>{{.Title}}</h3>
+      <h3><a id="rule-{{$row.Index}}" href="{{$row.Link}}">{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}{{with .Service}} · {{.}}{{end}}</a></h3>
       <span class="result result--{{.Result}}">{{result .Result}}</span>
     </div>
-    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}</p>
-    {{if or .Section .Severity}}
+    <p class="reading-note"><code class="reading-code">{{.ID}}</code>{{if .Underlying}} · Found: {{result .Underlying}}{{end}}{{if $row.Omission}} · Outside the current profile{{end}}</p>
+    {{if or $row.SectionLabel $row.Severity}}
     <dl class="reading-grid">
-      {{with .Section}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
-      {{with .Severity}}<div><dt>Severity</dt><dd>{{.}}</dd></div>{{end}}
+      {{with $row.SectionLabel}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
+      {{with $row.Severity}}<div><dt>Severity</dt><dd>{{.}}</dd></div>{{end}}
     </dl>
     {{end}}
     {{if .Detail}}<p>{{.Detail}}</p>{{end}}
-    {{with .Exception}}
+    {{template "rule-exception" .}}
+  </li>
+  {{end}}{{end}}
+</ol>
+{{end}}
+{{end}}
+{{end}}
+{{end}}
+
+{{define "rule-exception"}}
+{{with .Exception}}
     <section class="check-exception" aria-label="Accepted exception">
-      <h4>Accepted exception</h4>
+      <p><strong>Accepted exception</strong></p>
       {{if .Title}}<p><strong>{{.Title}}</strong>{{if .Section}} ({{.Section}}){{end}}</p>{{end}}
       {{if .Reason}}<p>{{.Reason}}</p>{{else if not .Title}}<p>The collector recorded an exception without further detail.</p>{{end}}
       {{with publicLink .URL}}<p><a href="{{.}}">Read the exception register entry</a></p>{{end}}
     </section>
     {{end}}
-  </li>
-  {{end}}
-</ol>
 {{end}}
+
+{{define "rule-view"}}
+<nav class="rule-nav" aria-label="Rules in these results">
+  <a class="rule-back" href="{{.Back}}">Back to results</a>
+  <span>Rule {{.Position}} of {{.Total}}</span>
+  {{with .Previous}}<a class="rule-previous" href="{{.}}" rel="prev">Previous rule</a>{{end}}
+  {{with .Next}}<a class="rule-next" href="{{.}}" rel="next">Next rule</a>{{end}}
+</nav>
+{{$row := .}}{{with .Check}}
+<article class="rule-reader">
+  <div class="reading-row">
+    <code class="reading-code">{{.ID}}</code>
+    {{with .Service}}<span>Service <strong>{{.}}</strong></span>{{end}}
+    <strong class="result result--{{.Result}}">{{result .Result}}</strong>
+  </div>
+  <h1>{{if $row.Title}}{{$row.Title}}{{else}}{{.ID}}{{end}}</h1>
+  {{if or $row.SectionLabel $row.Severity .Underlying}}
+  <dl class="reading-grid">
+    {{with $row.SectionLabel}}<div><dt>Section</dt><dd>{{.}}</dd></div>{{end}}
+    {{with $row.Severity}}<div><dt>Severity</dt><dd>{{.}}</dd></div>{{end}}
+    {{with .Underlying}}<div><dt>Underlying result</dt><dd>{{result .}}</dd></div>{{end}}
+  </dl>
+  {{end}}
+  {{with $row.Text}}
+    {{with .Requires}}<h2>Requirement</h2><p class="rule-text">{{.}}</p>{{end}}
+    {{with .Why}}<h2>Why it matters</h2><p class="rule-text">{{.}}</p>{{end}}
+  {{end}}
+  {{with .Detail}}<h2>Finding</h2><p class="rule-text">{{.}}</p>{{end}}
+  {{with publicLink .URL}}<p><a href="{{.}}">Open the check on GitHub</a></p>{{end}}
+  {{template "rule-exception" .}}
+  {{with $row.Omission}}
+    <h2>Outside the current profile</h2>
+    {{with .Reason}}<p class="rule-text">{{.}}</p>{{end}}
+  {{end}}
+  {{with $row.Text}}
+    {{if or .MetBy .MetByText}}
+    <h2>How the current profile handles this rule</h2>
+    {{if eq .MetBy "machine"}}<p>Machine sets this in its configuration.</p>
+    {{else if eq .MetBy "switched off"}}<p>This setting is switched off on this server.</p>
+    {{else if eq .MetBy "ubuntu"}}<p>Ubuntu provides this by default.</p>
+    {{else if eq .MetBy "exception"}}<p>The profile names an exception.</p>
+    {{else if eq .MetBy "not applicable"}}<p>The profile marks this rule as inapplicable.</p>
+    {{else if eq .MetBy "open"}}<p>The profile leaves this rule open.</p>{{end}}
+    {{with .MetByText}}<p class="rule-text">{{.}}</p>{{end}}
+    {{end}}
+    {{with .Fix}}<h2>How to address a failure</h2><p class="rule-text">{{.}}</p>{{end}}
+  {{end}}
+</article>
 {{end}}
 {{end}}

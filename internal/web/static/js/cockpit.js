@@ -29,6 +29,20 @@
     signal = "CPU",
     page,
     serial = 0;
+  function deploymentOutcome(outcome, version, reason) {
+    if (outcome === "the deploy did not finish" ||
+        (outcome === "failed" && reason === "The new release went live, but a step of the deploy failed."))
+      return '<span class="deployment-failed">Deployment failed</span><br><small>The server switched to the new release, but the deployment stopped before it was complete. Some or all apps may still run the version before it.</small>';
+    if (outcome === "rolled back, probes failed" ||
+        (outcome === "rolled back" && reason === "The previous release was restored, but a site did not answer its checks then either."))
+      return '<span class="deployment-failed">Checks failed after rollback</span>';
+    if (["0.4.1", "v0.4.1"].includes(version)) {
+      if (outcome === "live, probes passed")
+        return "Sites answered. The release is unconfirmed.";
+      if (outcome === "succeeded") return "Release unconfirmed";
+    }
+    return esc(outcome);
+  }
   const row = (a, b) =>
     `<div class="row"><span>${a}</span><strong>${b}</strong></div>`;
   const link = (href, label) => `<a href="${href}">${label}</a>`;
@@ -177,6 +191,22 @@
     " / " +
     total +
     " passed</span></span>";
+  function serviceTitle(a) {
+    const name = esc(a.title || a.name);
+    return /^[a-z][a-z0-9-]{0,39}$/.test(a.name || "")
+      ? link("/services/" + a.name + "/", name)
+      : name;
+  }
+  // Use the same order as inventory.go. The service page has the full ID.
+  function imageRow(a) {
+    const image = a.image, version = a.version;
+    if (image?.version) return row("Version", esc(image.version));
+    if (version?.revision) return row("Revision", esc(version.revision));
+    if (version?.status === "withheld") return row("Revision", "Withheld");
+    if (image?.commit) return row("Revision", esc(image.commit.slice(0, 12)));
+    if (image?.digest) return row("Digest", esc(image.digest.slice(0, 19)));
+    return version?.image ? row("Image", esc(version.image)) : "";
+  }
   function serviceDetails(a) {
     const limit = val(a.limits?.memory_mib);
     return (
@@ -190,7 +220,9 @@
       ) +
       row("Memory limit", limit == null ? "Unavailable" : num(limit) + " MiB") +
       row("Process limit", num(val(a.limits?.pids))) +
-      row("Image", esc(a.version?.image)) +
+      (a.version?.image && (a.image?.version || a.version.revision)
+        ? row("Image", esc(a.version.image))
+        : "") +
       row("Last seen", date(a.last_seen)) +
       "</details>"
     );
@@ -205,7 +237,8 @@
           limit = val(a.limits?.memory_mib);
         return card(
           4,
-          title("box", esc(a.title)) +
+          title("box", serviceTitle(a)) +
+            imageRow(a) +
             fact(
               "Memory",
               used == null ? "Unavailable" : num(used, 1) + " MiB",
@@ -371,6 +404,24 @@
       )
     );
   }
+  // A run link names one dated report, even after a newer result arrives.
+  function reportPath(suite, id) {
+    if (!/^[a-z0-9-]{1,40}$/.test(suite || "") ||
+        !/^[a-z0-9-]{1,40}-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-[0-9a-f]{6}$/.test(id || ""))
+      return "";
+    return "/assurance/" + suite + "/" + id + "/";
+  }
+  function suiteTitle(a) {
+    return a.suite === "conformance" ? "Server configuration" : esc(a.title || a.suite);
+  }
+  function runRow(suite, r) {
+    const path = reportPath(suite, r.run_id);
+    const stamp = r.completed ? date(r.completed) : esc(r.run_id);
+    return row(
+      path ? link(path, stamp) : stamp,
+      esc(r.outcome) + (r.counts ? " · " + num(r.counts.pass) + " passed" : ""),
+    );
+  }
   function ubuntuPanels(data, section) {
     const suites = data.assurance.suites;
     const suite = (id) => suites.find((a) => a.suite === id);
@@ -402,11 +453,11 @@
       : "";
     if (section === "checks") {
       const run = data.configuration;
+      const path = reportPath(run?.suite, run?.run_id);
+      // The reader uses the original occurrence, including repeated rule IDs.
       const resultRows = checks
-        .slice()
-        .sort(
-          (a, b) => Number(a.result === "pass") - Number(b.result === "pass"),
-        );
+        .map((check, index) => ({ check, rule: index + 1 }))
+        .sort((a, b) => Number(a.check.result === "pass") - Number(b.check.result === "pass"));
       return (
         card(
           6,
@@ -418,9 +469,10 @@
                 fact("Completed", date(run.completed), esc(config?.state)) +
                 row("Passed", num(run.counts.pass)) +
                 row("Failed", num(run.counts.fail)) +
-                row("Errors", num(run.counts.error))
+                row("Errors", num(run.counts.error)) +
+                (path ? link(path, "Open this report") : "")
               : "<p>No configuration report published.</p>") +
-            link("/assurance/", "Review individual checks and exceptions"),
+            link("/assurance/", "All audit reports"),
         ) +
         card(
           6,
@@ -429,23 +481,10 @@
               .map(
                 (a) =>
                   "<details><summary>" +
-                  (a.suite === "conformance"
-                    ? "Server configuration"
-                    : esc(a.title)) +
-                  " · " +
-                  esc(a.state) +
+                  suiteTitle(a) + " · " + esc(a.state) +
                   "</summary>" +
-                  ((a.runs || [])
-                    .map((r) =>
-                      row(
-                        date(r.completed),
-                        esc(r.outcome) +
-                          (r.counts
-                            ? " · " + num(r.counts.pass) + " passed"
-                            : ""),
-                      ),
-                    )
-                    .join("") || "<p>No recorded runs.</p>") +
+                  ((a.runs || []).map((r) => runRow(a.suite, r)).join("") ||
+                    "<p>" + esc(a.reason || "No recorded runs.") + "</p>") +
                   "</details>",
               )
               .join(""),
@@ -455,12 +494,14 @@
               12,
               title("server", "Individual checks") +
                 resultRows
-                  .map((r) =>
-                    row(
-                      esc(r.title) + "<br><small>" + esc(r.id) + "</small>",
-                      esc(r.result),
-                    ),
-                  )
+                  .map(({ check, rule }) => {
+                    const label = esc(check.title || check.id);
+                    return row(
+                      (path ? link(path + "?rule=" + rule, label) : label) +
+                        (check.title ? "<br><small>" + esc(check.id) + "</small>" : ""),
+                      esc(check.result),
+                    );
+                  })
                   .join(""),
             )
           : "")
@@ -508,11 +549,13 @@
       return (
         card(
           6,
-          title("shield-check", "Ubuntu hardening") +
-            row("Ubuntu CIS benchmark", esc(suite("cis-host")?.state)) +
-            row("Live system checks", esc(suite("live-state")?.state)) +
-            row("Docker host benchmark", esc(suite("docker-host")?.state)) +
-            link("#ubuntu/checks", "View check history") +
+          title("shield-check", "Hardening reports") +
+            suites.map((a) => {
+              const path = reportPath(a.suite, a.last_success?.run_id);
+              const label = suiteTitle(a);
+              return row(path ? link(path, label) : label, esc(a.state));
+            }).join("") +
+            link("/assurance/", "Browse audit reports") +
             link("/vulnerabilities/", "Review container image scans"),
         ) +
         card(
@@ -759,7 +802,9 @@
               "<br><small>" +
               date(e.at) +
               "</small>",
-            esc(e.outcome),
+            e.kind === "deploy"
+              ? deploymentOutcome(e.outcome, s.collector?.version, e.reason)
+              : esc(e.outcome),
           ),
         )
         .join("") || "<p>No recorded events</p>";
@@ -960,7 +1005,7 @@
                 date(checks.completed) +
                 "</p>"
               : "<p>No results published.</p>") +
-            link("#ubuntu/checks", "Check details"),
+            link("/assurance/", "Browse audit reports"),
         ) +
         card(
           6,
@@ -1101,10 +1146,11 @@
                     "<br><small>" +
                     date(e.at) +
                     "</small>",
-                  esc(e.outcome),
+                  deploymentOutcome(e.outcome, s.collector?.version),
                 ),
               )
-              .join(""),
+              .join("") +
+            link("/deployments/", "Full deployment history"),
         );
       if (section === "activity") {
         head = heading("Activity history", "Recorded events · UTC");
@@ -1147,10 +1193,11 @@
             card(
               4,
               '<div class="row"><h2>' +
-                esc(a.title) +
-                '</h2><span class="mint">' +
+                serviceTitle(a) +
+                '</h2><span class="' + (a.status === "running" ? "mint" : "gold") + '">' +
                 esc(a.status) +
                 "</span></div>" +
+                (a.purpose ? "<p>" + esc(a.purpose) + "</p>" : "") +
                 row(
                   "Memory",
                   val(a.memory_mib) == null
@@ -1159,7 +1206,7 @@
                 ) +
                 row("Restarts", num(val(a.restarts))) +
                 row("Started", date(a.started_at)) +
-                row("Revision", esc(a.version?.revision)) +
+                imageRow(a) +
                 serviceDetails(a),
             ),
           )
@@ -1303,13 +1350,12 @@
     else navigate(false);
     tick();
     if (focused || href) {
-      Array.from(main.querySelectorAll("summary,a"))
-        .find((el) =>
-          focused
-            ? el.textContent === focused
-            : el.getAttribute("href") === href,
-        )
-        ?.focus({ preventScroll: true });
+      const summary = focused ? Array.from(main.querySelectorAll("summary"))
+        .find((el) => el.textContent === focused) : null;
+      const scope = focused ? summary?.closest("details") : main;
+      const anchor = href && scope && Array.from(scope.querySelectorAll("a"))
+        .find((el) => el.getAttribute("href") === href && el.getClientRects().length);
+      (anchor || summary)?.focus({ preventScroll: true });
     }
     if (k)
       $('[data-set="' + k + '"][aria-pressed=true]')?.focus({
