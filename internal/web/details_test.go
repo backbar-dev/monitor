@@ -216,8 +216,10 @@ func TestOmittedAppChanges(t *testing.T) {
 		t.Error("the API lost the number of omitted app changes")
 	}
 	const note = "This snapshot leaves out 2 application changes."
-	if !strings.Contains(get(h, "/updates/").Body.String(), note) {
-		t.Error("omissions are missing from the full update history")
+	for _, path := range []string{"/updates/", "/services/monitor/"} {
+		if !strings.Contains(get(h, path).Body.String(), note) {
+			t.Errorf("omissions are missing from %s", path)
+		}
 	}
 	for _, scope := range []string{"apps", "host"} {
 		res := do(h, "GET", "/updates/?scope="+scope, map[string]string{"HX-Request": "true", "HX-Target": "updates-results"})

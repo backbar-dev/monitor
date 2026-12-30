@@ -1,5 +1,5 @@
 {{define "updates-results"}}<div id="updates-results">{{with .Data.UpdateList}}
-{{with .AppChangesLeftOut}}<p class="reading-note">This snapshot leaves out {{.}} application change{{if ne . 1}}s{{end}}.</p>{{end}}
+{{with .AppChangesLeftOut}}{{template "omitted-image-changes" (known .)}}{{end}}
 {{if .Total}}
   <p class="reading-note" role="status">{{if eq .Total 1}}1 update history entry.{{else}}Showing {{.First}}–{{.Last}} of {{.Total}} update history entries.{{end}}</p>
   {{if or .PreviousURL .NextURL}}
@@ -72,3 +72,5 @@
   {{else}}<p role="status">No changes are listed for this period.</p>{{end}}
 {{end}}
 {{else}}<p role="status">Update history is unavailable.</p>{{end}}</div>{{end}}
+
+{{define "omitted-image-changes"}}<p class="reading-note">This snapshot leaves out {{.}} application change{{if ne . "1"}}s{{end}}.</p>{{end}}
