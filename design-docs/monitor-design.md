@@ -125,7 +125,7 @@ The optional Helm layer in `internal/web/static/helm.css` is an exact preview co
 
 ### Access reporting
 
-The host may publish one `backbar.evidence/1` record named `access-daily`. Its observation time is the exclusive UTC midnight ending the day. A pass describes a completed count. It makes no claim about the safety of the host. The app accepts measured nonnegative integer event counts only. Missing sources remain unavailable. Source records stay on the host. SSH bans, SSH authentication failures, logged firewall blocks and explicit app refusals can overlap. Never sum them or infer visitor counts. Four-hour SSH ban bins appear only if all six sum to the reported total.
+The host may publish one `backbar.evidence/1` record named `access-daily`. Its observation time is the exclusive UTC midnight ending the day. A pass describes a completed count. It makes no claim about the safety of the host. The app shows measured nonnegative integer counts, including zero. It omits rows for missing counts. Source records stay on the host. SSH bans, SSH authentication failures, logged firewall blocks and explicit app refusals can overlap. Never sum them or infer visitor counts. Four-hour SSH ban bins appear only if all six sum to the reported total.
 
 ## Following a container check
 
