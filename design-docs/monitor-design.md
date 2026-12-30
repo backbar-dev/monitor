@@ -8,6 +8,10 @@ Direction for the next iteration · 14 December 2026
 
 The Monitor lead owns the experience from the first sentence to the source of each value. The lead chooses the questions, defines the meaning of the answers and accepts the result on the running site. The same person owns the interface between the host collector and the app. Work on Linux measurements, Backbar job output, Helm components and browser checks can be delegated independently. Keep the active lead and work on the existing Monitor delivery item. No additional approval stage.
 
+## Reading update history
+
+Each host run counts as one history entry. Its timing, source, outcome, restart and package totals stay visible. Open the package list for individual versions. A package search opens the matching rows in each run and keeps the totals for the whole run.
+
 ## What the demo actually showed
 
 At 01:49:59 UTC on 14 December the public API reported five running containers and no unlisted containers. Caddy had no memory reading. A comparison of measured memory alone would omit it. Three sites shared one website process. Showing three copies of its memory would inflate the total.
