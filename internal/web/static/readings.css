@@ -124,6 +124,7 @@ nav.reading-row a { display: inline-flex; align-items: center; min-height: 2.75r
   padding: clamp(.875rem, 2vw, 1.5rem);
 }
 #updates-results article > h2 { margin-top: 0; }
+#updates-results .reading-more summary { width: auto; padding-block: .75rem; }
 .monitor-detail .reading-tools {
   display: flex;
   gap: 1rem;
