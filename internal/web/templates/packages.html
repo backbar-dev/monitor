@@ -11,8 +11,10 @@
         <h2 class="visually-hidden" id="package-inventory-title">Installed packages</h2>
         <dl class="reading-grid">
           <div><dt>Installed</dt><dd>{{known .Counts.Installed}}</dd></div>
-          <div><dt>Updates waiting</dt><dd>{{if eq .UpdatesStatus "measured"}}{{if positiveCount .Counts.UpdatesWaiting}}<a href="/packages/?update=waiting" aria-label="Show packages with updates waiting">{{known .Counts.UpdatesWaiting}}</a>{{else}}{{known .Counts.UpdatesWaiting}}{{end}}{{else}}Not checked{{end}}</dd></div>
-          <div><dt>Security updates waiting</dt><dd>{{if eq .UpdatesStatus "measured"}}{{if positiveCount .Counts.SecurityUpdatesWaiting}}<a href="/packages/?update=security" aria-label="Show packages with security updates waiting">{{known .Counts.SecurityUpdatesWaiting}}</a>{{else}}{{known .Counts.SecurityUpdatesWaiting}}{{end}}{{else}}Not checked{{end}}</dd></div>
+          {{if eq .UpdatesStatus "measured"}}
+          <div><dt>Updates waiting</dt><dd>{{if positiveCount .Counts.UpdatesWaiting}}<a href="/packages/?update=waiting" aria-label="Show packages with updates waiting">{{known .Counts.UpdatesWaiting}}</a>{{else}}{{known .Counts.UpdatesWaiting}}{{end}}</dd></div>
+          <div><dt>Security updates waiting</dt><dd>{{if positiveCount .Counts.SecurityUpdatesWaiting}}<a href="/packages/?update=security" aria-label="Show packages with security updates waiting">{{known .Counts.SecurityUpdatesWaiting}}</a>{{else}}{{known .Counts.SecurityUpdatesWaiting}}{{end}}</dd></div>
+          {{end}}
           <div><dt>Not checked for updates</dt><dd>{{known .Counts.NotChecked}}</dd></div>
         </dl>
         {{if eq .UpdatesStatus "measured"}}
@@ -24,14 +26,19 @@
         {{else}}
           <p class="hint">An update check is not available for this inventory.</p>
         {{end}}
+        {{$counts := .Counts.ByOrigin}}
+        {{$list := $.Data.PackageList}}
+        {{if or $counts.Ubuntu $counts.Docker $counts.Other (and $list $list.UnknownOrigin)}}
         <details class="reading-more">
           <summary>Packages by origin</summary>
           <dl class="reading-grid">
-            <div><dt>Ubuntu</dt><dd>{{known .Counts.ByOrigin.Ubuntu}}</dd></div>
-            <div><dt>Docker</dt><dd>{{known .Counts.ByOrigin.Docker}}</dd></div>
-            <div><dt>Other</dt><dd>{{known .Counts.ByOrigin.Other}}</dd></div>
+            {{with $counts.Ubuntu}}<div><dt>Ubuntu</dt><dd>{{.}}</dd></div>{{end}}
+            {{with $counts.Docker}}<div><dt>Docker</dt><dd>{{.}}</dd></div>{{end}}
+            {{with $counts.Other}}<div><dt>Other</dt><dd>{{.}}</dd></div>{{end}}
+            {{with $list}}{{with .UnknownOrigin}}<div><dt>Origin unknown</dt><dd>{{.}}</dd></div>{{end}}{{end}}
           </dl>
         </details>
+        {{end}}
       </section>
     {{end}}
   {{end}}

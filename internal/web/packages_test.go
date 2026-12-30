@@ -33,7 +33,11 @@ func TestPackageSearchAndPaging(t *testing.T) {
 		t.Fatalf("unexpected final page: %+v", last)
 	}
 	query.Set("q", "TRIAL-00")
-	if got := listPackages(inventory, query); got.Total != 1 || got.Rows[0].Name != "trial-00" {
+	got := listPackages(inventory, query)
+	if got.UnknownOrigin != len(inventory.Packages) {
+		t.Error("search narrowed the origin count for the whole inventory")
+	}
+	if got.Total != 1 || got.Rows[0].Name != "trial-00" {
 		t.Fatalf("name query did not narrow results: %+v", got)
 	}
 	query.Set("q", strings.Repeat("x", 121))
