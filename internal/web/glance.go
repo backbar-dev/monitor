@@ -112,18 +112,3 @@ func memoryLeader(s *evidence.Snapshot) string {
 	}
 	return name + " · " + metricText(best)
 }
-
-func checkSummary(suites []evidence.SuiteView) string {
-	findings, missing := 0, 0
-	for _, suite := range suites {
-		if suite.LastSuccess == nil {
-			missing++
-			continue
-		}
-		n := suite.LastSuccess.Counts
-		if n.Fail > 0 || n.Error > 0 {
-			findings++
-		}
-	}
-	return fmt.Sprintf("Checks with failures or errors in their last run · %d. No completed run · %d.", findings, missing)
-}

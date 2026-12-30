@@ -26,10 +26,7 @@ A page runs the same number of queries however many records it shows.
 
 - Fetch a list with one query, joining what each row needs. A query for each
   row of a list is the most common cause of a slow page.
-  The access-matrix test counts queries, and fails a list that runs more
-  queries when it holds more records.
-- Give every list a limit, and page a long one. The starter's notes page
-  shows the latest 50 notes.
+- Give every list a limit, and page a long one.
 - A query that filters or sorts a table that grows needs an index, added in a
   migration. If `EXPLAIN QUERY PLAN` reports `SCAN` on such a table, add the
   index.
@@ -76,10 +73,9 @@ A page runs the same number of queries however many records it shows.
 ## Measuring
 
 `make perf` builds the app with the profiler, starts it on a temporary
-database and runs each k6 scenario in `perf/k6/` against it as signed-in
-people. It reports the app's memory at rest and after each scenario, and
-writes the results and a processor and memory profile for each scenario to
-`perf/out/`. It fails when a scenario misses its thresholds.
+database and runs each k6 scenario in `perf/k6/` against it. It reports
+memory use at rest and after each scenario. Results and profiles go to
+`perf/out/`. The command fails when a scenario misses its thresholds.
 
 You need k6 installed (on a Mac, `brew install k6`). `make perf
 SCENARIO=browse` runs one scenario.
@@ -88,10 +84,10 @@ To see where the time went, run `go tool pprof -top perf/out/browse.cpu.pprof`.
 For memory, use `perf/out/browse.heap.pprof`. Add `-http=:0` in place of
 `-top` to browse either profile.
 
-The scenarios are stubs. `browse.js` reads the landing page and the notes
-list. Add a scenario for each page that lists
-records or does heavy work, with the same thresholds. Run `make perf` before
-and after a change that adds a list, a query or a job, and compare the two.
+`browse.js` reads the public overview and the summary and assurance APIs.
+Add a scenario for each page that lists records or does heavy work, with
+the same thresholds. Run `make perf` before and after adding a list, a query
+or a job, and compare the two results.
 
 The profiler exists only in a binary built with `-tags perf`, and it listens
 only on 127.0.0.1. Neither the Dockerfile nor CI builds with that tag, and
