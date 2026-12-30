@@ -47,7 +47,7 @@
               <div><dt>Package</dt><dd><code class="reading-code">{{known .Package}}</code></dd></div>
               <div><dt>Installed version</dt><dd><code class="reading-code">{{known .Installed}}</code></dd></div>
               <div><dt>Fixed versions</dt><dd>{{with .Fixed}}<code class="reading-code">{{.}}</code>{{else}}Not published{{end}}</dd></div>
-              <div><dt>First seen</dt><dd>{{known .FirstSeen}}</dd></div>
+              {{with optional .FirstSeen}}<div><dt>First seen</dt><dd>{{.}}</dd></div>{{end}}
             </dl>
             {{with publicLink .URL}}<p><a href="{{.}}">Published vulnerability reference</a></p>{{end}}
           </li>

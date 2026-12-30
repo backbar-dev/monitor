@@ -80,10 +80,18 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 			t.Errorf("missing scan information %q", text)
 		}
 	}
+	if strings.Contains(scan, "<dt>First seen</dt>") {
+		t.Error("a missing finding date must not become the scan date or a placeholder")
+	}
 	system := get(h, "/system/")
-	for _, field := range []string{"<dt>Distribution</dt><dd>Trial OS</dd>", "<dt>Restart needed</dt><dd>No</dd>"} {
+	for _, field := range []string{"<dt>Distribution</dt><dd>Trial OS</dd>", "<dt>Restart needed</dt><dd>No</dd>", "<dt>Applied commit</dt><dd><code>aaaaaaaaaaaa</code>"} {
 		if system.Code != http.StatusOK || !strings.Contains(system.Body.String(), field) {
 			t.Errorf("/system/ returned %d without %s", system.Code, field)
+		}
+	}
+	for _, field := range []string{"Machine release", "Last finished", "Last successful run", "Next run"} {
+		if strings.Contains(system.Body.String(), "<dt>"+field+"</dt>") {
+			t.Errorf("system showed missing %s", field)
 		}
 	}
 	history := get(h, "/updates/").Body.String()
@@ -93,7 +101,8 @@ func TestDetailRoutesAcrossSnapshots(t *testing.T) {
 		}
 	}
 	packages := get(h, "/packages/")
-	if packages.Code != http.StatusOK || !strings.Contains(packages.Body.String(), "<dt>Installed</dt><dd>0</dd>") {
+	if packages.Code != http.StatusOK || !strings.Contains(packages.Body.String(), "<dt>Installed</dt><dd>0</dd>") ||
+		!strings.Contains(packages.Body.String(), "<dt>Other</dt><dd>0</dd>") {
 		t.Errorf("/packages/ returned %d without the measured zero", packages.Code)
 	}
 }
@@ -118,7 +127,7 @@ func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 		},
 		"packages.json": evidence.Packages{
 			DetailHeader: header(evidence.KindPackages),
-			Counts:       evidence.PackageCounts{Installed: &zero},
+			Counts:       evidence.PackageCounts{Installed: &zero, ByOrigin: evidence.PackageOriginCount{Other: &zero}},
 		},
 		"jobs.json": evidence.Jobs{
 			DetailHeader: header(evidence.KindJobs),

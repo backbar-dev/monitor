@@ -84,21 +84,27 @@
     {{with .Machine}}{{with publicLink .CommitURL}}<a href="{{.}}">View applied commit</a>{{end}}{{end}}
   </div>
   {{with .Machine}}
-  {{$applied := deref .AppliedCommit}}{{$deployed := deref .DeployedCommit}}
+  {{$applied := optional .AppliedCommit}}{{$deployed := optional .DeployedCommit}}
   {{$different := and $applied $deployed (ne $applied $deployed)}}
   {{if $different}}<p class="message message--warning">The last applied commit differs from the deployed commit.</p>
   {{else if and $applied $deployed}}<p>The server is using the deployed configuration.</p>
   {{end}}
+  {{$release := optional .Release}}
+  {{if or $release $applied (whenp .AppliedAt)}}
   <dl class="reading-grid">
-    <div><dt>Machine release</dt><dd>{{known .Release}}</dd></div>
-    <div><dt>Applied at</dt><dd>{{template "system-time" .AppliedAt}}</dd></div>
+    {{if $release}}<div><dt>Machine release</dt><dd>{{$release}}</dd></div>
+    {{else if $applied}}<div><dt>Applied commit</dt><dd><code>{{short $applied 12}}</code></dd></div>{{end}}
+    {{if whenp .AppliedAt}}<div><dt>Applied at</dt><dd>{{template "system-time" .AppliedAt}}</dd></div>{{end}}
   </dl>
+  {{else}}<p class="reading-note">The server did not report which settings it applied.</p>{{end}}
+  {{if or $applied $deployed}}
   <details class="reading-more"{{if $different}} open{{end}}><summary>Compare applied and deployed commits</summary>
     <dl class="reading-grid">
       <div><dt>Applied commit</dt><dd><code class="reading-code">{{known .AppliedCommit}}</code></dd></div>
       <div><dt>Deployed commit</dt><dd><code class="reading-code">{{known .DeployedCommit}}</code></dd></div>
     </dl>
   </details>
+  {{end}}
   {{else}}<p class="reading-note">The Machine configuration was not recorded.</p>{{end}}
 </section>
 
@@ -145,16 +151,18 @@
         {{else}}<span class="reading-note">Result not recorded</span>{{end}}
       </div>
       {{with .Reason}}<p>{{.}}</p>{{end}}
+      {{if or (whenp .LastRun) (whenp .NextRun)}}
       <dl class="reading-grid">
-        <div><dt>Last run</dt><dd>{{template "system-time" .LastRun}}</dd></div>
-        <div><dt>Next run</dt><dd>{{template "system-time" .NextRun}}</dd></div>
+        {{if whenp .LastRun}}<div><dt>Last run</dt><dd>{{template "system-time" .LastRun}}</dd></div>{{end}}
+        {{if whenp .NextRun}}<div><dt>Next run</dt><dd>{{template "system-time" .NextRun}}</dd></div>{{end}}
       </dl>
+      {{end}}
       <details class="reading-more"><summary>Unit and run details<span class="visually-hidden"> for {{or .Title .Unit}}</span></summary>
         <dl class="reading-grid">
           <div><dt>Unit</dt><dd><code class="reading-code">{{known .Unit}}</code></dd></div>
           <div><dt>Scheduled by</dt><dd>{{if eq .Platform nil}}Not recorded{{else if deref2 .Platform}}Backbar{{else}}Ubuntu{{end}}</dd></div>
-          <div><dt>Last finished</dt><dd>{{template "system-time" .LastFinished}}</dd></div>
-          <div><dt>Last successful run</dt><dd>{{template "system-time" .LastSuccess}}</dd></div>
+          {{if whenp .LastFinished}}<div><dt>Last finished</dt><dd>{{template "system-time" .LastFinished}}</dd></div>{{end}}
+          {{if whenp .LastSuccess}}<div><dt>Last successful run</dt><dd>{{template "system-time" .LastSuccess}}</dd></div>{{end}}
         </dl>
       </details>
     </li>

@@ -14,6 +14,7 @@ const packagePageSize = 25
 type packageList struct {
 	Query, Update      string
 	First, Last, Total int
+	UnknownOrigin      int
 	Previous, Next     string
 	Rows               []packageRow
 }
@@ -54,6 +55,9 @@ func listPackages(inventory *evidence.Packages, query url.Values) *packageList {
 	measured := inventory.UpdatesStatus == evidence.Measured
 	var matches []int
 	for i, p := range inventory.Packages {
+		if strings.TrimSpace(stringValue(p.Origin)) == "" {
+			view.UnknownOrigin++
+		}
 		if matchesPackage(p, measured, needle, view.Update) {
 			matches = append(matches, i)
 		}
