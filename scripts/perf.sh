@@ -31,7 +31,6 @@ CGO_ENABLED=0 go build -tags perf -trimpath -o bin/perf-server ./cmd/server
 
 LISTEN_ADDR="127.0.0.1:${PORT}" PUBLIC_URL="$BASE" PPROF_PORT="$PPROF_PORT" \
   SQLITE_PATH="$work/app.db" SNAPSHOT_PATH="$work/snapshot/app.db" \
-  EMAIL_BACKEND=log EMAIL_FROM='Perf <perf@example.org>' \
   bin/perf-server >"$OUT/server.log" 2>&1 &
 pid=$!
 

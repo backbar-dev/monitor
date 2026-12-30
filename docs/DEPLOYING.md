@@ -35,6 +35,11 @@ on the server by the platform owner, or handed over in person.
 
 ## What the platform owner does
 
+**Before upgrading.** Monitor sends no mail. Remove
+`EMAIL_BACKEND`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` from
+the app's encrypted settings file. The app refuses to start if any retired
+setting remains, including an empty value.
+
 These steps run in the server repo, as the scaffold's
 `docs/04-server-repo.md` describes. The scaffold's
 `docs/16-working-on-a-server.md` covers settings and one-off commands on the
