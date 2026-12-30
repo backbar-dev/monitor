@@ -56,7 +56,7 @@
   <h4>Packages requesting a restart</h4>
   <ul class="reading-list">
   {{range .Packages}}<li class="reading-row"><a class="reading-code" href="/packages/?q={{.}}">{{.}}</a>
-    <a href="/updates/?q={{.}}" aria-label="Update history for {{.}}">Update history</a></li>{{end}}
+    <a href="/updates/?q={{.}}&amp;scope=host" aria-label="Update history for {{.}}">Update history</a></li>{{end}}
   </ul>
   {{else if and (deref2 .Needed) (eq .Packages nil)}}<p class="reading-note">The packages requesting a restart were not recorded.</p>{{end}}
   {{end}}

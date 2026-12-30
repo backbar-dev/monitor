@@ -105,8 +105,10 @@ func makeUpdateList(snap *evidence.Snapshot, r *http.Request) *updateList {
 	list.HostStatus = u.Host.Status
 	list.AppsStatus = u.Apps.Status
 	list.Searchable = u.Host.Status == evidence.Measured || u.Apps.Status == evidence.Measured
-	if (scope == "host" && u.Host.Status != evidence.Measured) ||
-		(scope == "apps" && u.Apps.Status != evidence.Measured) {
+	// If a feed disappears, never answer a link to one history with
+	// results from the other just because the names happen to match.
+	if q == "" && ((scope == "host" && u.Host.Status != evidence.Measured) ||
+		(scope == "apps" && u.Apps.Status != evidence.Measured)) {
 		scope = "all"
 		list.Scope = scope
 	}

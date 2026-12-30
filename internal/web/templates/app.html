@@ -33,16 +33,22 @@
   <h2 id="image-source">Image and source</h2>
   {{with $a.Image}}
   <dl class="reading-grid image-source">
-    <div><dt>Image</dt><dd>{{known .Name}}</dd></div>
-    <div><dt>Tag</dt><dd>{{known .Tag}}</dd></div>
-    <div><dt>Published version</dt><dd>{{known .Version}}</dd></div>
-    <div class="reading-wide"><dt>Digest</dt><dd><code class="reading-code">{{known .Digest}}</code></dd></div>
-    <div class="reading-wide"><dt>Source commit</dt><dd><code class="reading-code">{{known .Commit}}</code>{{with publicLink .CommitURL}} · <a href="{{.}}">View source commit</a>{{end}}</dd></div>
+    {{template "image-fields" .}}
   </dl>
   {{else}}
   <div class="message" role="status">{{template "icon-info"}}<p>The collector does not publish image details for this service.</p></div>
   {{end}}
-  <p class="hint"><a href="/updates/?q={{urlquery $a.Name}}">View updates for this service</a></p>
+  {{if and $.Data.Snap $.Data.Snap.Updates (eq $.Data.Snap.Updates.Apps.Status "measured")}}
+    {{with $.Data.Snap.Updates.Apps}}
+      {{if .Changes}}
+        <p class="hint"><a href="/updates/?q={{$a.Name}}&amp;scope=apps">Search app image changes for <code>{{$a.Name}}</code></a></p>
+      {{else if positiveCount .ChangesLeftOut}}
+        {{template "omitted-image-changes" (derefInt .ChangesLeftOut)}}
+      {{else}}
+        <p class="hint">This snapshot lists no app image changes.{{with .RecordedSince}} Recording began on <time datetime="{{.}}">{{whenp .}}</time>.{{end}}</p>
+      {{end}}
+    {{end}}
+  {{else}}<p class="hint">Application update history is unavailable.</p>{{end}}
 </section>
 
 <section aria-labelledby="container-hardening">
@@ -86,11 +92,7 @@
           <dl class="reading-grid">
             <div><dt>Health</dt><dd>{{template "health-reading" .}}</dd></div>
             {{with .Image}}
-            <div><dt>Image</dt><dd>{{known .Name}}</dd></div>
-            <div><dt>Tag</dt><dd>{{known .Tag}}</dd></div>
-            <div class="reading-wide"><dt>Digest</dt><dd><code class="reading-code">{{known .Digest}}</code></dd></div>
-            <div><dt>Published version</dt><dd>{{known .Version}}</dd></div>
-            <div class="reading-wide"><dt>Source commit</dt><dd><code class="reading-code">{{known .Commit}}</code>{{with publicLink .CommitURL}} · <a href="{{.}}">View source commit</a>{{end}}</dd></div>
+            {{template "image-fields" .}}
             {{else}}<div><dt>Image</dt><dd>Not recorded</dd></div>{{end}}
             {{with .Hardening}}
             <div><dt>Container user</dt><dd>{{known .User}}</dd></div>
@@ -163,3 +165,14 @@
 {{end}}
 {{end}}
 {{end}}{{end}}
+
+{{define "image-fields"}}
+  {{with optional .Name}}<div><dt>Image</dt><dd>{{.}}</dd></div>{{end}}
+  {{with optional .Tag}}<div><dt>Tag</dt><dd>{{.}}</dd></div>{{end}}
+  {{with optional .Version}}<div><dt>Published version</dt><dd>{{.}}</dd></div>{{end}}
+  <div class="reading-wide"><dt>Digest</dt><dd>{{with optional .Digest}}<code class="reading-code">{{.}}</code>{{else}}Not recorded{{end}}</dd></div>
+  {{$commit := optional .Commit}}{{$link := publicLink .CommitURL}}
+  {{if or $commit $link}}
+    <div class="reading-wide"><dt>Source commit</dt><dd>{{with $commit}}<code class="reading-code">{{.}}</code>{{end}}{{with $link}}{{if $commit}} · {{end}}<a href="{{.}}">View source commit</a>{{end}}</dd></div>
+  {{end}}
+{{end}}

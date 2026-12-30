@@ -120,6 +120,19 @@ func TestUpdateListDoesNotInventMissingFeed(t *testing.T) {
 	}
 }
 
+func TestScopedSearchDoesNotSwitchHistories(t *testing.T) {
+	snap := &evidence.Snapshot{Updates: &evidence.Updates{
+		Host: evidence.UpdateHost{Status: evidence.Measured, Runs: []evidence.HostUpdateRun{{
+			Changes: []evidence.HostPackageChange{{Package: "python3-requests"}},
+		}}},
+		Apps: evidence.UpdateApps{Status: evidence.NotMeasured},
+	}}
+	view := makeUpdateList(snap, httptest.NewRequest("GET", "/updates/?q=requests&scope=apps", nil))
+	if view.Scope != "apps" || view.Total != 0 {
+		t.Fatal("app history returned a host package")
+	}
+}
+
 func TestUpdatesHTMXRefreshesWhenFeedIsUnavailable(t *testing.T) {
 	h := newServer(t, Site{})
 	response := do(h, "GET", "/updates/?q=trial", map[string]string{"HX-Request": "true"})

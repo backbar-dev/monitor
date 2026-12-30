@@ -80,7 +80,7 @@ func listPackages(inventory *evidence.Packages, query url.Values) *packageList {
 			}
 		}
 		if p.Name != "" {
-			row.Changes = "/updates/?q=" + url.QueryEscape(p.Name)
+			row.Changes = updatesURL(p.Name, "host", 1)
 		}
 		view.Rows = append(view.Rows, row)
 	}

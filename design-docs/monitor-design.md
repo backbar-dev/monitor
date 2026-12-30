@@ -10,6 +10,8 @@ The Monitor lead owns the experience from the first sentence to the source of ea
 
 ## Reading update history
 
+The service page shows the digest and whichever image identifiers the collector supplied. App links search image changes. Package links search host changes. Keep a search in its chosen history even if the next snapshot loses that feed.
+
 Each host run counts as one history entry. Its timing, source, outcome, restart and package totals stay visible. Open the package list for individual versions. A package search opens the matching rows in each run and keeps the totals for the whole run.
 
 ## What the demo actually showed

@@ -39,7 +39,10 @@
         <option value="host"{{if eq .Scope "host"}} selected{{end}}>Host</option>
         <option value="apps"{{if eq .Scope "apps"}} selected{{end}}>Apps</option>
       </select>
-    </div>{{end}}
+    </div>
+    {{else if ne .Scope "all"}}
+      <input type="hidden" name="scope" value="{{.Scope}}">
+    {{end}}
     <button type="submit" class="button button--primary">Search</button>
     <a href="/updates/">Clear filters</a>
   </form>
