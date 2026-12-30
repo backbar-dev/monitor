@@ -116,6 +116,7 @@ func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 		}
 	}
 	name, no, zero := "Trial OS", false, 0
+	skip := "The job was skipped because the host was busy."
 	applied, deployed := strings.Repeat("a", 40), strings.Repeat("b", 40)
 	yes, versions := true, "2.9.10.7, 2.8.11.5"
 	documents := map[string]any{
@@ -134,6 +135,7 @@ func writeDetailReadings(t *testing.T, dir string, apps evidence.UpdateApps) {
 			Jobs: []evidence.ScheduledJob{
 				{Unit: "vps-host-apply.service", LastResult: "succeeded"},
 				{Unit: "vps-backup.service", LastResult: "succeeded"},
+				{Unit: "example.service", LastResult: "skipped", Reason: &skip},
 			},
 		},
 		"updates.json": evidence.Updates{
@@ -426,6 +428,9 @@ func TestMaintenanceJobAndSettings(t *testing.T) {
 	timeline := rvTimelineFile()
 	event := timeline["events"].([]any)[0].(map[string]any)
 	event["kind"] = "host maintenance"
+	skipped := timeline["events"].([]any)[5].(map[string]any)
+	skipped["outcome"], skipped["reason"] = "recorded", "The job was skipped because the host was busy."
+	skipped["evidence"] = map[string]any{"kind": "job record"}
 	snap.put("timeline.json", timeline)
 	old := rvMainOf(rvBody(t, snap.server(), "/timeline/"))
 	if !strings.Contains(old, "Job completed") || strings.Contains(old, "/system/#machine") {
@@ -440,6 +445,10 @@ func TestMaintenanceJobAndSettings(t *testing.T) {
 		t.Error("the timeline lost the link to current settings or the earlier hold")
 	}
 	system := rvMainOf(rvBody(t, h, "/system/"))
+	if !strings.Contains(system, `class="badge">Skipped</span>`) || !strings.Contains(system, "The job was skipped") ||
+		!strings.Contains(history, ">Recorded</span>") || !strings.Contains(history, "The job was skipped") {
+		t.Error("show the reason for a skipped job on both pages, with the original timeline outcome")
+	}
 	for _, body := range []string{history, system} {
 		if strings.Count(body, "Job completed") != 1 || !strings.Contains(body, "Settings may be unchanged.") || !strings.Contains(body, ">Succeeded<") {
 			t.Error("only the successful host maintenance job needs a qualification")

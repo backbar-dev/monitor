@@ -146,6 +146,7 @@
     <li>
       <div class="reading-row"><strong>{{known (or .Title .Unit)}}</strong>
         {{if eq .LastResult "failed"}}<span class="badge badge--warning">Failed</span>
+        {{else if eq .LastResult "skipped"}}<span class="badge">Skipped</span>
         {{else if and (eq .Unit "vps-host-apply.service") (eq .LastResult "succeeded")}}{{template "maintenance-result"}}
         {{else if eq .LastResult "succeeded"}}<span class="badge">Succeeded</span>
         {{else}}<span class="reading-note">Result not recorded</span>{{end}}

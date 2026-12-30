@@ -29,6 +29,13 @@
     signal = "CPU",
     page,
     serial = 0;
+  function eventDetails(event) {
+    const reason =
+      event?.outcome === "recorded" && event.evidence?.kind === "job record"
+        ? event.reason
+        : null;
+    return date(event?.at) + (reason ? "<br>" + esc(reason) : "");
+  }
   function deploymentOutcome(outcome, version, reason) {
     if (outcome === "the deploy did not finish" ||
         (outcome === "failed" && reason === "The new release went live, but a step of the deploy failed."))
@@ -398,7 +405,7 @@
       card(
         4,
         title("wrench", "Updates") +
-          fact("Last update job", esc(job?.outcome), date(job?.at)) +
+          fact("Last update job", esc(job?.outcome), eventDetails(job)) +
           link("#ubuntu/updates", "Update schedules") +
           link("/system/", "Kernel and restart requirements"),
       )
@@ -439,7 +446,7 @@
       const job = latest(kind);
       return job
         ? row(
-            esc(kind) + "<br><small>" + date(job.at) + "</small>",
+            esc(kind) + "<br><small>" + eventDetails(job) + "</small>",
             esc(job.outcome),
           )
         : row(esc(kind), "No record");
@@ -524,7 +531,7 @@
           title("history", "Maintenance history") +
             (changes.length
               ? changes
-                  .map((e) => fact(esc(e.kind), esc(e.outcome), date(e.at)))
+                  .map((e) => fact(esc(e.kind), esc(e.outcome), eventDetails(e)))
                   .join("")
               : "<p>No recorded maintenance.</p>") +
             link("/updates/", "Review package and app changes"),
@@ -562,7 +569,7 @@
           6,
           title("server", "Fail2ban") +
             sshReadings(data.summary) +
-            (data.access
+            (Number.isSafeInteger(data.access?.counts.ssh_bans)
               ? fact(
                   "Recorded SSH bans",
                   num(data.access.counts.ssh_bans),
@@ -688,71 +695,66 @@
   function accessCards(report) {
     if (!report)
       return card(
-        6,
+        12,
         title("server", "Blocked access") +
           "<p>No dated host report is available.</p>",
       );
     const c = report.counts;
-    const count = (key) =>
-      Number.isSafeInteger(c[key]) ? num(c[key]) : "Unavailable";
-    const start = Date.parse(report.day + "T00:00:00Z") / 1000;
-    const series = ["00", "04", "08", "12", "16", "20"].map((hour, i) => [
-      start + 14400 * i,
-      c["ssh_bans_" + hour],
-    ]);
-    const complete =
-      series.every(([, v]) => Number.isSafeInteger(v)) &&
-      series.reduce((n, [, v]) => n + v, 0) === c.ssh_bans;
-    return (
-      card(
-        6,
+    const hasBans = Number.isSafeInteger(c.ssh_bans);
+    const decisions = [
+      ["firewall_blocks", "Firewall blocks", "Logged UFW block events"],
+      ["ssh_failures", "SSH authentication failures", "Explicit failures logged by SSH"],
+      ["app_denials", "App sign-in refusals"],
+    ].filter(([key]) => Number.isSafeInteger(c[key]));
+    const day = esc(report.day) + " UTC";
+    if (!hasBans && !decisions.length)
+      return card(12, title("server", "Blocked access") +
+        "<p>The host reported no counts for " + day + ".</p>");
+
+    const width = hasBans && decisions.length ? 6 : 12;
+    let cards = "";
+    if (hasBans) {
+      const start = Date.parse(report.day + "T00:00:00Z") / 1000;
+      const series = ["00", "04", "08", "12", "16", "20"].map((hour, i) => [
+        start + 14400 * i,
+        c["ssh_bans_" + hour],
+      ]);
+      const complete =
+        series.every(([, v]) => Number.isSafeInteger(v)) &&
+        series.reduce((n, [, v]) => n + v, 0) === c.ssh_bans;
+      cards += card(
+        width,
         title("server", "SSH bans") +
           metric(
-            "Fail2ban · " + esc(report.day) + " UTC",
-            count("ssh_bans"),
+            "Fail2ban · " + day,
+            num(c.ssh_bans),
             "Ban events recorded for SSH. One address may be banned more than once.",
           ) +
           (complete
             ? plot(series, " bans", "var(--gold)", false, true) +
               '<p class="note">Four-hour intervals · UTC</p>'
             : "") +
-          ("<details><summary>View dated report</summary><p>" +
-            esc(report.day) +
-            " UTC · Host report</p>" +
-            row("SSH bans", count("ssh_bans")) +
-            row("SSH failures", count("ssh_failures")) +
-            row("Firewall blocks", count("firewall_blocks")) +
-            row("App sign-in denials", count("app_denials")) +
-            series
-              .map(([t, v]) =>
-                row(
-                  time(t * 1000).slice(0, 5) + " UTC · 4 hours",
-                  Number.isSafeInteger(v) ? num(v) + " bans" : "Unavailable",
-                ),
-              )
-              .join("") +
-            "</details>"),
-      ) +
-      card(
-        6,
+          "<details><summary>View dated report</summary><p>" +
+          day + " · Host report</p>" +
+          row("SSH bans", num(c.ssh_bans)) +
+          decisions.map(([key, label]) => row(label, num(c[key]))).join("") +
+          (complete
+            ? series.map(([t, v]) =>
+                row(time(t * 1000).slice(0, 5) + " UTC · 4 hours", num(v) + " bans"),
+              ).join("")
+            : "") +
+          "</details>",
+      );
+    }
+    if (decisions.length)
+      cards += card(
+        width,
         title("history", "Recorded decisions") +
-          "<p>" +
-          esc(report.day) +
-          " UTC · retained logs only</p>" +
-          fact(
-            "Firewall blocks",
-            count("firewall_blocks"),
-            "Logged UFW block events",
-          ) +
-          fact(
-            "SSH authentication failures",
-            count("ssh_failures"),
-            "Explicit failures logged by SSH",
-          ) +
-          fact("App sign-in refusals", count("app_denials")) +
+          "<p>" + day + " · retained logs only</p>" +
+          decisions.map(([key, label, note]) => fact(label, num(c[key]), note)).join("") +
           '<p class="note">These sources can overlap. A zero means no matching entries in the available records. Addresses and locations are not published.</p>',
-      )
-    );
+      );
+    return cards;
   }
   function render() {
     if (!data) return;
@@ -800,7 +802,7 @@
             esc(e.kind) +
               (e.app ? " · " + esc(e.app) : "") +
               "<br><small>" +
-              date(e.at) +
+              eventDetails(e) +
               "</small>",
             e.kind === "deploy"
               ? deploymentOutcome(e.outcome, s.collector?.version, e.reason)
@@ -881,12 +883,12 @@
           6,
           "<h2>Access</h2>" +
             hostReading("Active SSH bans", s.ssh_banned_now) +
-            (data.access
+            (Number.isSafeInteger(data.access?.counts.ssh_bans)
               ? row(
                   "Ban events · " + esc(data.access.day) + " UTC",
                   num(data.access.counts.ssh_bans),
                 )
-              : row("Daily ban events", "Unavailable")) +
+              : "") +
             link("#access", "What was blocked?"),
         );
     } else if (page === "traffic" && !total) {
